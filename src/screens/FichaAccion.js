@@ -14,6 +14,7 @@
 // Controles del gráfico (Figma «Acciones Gráfico», desktop 2813:74279 y mobile 2816:98718; estado y reglas en _graficoEstado.js): R4Chip «Comparar» y «Configurar» (type=multiple, con badge) + selector de tipo
 //   Líneas | Velas (R4SegmentedControls; en mobile, R4Button de icono). Comparar: R4Popover (≥ 1024) o R4Sheet bottom con buscador y resultados; al elegir un valor se añade su serie (eje en %), se deshabilitan
 //   Configurar y el tipo de gráfico y salen los chips de series (_ChartComparativeChip); su aspa sale del modo. Configurar: R4Popover o R4Sheet con indicadores; al aplicarlos salta un R4Spinner y se pintan.
+// Tab «Productos relacionados» (versión listado): sin R4Section (Jon, 2026-11-30): chips, listado y «Mostrar más» van directamente en el R4Stack; la versión tabla conserva su R4Section.
 // Interacciones: tabs (Resumen, Productos relacionados, Análisis R4, Valoración, Dividendos y Salud financiera, según Jon, 2026-11-11 y 14; solo «Resumen» tiene contenido diseñado) · periodos del gráfico (la serie no cambia: datos de ejemplo) · chips de Derivados (muestran los derivados de esa categoría,
 //   como en la variante con Opciones del Figma) · «Mercado» del Resumen abre el sheet «En otros mercados» (bottom en <1024, side en ≥1024) · en mobile el título del producto, al salir del
 //   viewport, deja fija bajo la cabecera la capa fixedProductTitleLayer (Figma 2756:76562, variantes mobile y desktop) y las acciones van en el R4ButtonDock.
@@ -310,10 +311,8 @@ export default defineComponent({
           <R4Stack v-drag-scroll class="ficha__chips" direction="horizontal" gap="sm" :wrap="false" role="group" aria-label="Tipo de producto">
             <R4Chip v-for="c in chipsTab" :key="c.id" size="small" :label="c.label" :selected="tabTipo === c.id" @click="elegirTipoTab(c.id)" />
           </R4Stack>
-          <R4Section class="ficha__tabproductos" appearance="boxed" background-color="white">
-            <R4ProductList class="ficha__results" :items="tabItems" show-action aria-label="Productos relacionados" @action="contratar" />
-            <R4Button v-if="tabVisibles < tabLista.length" class="ficha__mostrar-mas" type="secondary" size="medium" text="Mostrar más productos" @click="tabVisibles += PASO" />
-          </R4Section>
+          <R4ProductList class="ficha__results" :items="tabItems" show-action aria-label="Productos relacionados" @action="contratar" />
+          <R4Button v-if="tabVisibles < tabLista.length" class="ficha__mostrar-mas" type="secondary" size="medium" text="Mostrar más productos" @click="tabVisibles += PASO" />
           <p class="ficha__sr-only" role="status" aria-live="polite">{{ tabResumen }}</p>
         </R4Stack>
         <R4Stack v-else-if="tab === 1 && caso.tabProductos === 'tabla'" gap="lg">
