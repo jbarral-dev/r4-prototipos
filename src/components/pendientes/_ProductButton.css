@@ -1,6 +1,6 @@
 /*
  * _productButton — valores leídos de Figma (10 variantes: action buy|sell × default, hover, pressed, focused, disabled): alto 40 (component/button/size/large), padding horizontal 16, radio component/button/radius,
- * texto body/l Bold (Open Sans 18/26) en text/on-inverse. buy: chart/positive · sell: chart/negative. hover y pressed: -strong · disabled: -subtle con texto text/disabled · focused: color por defecto + CardFocusOutline.
+ * texto body/l Bold (Open Sans 18/26, caja recortada a cap height → baseline) en text/on-inverse. buy: chart/positive · sell: chart/negative. hover y pressed: -strong · disabled: -subtle con texto text/disabled · focused: color por defecto + CardFocusOutline.
  */
 .r4-productbutton {
   display: flex;
@@ -19,6 +19,8 @@
   cursor: pointer;
 }
 .r4-productbutton__content { display: flex; align-items: center; justify-content: center; gap: var(--spacing-2); height: 100%; }
+/* Texto con el recorte vertical «cap height to baseline» (Figma, 2026-11-30: caja de 13 px en todos los estados), centrado en el alto del botón */
+.r4-productbutton__text { text-box: trim-both cap alphabetic; }
 
 .r4-productbutton--buy { background: var(--chart-positive); }
 .r4-productbutton--buy:hover, .r4-productbutton--buy:active { background: var(--chart-positive-strong); }
