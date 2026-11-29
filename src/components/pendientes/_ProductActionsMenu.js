@@ -32,7 +32,8 @@ export default defineComponent({
     const choose = (it, e) => { e.preventDefault(); close(); if (it.onClick) it.onClick(); emit('action', it) }
     onMounted(() => document.addEventListener('click', onDocClick))
     onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
-    const items = (actions) => actions.map((a) => ({ title: a.label, icon: a.icon, showLink: a.showLink, linkHref: a.href || '#', _a: a }))
+    // showLine: false (Jon, 2026-11-30): los ítems del popover de desktop/tablet van sin la línea separadora de R4NavigationItems (el sheet de mobile, que monta la pantalla, la mantiene)
+    const items = (actions) => actions.map((a) => ({ title: a.label, icon: a.icon, showLink: a.showLink, showLine: false, linkHref: a.href || '#', _a: a }))
     return { open, root, menuId, toggle, onKeydown, choose, items }
   },
   template: `
