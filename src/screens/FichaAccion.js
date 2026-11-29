@@ -203,7 +203,7 @@ export default defineComponent({
     const contratacionOpen = ref(false) // ventana de contratación (prototipo): spinner de 1 s y captura de la web actual
     const contratar = () => { contratacionOpen.value = true }
     const onTitleAction = (a) => { if (a.label === 'Comparar') setTimeout(() => gr.open('compare')) } // «Comparar» del menú de elipsis abre el mismo comparador que el chip del gráfico
-    const actionItems = d.producto.secondaryActions.map((a) => ({ title: a.label, icon: a.icon, showLink: a.showLink, linkHref: '#' }))
+    const actionItems = d.producto.secondaryActions.map((a) => ({ title: a.label, icon: a.icon, showLink: a.showLink, showLine: false, linkHref: '#' })) // sheet «Más acciones» sin línea separadora (Jon, 2026-11-30), como el popover de desktop
 
     // Controles del gráfico (Comparar · Configurar · tipo de gráfico): estado y reglas en _graficoEstado.js
     const gc = graficoControles
