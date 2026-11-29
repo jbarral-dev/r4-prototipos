@@ -105,10 +105,10 @@
   white-space: nowrap;
 }
 
-/* _priceR4 · size=large (desktop): importe heading/m... 32/44 SemiBold (letter-spacing -8 %) + R4Tag medium; debajo, el literal body/s text/muted */
+/* _priceR4 · size=large (desktop): importe 32/44 Medium (letter-spacing -4 %) + R4Tag medium; debajo, el literal body/s text/muted */
 .r4-pagetitleproduct__target { display: flex; flex-direction: column; gap: var(--spacing-3); }
 .r4-pagetitleproduct__target-row { display: flex; align-items: flex-end; gap: var(--spacing-3); }
-.r4-pagetitleproduct__amount--target { font-weight: var(--font-weight-semibold); font-size: var(--size-heading-m); line-height: var(--line-height-heading-l); letter-spacing: -0.08em; }
+.r4-pagetitleproduct__amount--target { font-weight: var(--font-weight-medium); font-size: var(--size-heading-m); line-height: var(--line-height-heading-l); letter-spacing: -0.04em; }  /* Jon, 2026-11-30: Medium y -4 % (antes SemiBold y -8 %) */
 .r4-pagetitleproduct__amount--target .r4-pagetitleproduct__currency { letter-spacing: 0; }
 .r4-pagetitleproduct__target-label { color: var(--text-muted); font-family: var(--font-family-headings); font-size: var(--size-body-s); line-height: var(--line-height-body-s); white-space: nowrap; }
 /* La letra de recomendación: R4Tag medium (padding 6) con Exo 2 SemiBold 16/24 recortado y en mayúsculas */
@@ -130,7 +130,7 @@
   .r4-pagetitleproduct__amount { font-size: var(--size-heading-m); line-height: var(--line-height-heading-m); letter-spacing: -0.02em; }
   .r4-pagetitleproduct__amount .r4-pagetitleproduct__currency { letter-spacing: 0; }
   .r4-pagetitleproduct__updated { gap: var(--spacing-05); }
-  /* _priceR4 · size=small: importe 24/28 SemiBold, tag small (padding 4) y letra 14/20 */
+  /* _priceR4 · size=small: importe 24/28 Medium, tag small (padding 4) y letra 14/20 */
   .r4-pagetitleproduct__amount--target { font-size: var(--size-heading-m); line-height: var(--line-height-heading-m); }
   .r4-pagetitleproduct__target-row { gap: var(--spacing-2); }
   .r4-pagetitleproduct__analysis .r4-tag { padding: var(--spacing-1); font-size: var(--size-body-s); line-height: var(--line-height-body-s); }

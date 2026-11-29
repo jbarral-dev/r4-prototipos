@@ -11,10 +11,11 @@ import { defineComponent } from '../../vendor/vue.esm-browser.prod.js'
 // `.menu__compact`; la franja de usuario y el submenú se van con el scroll, y la capa `header-extra` se pega justo debajo de la barra).
 export default defineComponent({
   name: 'TemplateDetail',
-  props: { headerSticky: { type: String, default: 'all', validator: (v) => ['all', 'main'].includes(v) } },
+  // Extra (Jon, 2026-11-30): `surface` = 'page' (por defecto: gris, surface/page) | 'default' (surface/default: el fondo de las fichas de producto).
+  props: { headerSticky: { type: String, default: 'all', validator: (v) => ['all', 'main'].includes(v) }, surface: { type: String, default: 'page', validator: (v) => ['page', 'default'].includes(v) } },
   template: `
     <div class="template-detail">
-      <div class="template-detail__container">
+      <div class="template-detail__container" :class="'template-detail__container--' + surface">
         <div class="template-detail__page r4-layout-modes">
           <div class="template-detail__header" :class="{ 'template-detail__header--main': headerSticky === 'main' }"><slot name="header" /><div class="template-detail__header-extra"><slot name="header-extra" /></div></div>
           <main class="template-detail__main"><slot /></main>
