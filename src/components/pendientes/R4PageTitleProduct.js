@@ -14,7 +14,7 @@
 //   SUSTITUYE a `ctaText`: las acciones ya no son «Contratar» sino menú + «Vender» + «Comprar» (_ProductButton).
 // Eventos: favourite · cta ({ action: 'buy' | 'sell' }) · action (elemento del menú) · visible-change (el bloque entra/sale del viewport: lo usa la Template para mostrar FixedProductTitle en mobile).
 // NO reconstruido: R4Link oculto de _priceR4 y la variante `analysis` más allá de comprar/mantener/vender; riskLevel, combo de derivados y secondary action de la doc antigua.
-// Accesibilidad: breadcrumb <nav>; nombre del producto = <h1>; logo decorativo (aria-hidden); favorito con aria-pressed; la rentabilidad lleva el signo; el rating es role="img" («3 de 5 estrellas»); la letra de recomendación lleva su nombre completo.
+// Accesibilidad: breadcrumb <nav>; nombre del producto = <h1>; logo decorativo (aria-hidden); favorito con aria-pressed; la rentabilidad lleva el signo; el rating es role="img" («3 de 5 estrellas»); la letra de recomendación lleva su nombre completo (aria-label) y, al pasar el ratón, un tooltip nativo (title): «Recomendación de los analistas de Renta 4: C → Comprar» (Jon, 2026-11-30).
 import { defineComponent, ref, computed, onMounted, onBeforeUnmount } from '../../../vendor/vue.esm-browser.prod.js'
 import R4Breadcrumb from './R4Breadcrumb.js'
 import R4Tag from './R4Tag.js'
@@ -126,7 +126,7 @@ export default defineComponent({
             <div v-if="target" class="r4-pagetitleproduct__target">
               <div class="r4-pagetitleproduct__target-row">
                 <span class="r4-pagetitleproduct__amount r4-pagetitleproduct__amount--target"><span class="r4-pagetitleproduct__amount-value">{{ target.amount }}</span><span class="r4-pagetitleproduct__currency">{{ target.currency }}</span></span>
-                <span v-if="target.rec" class="r4-pagetitleproduct__analysis" role="img" :aria-label="'Recomendación: ' + target.recommendation"><R4Tag aria-hidden="true" :color="target.rec.color" :text="target.rec.letter" /></span>
+                <span v-if="target.rec" class="r4-pagetitleproduct__analysis" role="img" :aria-label="'Recomendación: ' + target.recommendation" :title="'Recomendación de los analistas de Renta 4: ' + target.rec.letter + ' → ' + target.recommendation"><R4Tag aria-hidden="true" :color="target.rec.color" :text="target.rec.letter" /></span>
               </div>
               <div class="r4-pagetitleproduct__target-label">Precio objetivo Renta 4</div>
             </div>
