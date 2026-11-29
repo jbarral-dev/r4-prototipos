@@ -44,6 +44,7 @@ import R4Sheet from '../components/pendientes/R4Sheet.js'
 import R4Popover from '../components/pendientes/R4Popover.js'
 import R4NavigationItems from '../components/pendientes/R4NavigationItems.js'
 import R4ButtonDock from '../components/pendientes/R4ButtonDock.js'
+import _ProductButton from '../components/pendientes/_ProductButton.js'
 import _ProductActionsMenu from '../components/pendientes/_ProductActionsMenu.js'
 import R4ProductList from '../components/pendientes/R4ProductList.js'
 import { iconComponent } from '../icons/_Icon.js'
@@ -83,7 +84,7 @@ export default defineComponent({
     Facilitador, VentanaContratacion, AppHeader: _AppHeader,
     R4Title, R4Table,
     TemplateDetail, Menu, FixedProductTitle, R4Wrapper, R4Stack, RiskBox: _RiskBox, R4Section, R4PageTitleProduct, R4Tabs, R4ChartLine, R4ListDetail, R4Chip, R4Tag, R4Button, R4Link,
-    R4Sheet, R4Popover, R4NavigationItems, R4ButtonDock, ProductActionsMenu: _ProductActionsMenu, R4ProductList,
+    R4Sheet, R4Popover, R4NavigationItems, R4ButtonDock, ProductButton: _ProductButton, ProductActionsMenu: _ProductActionsMenu, R4ProductList,
     R4SegmentedControls, ChartComparativeChip: _ChartComparativeChip, ChartConfigPanel: _ChartConfigPanel, ChartComparePanel: _ChartComparePanel,
   },
   setup(props) {
@@ -225,7 +226,7 @@ export default defineComponent({
         <Menu v-else type="default" :client="client || caso.usuario" :search-icon="searchIcon" :search-badge="searchBadge" @search="$emit('search')"><template v-if="$slots.search" #search><slot name="search" /></template></Menu>
       </template>
       <template #header-extra>
-        <FixedProductTitle :visible="!titleVisible" :product-name="producto.productName" :logo-u-r-l="producto.logoURL" :price="producto.price" :currency="producto.currency" :variation="producto.variation" :variation-unit="producto.variationUnit" :market="producto.market" :cta-text="d.producto.ctaText" @cta="contratar" />
+        <FixedProductTitle :visible="!titleVisible" :product-name="producto.productName" :logo-u-r-l="producto.logoURL" :price="producto.price" :currency="producto.currency" :variation="producto.variation" :variation-unit="producto.variationUnit" :market="producto.market" :actions="producto.showActions !== false" @cta="contratar" />
       </template>
 
       <R4Wrapper density="compact" layout="12" class="ficha__w0">
@@ -350,9 +351,10 @@ export default defineComponent({
       </R4Wrapper>
 
       <template #dock>
-        <R4ButtonDock>
-          <ProductActionsMenu :actions="d.producto.secondaryActions" as-sheet @open="actionsSheetOpen = true" />
-          <R4Button type="primary" :text="d.producto.ctaText" @click="contratar" />
+        <R4ButtonDock v-if="producto.showActions !== false">
+          <ProductActionsMenu :actions="producto.secondaryActions" as-sheet @open="actionsSheetOpen = true" />
+          <ProductButton action="sell" @click="contratar" />
+          <ProductButton action="buy" @click="contratar" />
         </R4ButtonDock>
       </template>
 

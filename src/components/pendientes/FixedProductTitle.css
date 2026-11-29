@@ -5,7 +5,7 @@
  *   (texto «(-2,85%)», sin separación entre partes) y precio Exo 2 SemiBold 16/24.
  * Desktop/tablet (≥ 600; releído el 2026-11-09 tras los ajustes de Jon): padding vertical 12 (como mobile) y alto 56 (el botón de 32 manda); izquierda gap 16: logo 32, nombre body/l Regular (18/26),
  *   separador de 1 px (surface/muted, alto completo) y mercado (gap 16 con el separador; bandera 16 + nombre body/m en text/subdued, gap 4); derecha gap 24: variación (la misma de mobile, 12/16, con
- *   padding-bottom 2) y precio Exo 2 SemiBold heading/xs (20/24) (gap 8, alineados abajo) + R4Button primary medium (32).
+ *   padding-bottom 2) y precio Exo 2 SemiBold heading/xs (20/24) (gap 8, alineados abajo) + _productButton medium (32): Vender y Comprar (antes R4Button primary «Contratar»).
  */
 .r4-fixedproducttitle {
   width: 100%;
@@ -43,7 +43,7 @@
 .r4-fixedproducttitle__variation.is-positive { color: var(--chart-positive); }
 .r4-fixedproducttitle__variation.is-negative { color: var(--chart-negative); }
 .r4-fixedproducttitle__price { color: var(--text-default); font-size: var(--size-body-m); line-height: var(--line-height-body-m); font-weight: var(--font-weight-semibold); }
-.r4-fixedproducttitle .r4-fixedproducttitle__cta.r4-button { display: none; }
+.r4-fixedproducttitle .r4-fixedproducttitle__cta { display: none; }
 
 /* Desktop y tablet */
 @container r4page (min-width: 600px) {
@@ -58,7 +58,7 @@
   .r4-fixedproducttitle__figures { align-items: flex-end; gap: var(--spacing-2); }
   .r4-fixedproducttitle__variation { padding-bottom: var(--spacing-05); }
   .r4-fixedproducttitle__price { font-size: var(--size-heading-xs); line-height: var(--line-height-heading-xs); }
-  .r4-fixedproducttitle .r4-fixedproducttitle__cta.r4-button { display: inline-flex; }
+  .r4-fixedproducttitle .r4-fixedproducttitle__cta { display: inline-flex; gap: var(--spacing-3); } /* Vender · Comprar, a 12 como en la cabecera (el Figma de la capa no fija el hueco) */
 }
 
 /* fadeIn / fadeOut al aparecer y desaparecer (Jon) */

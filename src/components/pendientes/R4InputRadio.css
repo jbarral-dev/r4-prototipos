@@ -1,7 +1,7 @@
 /*
  * R4InputRadio type=button — valores leídos de Figma (Primitivos 1.2, R4InputRadio y _Radio Button):
  * _Input Label/Default: padding vertical 4, texto body/m Bold (text/default). _Radio Button Group vertical: gap 20, padding vertical 8. _Input Caption: padding-top 2, body/s; Error en feedback/error/text.
- * _Radio Button: padding 12, gap 4, radio input/radius, fondo input/bg/default, trazo de 1 interior; texto body/l Regular (text/default).
+ * _Radio Button: padding 12, gap 4, radio input/radius, fondo input/bg/default, trazo de 1 interior; texto body/m Regular (text/default). DECISIÓN DE JON (2026-11-30, antes body/l 18/26 como en Figma): texto en medium en TODOS los radios del prototipo.
  *   hover → trazo input/border/hover · focused → trazo input/border/focused + sombra de foco de input · pressed → trazo input/border/focused ·
  *   disabled → fondo input/bg/disabled, trazo default, texto text/disabled · Active (seleccionada) → trazo de 2 en input/border/focused + check de 16 (icon/default) a la derecha.
  */
@@ -36,7 +36,7 @@
   align-items: center;
   gap: var(--spacing-1);
   padding: var(--spacing-3);
-  font: var(--font-weight-regular) var(--size-body-l) / var(--line-height-body-l) var(--font-family-body);
+  font: var(--font-weight-regular) var(--size-body-m) / var(--line-height-body-m) var(--font-family-body);
   color: var(--text-default);
   cursor: pointer;
 }

@@ -6,6 +6,3 @@
 .r4-chartconfig__group { display: flex; flex-direction: column; gap: var(--spacing-3); }
 .r4-chartconfig__title { margin: 0; color: var(--text-default); font-size: var(--size-body-m); line-height: var(--line-height-body-m); font-weight: var(--font-weight-bold); }
 .r4-chartconfig__divider { width: 100%; height: 0; margin: 0; border: 0; border-top: var(--r4-line-width) solid var(--border-subtle); }
-
-/* Opciones de los checkboxes (indicadores del gráfico): texto en medium (body/m 16/24) en vez de large (18/26), como en el prototipo de R4Table v2 (Jon, 2026-11-30). Solo en este panel */
-.r4-chartconfig .r4-input-checkbox__option { font-size: var(--size-body-m); line-height: var(--line-height-body-m); }
