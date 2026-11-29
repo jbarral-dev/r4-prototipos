@@ -1,0 +1,31 @@
+/*
+ * _productButton — valores leídos de Figma (10 variantes: action buy|sell × default, hover, pressed, focused, disabled): alto 40 (component/button/size/large), padding horizontal 16, radio component/button/radius,
+ * texto body/l Bold (Open Sans 18/26) en text/on-inverse. buy: chart/positive · sell: chart/negative. hover y pressed: -strong · disabled: -subtle con texto text/disabled · focused: color por defecto + CardFocusOutline.
+ */
+.r4-productbutton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--component-button-size-large);
+  padding: 0 var(--spacing-4);
+  border: 0;
+  border-radius: var(--component-button-radius);
+  color: var(--text-on-inverse);
+  font-family: var(--font-family-body);
+  font-size: var(--size-body-l);
+  line-height: var(--line-height-body-l);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.r4-productbutton__content { display: flex; align-items: center; justify-content: center; gap: var(--spacing-2); height: 100%; }
+
+.r4-productbutton--buy { background: var(--chart-positive); }
+.r4-productbutton--buy:hover, .r4-productbutton--buy:active { background: var(--chart-positive-strong); }
+.r4-productbutton--buy:disabled { background: var(--chart-positive-subtle); }
+.r4-productbutton--sell { background: var(--chart-negative); }
+.r4-productbutton--sell:hover, .r4-productbutton--sell:active { background: var(--chart-negative-strong); }
+.r4-productbutton--sell:disabled { background: var(--chart-negative-subtle); }
+
+.r4-productbutton:focus-visible { outline: 0; box-shadow: var(--effect-card-focus-outline); }
+.r4-productbutton:disabled { color: var(--text-disabled); cursor: not-allowed; }

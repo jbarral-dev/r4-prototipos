@@ -23,8 +23,10 @@
   --border-muted: var(--color-neutral-white);
   --chart-positive: var(--color-feedback-green-400);
   --chart-positive-subtle: var(--color-feedback-green-100);
+  --chart-positive-strong: var(--color-feedback-green-500);
   --chart-negative: var(--color-feedback-red-400);
   --chart-negative-subtle: var(--color-feedback-red-100);
+  --chart-negative-strong: var(--color-feedback-red-500);
   --chart-grid: var(--border-subtle);
   --chart-axis: var(--text-muted);
   --chart-baseline: var(--border-default);

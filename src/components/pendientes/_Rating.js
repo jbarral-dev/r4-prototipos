@@ -1,12 +1,19 @@
 // PENDIENTE-IT: no oficial. Sustituir cuando exista en la librería Vue.
 // Reconstrucción de _Rating (privado de R4TableCell › Type=Rating; Figma Primitivos 1.2, componente `_Rating`, leído con use_figma).
-// Props: rating (1-5; Figma solo tiene variantes 1 a 5). Pinta SOLO las estrellas llenas (sin estrellas vacías), 16 px, gap 2, color icon/subdued. Sin rating (0) no pinta nada.
-import { defineComponent } from '../../../vendor/vue.esm-browser.prod.js'
+// Props: rating (1-5; Figma solo tiene variantes 1 a 5) y `outline` (extra, falso por defecto).
+//   · Por defecto (R4Table): pinta SOLO las estrellas llenas (sin estrellas vacías), 16 px, gap 2, color icon/subdued. Sin rating (0) no pinta nada.
+//   · outline (R4PageTitleProduct, `morningstarRating`; Figma Específicos 1.0 `_Rating` 10232:7430, diseño nuevo, 2026-11-29): SIEMPRE 5 estrellas de 12 px con gap 1: `rating` llenas y las
+//     restantes en contorno (p. ej. 3 de 5 = 3 llenas y las 2 últimas outline). Icono exportado de Figma (rating-star-filled / rating-star-outline).
+import { defineComponent, computed } from '../../../vendor/vue.esm-browser.prod.js'
 import Icon from '../../icons/_Icon.js'
 
 export default defineComponent({
   name: 'R4Rating',
   components: { Icon },
-  props: { rating: { type: Number, default: 0 } },
-  template: `<span v-if="rating > 0" class="r4-rating" role="img" :aria-label="rating + ' de 5 estrellas'"><Icon v-for="n in rating" :key="n" name="star-filled" /></span>`,
+  props: { rating: { type: Number, default: 0 }, outline: { type: Boolean, default: false } },
+  setup(props) { return { stars: computed(() => Array.from({ length: 5 }, (_, i) => i < props.rating)) } },
+  template: `
+    <span v-if="outline && rating > 0" class="r4-rating r4-rating--outline" role="img" :aria-label="rating + ' de 5 estrellas'"><Icon v-for="(on, i) in stars" :key="i" :name="on ? 'rating-star-filled' : 'rating-star-outline'" /></span>
+    <span v-else-if="rating > 0" class="r4-rating" role="img" :aria-label="rating + ' de 5 estrellas'"><Icon v-for="n in rating" :key="n" name="star-filled" /></span>
+  `,
 })

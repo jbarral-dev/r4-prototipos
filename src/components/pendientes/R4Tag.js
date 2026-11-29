@@ -2,8 +2,8 @@
 // Reconstrucción desde Figma (era VUE en el catálogo; Changelog SM-16547). API = "API componente" de Confluence (R4Tag, 2831843570):
 // text (obligatorio), color (red | blue | green | amber | neutralDark | neutralLight; por defecto red), size (small | medium; por defecto small),
 // bordered (boolean), icon (nombre del icono). <span> inline, icono decorativo (aria-hidden), sin interacción.
-// Reconstruido: color neutralDark, neutralLight y blue (blue leído solo en small; con bordered=true el borde, interior, es feedback/info/border: ficha CAIFE), size small y medium. NO reconstruido (no leído): red, green, amber y bordered con otros colores;
-// si se piden se avisa por consola.
+// Reconstruido: color neutralDark, neutralLight y blue (blue leído solo en small; con bordered=true el borde, interior, es feedback/info/border: ficha CAIFE), amber (small, bordered: tagSeleccion50 de R4PageTitleProduct,
+// Figma Específicos 1.0 8158:3676; el fondo es feedback/warning/bg), green y red (sin borde: letra de recomendación de _priceR4). NO reconstruido (no leído): bordered con green, red o neutral; si se piden se avisa por consola.
 import { defineComponent } from '../../../vendor/vue.esm-browser.prod.js'
 import Icon from '../../icons/_Icon.js'
 
@@ -18,8 +18,8 @@ export default defineComponent({
     icon: { type: String, default: undefined },
   },
   setup(props) {
-    if (!['neutralDark', 'neutralLight', 'blue'].includes(props.color) || (props.bordered && props.color !== 'blue')) {
-      console.warn('R4Tag: solo están reconstruidos color neutralDark, neutralLight y blue (este también con borde)')
+    if (!['neutralDark', 'neutralLight', 'blue', 'amber', 'green', 'red'].includes(props.color) || (props.bordered && !['blue', 'amber'].includes(props.color))) {
+      console.warn('R4Tag: solo están reconstruidos color neutralDark, neutralLight, green y red (sin borde) y blue y amber (también con borde)')
     }
   },
   template: `

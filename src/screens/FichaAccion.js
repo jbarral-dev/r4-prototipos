@@ -18,7 +18,7 @@
 //   como en la variante con Opciones del Figma) · «Mercado» del Resumen abre el sheet «En otros mercados» (bottom en <1024, side en ≥1024) · en mobile el título del producto, al salir del
 //   viewport, deja fija bajo la cabecera la capa fixedProductTitleLayer (Figma 2756:76562, variantes mobile y desktop) y las acciones van en el R4ButtonDock.
 // Datos de ejemplo: src/data/ficha-accion.js.
-import { defineComponent, ref, reactive, computed, nextTick, onMounted, onBeforeUnmount } from '../../vendor/vue.esm-browser.prod.js'
+import { defineComponent, ref, reactive, computed, watchEffect, nextTick, onMounted, onBeforeUnmount } from '../../vendor/vue.esm-browser.prod.js'
 import TemplateDetail from '../templates/TemplateDetail.js'
 import Menu from '../components/pendientes/Menu.js'
 import FixedProductTitle from '../components/pendientes/FixedProductTitle.js'
@@ -48,6 +48,7 @@ import _ProductActionsMenu from '../components/pendientes/_ProductActionsMenu.js
 import R4ProductList from '../components/pendientes/R4ProductList.js'
 import { iconComponent } from '../icons/_Icon.js'
 import { accion, graficoControles } from '../data/ficha-accion.js'
+import { TIPOS_PRODUCTO, tipoPorId } from '../data/ficha-tipos.js'
 import { useGraficoControles } from './_graficoEstado.js'
 import dragScroll from '../directives/dragScroll.js'
 import VentanaContratacion from '../components/prototipo/VentanaContratacion.js'
@@ -55,8 +56,15 @@ import Facilitador, { valoresPorDefecto, escribirParam } from '../components/pro
 import _AppHeader from '../components/pendientes/_AppHeader.js'
 
 // Use cases reproducibles con el panel Facilitador (herramienta del prototipo): variable «Tipo de usuario» (el use case; determina la cabecera que se pinta) (Figma, Menu del archivo Templates).
-const FACILITADOR = [
+// Bloque «Tipo de producto» (Jon, 2026-11-29): combo con todos los tipos de producto vistos en Figma (cambia la CABECERA; el contenido sigue siendo el de la acción) y dos interruptores: «Elegible CAIFE» (R4Tag «Europa»;
+// por defecto, el que traigan los datos) y «Selección 50» (R4Tag «Selección 50»; solo existe en fondos: en el resto de tipos el interruptor queda deshabilitado y no se pinta el tag).
+const facilitadorDe = (d) => [
   { label: 'Tipo de usuario', controls: [{ id: 'usuario', type: 'radio', options: [{ value: 'logado', label: 'Cliente logado', default: true }, { value: 'potencial', label: 'Potencial' }, { value: 'sinLogar', label: 'Cliente sin logar' }] }] },
+  { label: 'Tipo de producto', controls: [
+    { id: 'tipo', type: 'select', label: 'Tipo de producto', options: TIPOS_PRODUCTO.map((t) => ({ value: t.id, label: t.label, default: t.id === 'accion' })) },
+    { id: 'caife', type: 'switch', label: 'Elegible CAIFE', default: !!d.producto.showTagCaife },
+    { id: 'seleccion50', type: 'switch', label: 'Selección 50 (solo fondos)', default: false, disabled: (v) => v.tipo !== 'fondo' },
+  ] },
   { label: 'Tab Resumen', controls: [{ id: 'precios', type: 'switch', label: 'Mostrar precios en productos relacionados', default: true }] },
   { label: 'Tab productos', controls: [{ id: 'tabProductos', param: 'tab-productos', type: 'radio', options: [{ value: 'listado', label: 'Listado', default: true }, { value: 'tabla', label: 'Tabla' }] }] },
 ]
@@ -80,8 +88,12 @@ export default defineComponent({
   },
   setup(props) {
     const d = props.data
+    const FACILITADOR = facilitadorDe(d)
     const caso = ref(valoresPorDefecto(FACILITADOR)) // estado del Facilitador (use cases)
-    document.title = `${d.producto.productName} · Acciones · Renta 4`
+    // Datos de la cabecera: los de la pantalla (acción) o los del tipo elegido en el Facilitador, con los dos tags de los interruptores. `ctaText` (el «Contratar» del dock y de la capa fija) no se pasa al R4PageTitleProduct.
+    const producto = computed(() => ({ ...(tipoPorId(caso.value.tipo)?.producto || d.producto), showTagCaife: caso.value.caife, showTagSeleccion50: caso.value.tipo === 'fondo' && caso.value.seleccion50 }))
+    const titulo = computed(() => { const { ctaText, ...resto } = producto.value; return resto })
+    watchEffect(() => { document.title = `${producto.value.productName} · ${tipoPorId(caso.value.tipo)?.label || 'Acciones'} · Renta 4` })
     // Pestaña activa en la URL, en el hash: #productos-relacionados (el resumen es la de por defecto y no lleva hash). Con ?tab-productos=… y sin hash, se abre la pestaña de productos relacionados.
     const slug = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
     const tabSlugs = d.tabs.map((t) => slug(t.label))
@@ -204,7 +216,7 @@ export default defineComponent({
       ? `Comparación de la variación porcentual de ${d.producto.productName} con ${gr.compared.map((c) => c.name).join(", ")} ${periodoTexto.value}`
       : `${gr.visualization === 'candle' ? 'Velas' : 'Evolución'} del precio de ${d.producto.productName} ${periodoTexto.value}`))
 
-    return { contratacionOpen, contratar, onTitleAction, variacionTabla, cambiarTab, TABLA_FILAS, tablaColumnas, tablaFilas, signoVariacion, tabTexto, tabTipo, tabVisibles, PASO, chipsTab, tabLista, tabItems, tabResumen, elegirTipoTab, conPrecio, FACILITADOR, caso, resumen, popover, caifePopover, caifeSheet, onResumenInfo, IcExternal, actionsSheetOpen, actionItems, d, tab, period, categoria, sheetOpen, titleVisible, derivados, verTodos, tabIds, onResumenAction, IcArrowRight, gc, gr, vizItems, chartLabel }
+    return { producto, titulo, contratacionOpen, contratar, onTitleAction, variacionTabla, cambiarTab, TABLA_FILAS, tablaColumnas, tablaFilas, signoVariacion, tabTexto, tabTipo, tabVisibles, PASO, chipsTab, tabLista, tabItems, tabResumen, elegirTipoTab, conPrecio, FACILITADOR, caso, resumen, popover, caifePopover, caifeSheet, onResumenInfo, IcExternal, actionsSheetOpen, actionItems, d, tab, period, categoria, sheetOpen, titleVisible, derivados, verTodos, tabIds, onResumenAction, IcArrowRight, gc, gr, vizItems, chartLabel }
   },
   template: `
     <TemplateDetail header-sticky="main">
@@ -213,7 +225,7 @@ export default defineComponent({
         <Menu v-else type="default" :client="client || caso.usuario" :search-icon="searchIcon" :search-badge="searchBadge" @search="$emit('search')"><template v-if="$slots.search" #search><slot name="search" /></template></Menu>
       </template>
       <template #header-extra>
-        <FixedProductTitle :visible="!titleVisible" :product-name="d.producto.productName" :logo-u-r-l="d.producto.logoURL" :price="d.producto.price" :currency="d.producto.currency" :variation="d.producto.variation" :market="d.capaFija.market" :cta-text="d.producto.ctaText" @cta="contratar" />
+        <FixedProductTitle :visible="!titleVisible" :product-name="producto.productName" :logo-u-r-l="producto.logoURL" :price="producto.price" :currency="producto.currency" :variation="producto.variation" :variation-unit="producto.variationUnit" :market="producto.market" :cta-text="d.producto.ctaText" @cta="contratar" />
       </template>
 
       <R4Wrapper density="compact" layout="12" class="ficha__w0">
@@ -221,11 +233,11 @@ export default defineComponent({
       </R4Wrapper>
 
       <R4Wrapper density="compact" layout="12" class="ficha__w1">
-        <R4PageTitleProduct v-bind="d.producto" @visible-change="titleVisible = $event" @action="onTitleAction" @cta="contratar" />
+        <R4PageTitleProduct v-bind="titulo" @visible-change="titleVisible = $event" @action="onTitleAction" @cta="contratar" />
       </R4Wrapper>
 
       <R4Wrapper density="compact" layout="12" class="ficha__w2">
-        <R4Tabs :tabs="tabIds" :active-tab="tab" type="title" layout="scrollable" aria-label="Secciones del producto" @change="cambiarTab($event)" />
+        <R4Tabs :tabs="tabIds" :active-tab="tab" type="divider" layout="scrollable" aria-label="Secciones del producto" @change="cambiarTab($event)" />
       </R4Wrapper>
 
       <R4Wrapper id="ficha-panel" density="compact" :layout="tab === 0 ? '8-4' : '12'" class="ficha__w3" role="tabpanel" :aria-labelledby="'ficha-tab-' + tab">
