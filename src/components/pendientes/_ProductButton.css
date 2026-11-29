@@ -32,5 +32,5 @@
 .r4-productbutton:focus-visible { outline: 0; box-shadow: var(--effect-card-focus-outline); }
 .r4-productbutton:disabled { color: var(--text-disabled); cursor: not-allowed; }
 
-/* size=medium (capa fija fixedProductTitleLayer, Figma: 97 × 32 y 111 × 32): solo cambia el alto */
-.r4-productbutton--medium { height: var(--component-button-size-medium); }
+/* size=medium (capa fija fixedProductTitleLayer; Figma releído el 2026-11-30: 90 × 32 y 103 × 32): alto 32 y texto body/m (16/24) */
+.r4-productbutton--medium { height: var(--component-button-size-medium); font-size: var(--size-body-m); line-height: var(--line-height-body-m); }

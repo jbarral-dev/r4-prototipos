@@ -1,7 +1,7 @@
 // PENDIENTE-IT: no oficial. Sustituir cuando exista en la librería Vue.
 // Reconstrucción de `_productButton` (privado de R4PageTitleProduct; Figma Específicos 1.0 «R4PageTitleProduct» 8158:3676, leído con use_figma el 2026-11-29): botón «Comprar» / «Vender» de la cabecera de producto.
 // Ejes de Figma: action = buy | sell · interaction = default | hover | pressed | focused | disabled (los estados los resuelve el CSS; no son props).
-// Props: action (buy | sell; por defecto buy), text (por defecto «Comprar» / «Vender»), size (large 40 | medium 32; extra: medium es el de la capa fija fixedProductTitleLayer, mismos anchos 97/111), disabled. Siempre un <button> nativo; la acción va por @click.
+// Props: action (buy | sell; por defecto buy), text (por defecto «Comprar» / «Vender»), size (large 40 | medium 32 con texto 16/24; extra: medium es el de la capa fija fixedProductTitleLayer, anchos 90/103), disabled. Siempre un <button> nativo; la acción va por @click.
 // Sin documentación en Confluence (componente privado nuevo): la API es la mínima que dibuja Figma.
 import { defineComponent, computed } from '../../../vendor/vue.esm-browser.prod.js'
 
