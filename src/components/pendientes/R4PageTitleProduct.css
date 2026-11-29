@@ -4,7 +4,7 @@
  * DESKTOP: bloque en columna con gap 32 (breadcrumb ↔ título) y 24 (datos ↔ precio/acciones). Datos: logo 80, gap 20; nombre heading/l Exo 2 Bold (40/44); metadatos gap 8, Exo 2 Regular body/m en MAYÚSCULAS (text/subdued),
  *   separador de 1 px surface/muted a 12 del texto; rating de 12 px; tags small. Precio: columna gap 12 → [importe heading/l Medium + rentabilidad heading/s Medium, gap 12, alineados abajo] y «Actualizado» body/s text/muted (gap 4).
  *   _priceR4 (precio objetivo) a 40 del precio. Acciones (alineadas abajo, gap 12): menú · Vender · Comprar.
- * MOBILE (≤ 599): gap 24/24; logo 56, gap 12, alineado arriba; nombre ↔ metadatos 12 (Jon, 2026-11-30); nombre heading/m (24/28); separadores a 8 del texto; importe heading/m; «Actualizado» gap 2; _priceR4 small; acciones ocultas (R4ButtonDock).
+ * MOBILE (≤ 599): gap 24/24; logo 56, gap 12, alineado arriba; nombre ↔ metadatos 8 (Jon, 2026-11-30); nombre heading/m (24/28); separadores a 8 del texto; importe heading/m; «Actualizado» gap 2; _priceR4 small; acciones ocultas (R4ButtonDock).
  */
 .r4-pagetitleproduct {
   display: flex;
@@ -122,11 +122,11 @@
   .r4-pagetitleproduct { gap: var(--spacing-6); }
   .r4-pagetitleproduct__data { align-items: flex-start; gap: var(--spacing-3); }
   .r4-pagetitleproduct__logo { width: calc(var(--spacing-12) + var(--spacing-2)); height: calc(var(--spacing-12) + var(--spacing-2)); }   /* 56 */
-  .r4-pagetitleproduct__info { flex: 1 1 0; gap: var(--spacing-3); } /* nombre ↔ metadatos: 12 en mobile (Jon, 2026-11-30; antes 16, el valor de desktop) */
+  .r4-pagetitleproduct__info { flex: 1 1 0; gap: var(--spacing-2); } /* nombre ↔ metadatos: 8 en mobile (Jon, 2026-11-30; 16 en desktop) */
   .r4-pagetitleproduct__heading { font-size: var(--size-heading-m); line-height: var(--line-height-heading-m); }
   /* Jon, 2026-11-30: el nombre del producto ocupa como máximo 2 líneas; a partir de ahí se trunca con elipsis. overflow: hidden recortaría las descendentes y las tildes (la caja va recortada a cap height → baseline),
-     así que se da un margen interior (8 arriba, 5 abajo: con más, asoma la parte alta de la 3.ª línea) que se compensa con el margen negativo: el hueco de Figma no cambia. */
-  .r4-pagetitleproduct__heading { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; padding-block: var(--spacing-2) calc(var(--spacing-1) + var(--spacing-05) / 2); margin-block: calc(var(--spacing-2) * -1) calc((var(--spacing-1) + var(--spacing-05) / 2) * -1); }
+     así que se da un padding interior (8 arriba, 5 abajo: con más, asoma la parte alta de la 3.ª línea). Sin margen negativo (Jon, 2026-11-30): ese padding cuenta en el alto del nombre. */
+  .r4-pagetitleproduct__heading { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; padding-block: var(--spacing-2) calc(var(--spacing-1) + var(--spacing-05) / 2); }
   .r4-pagetitleproduct__meta { gap: var(--spacing-2); }
   .r4-pagetitleproduct__left { gap: var(--spacing-6); }
   .r4-pagetitleproduct__price-actions { gap: var(--spacing-6); }
