@@ -61,7 +61,8 @@ const _TableFilterPanel = defineComponent({
     const esPersonalizado = computed(() => props.filter.type === 'single' && props.filter.options.some((o) => o.custom) && props.modelValue[0] === 'custom')
     const fechas = computed(() => [props.modelValue[1] ?? '', props.modelValue[2] ?? ''])
     const rangoCompleto = computed(() => !!leerFecha(fechas.value[0]) && !!leerFecha(fechas.value[1]))
-    const corto = (s) => { const d = leerFecha(s); return d ? String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getFullYear()).slice(-2) : s } // dd/mm/aa
+    const MESES_RES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+    const corto = (s) => { const d = leerFecha(s); return d ? `${d.getDate()} ${MESES_RES[d.getMonth()]} ${String(d.getFullYear()).slice(-2)}` : s } // «1 nov 26»
     const resumen = computed(() => [{ concept: 'Desde - Hasta', value: corto(fechas.value[0]) + ' - ' + corto(fechas.value[1]), action: { icon: 'ic-edit', label: 'Editar las fechas' } }])
     // Al elegir «Personalizado» (o pulsarlo de nuevo, o el botón de editar) se emite `calendar`: el padre muestra el selector de rango (segundo popover en desktop; segunda pantalla del R4Sheet)
     const abrirRango = () => emit('calendar')
@@ -84,7 +85,10 @@ const _TableFilterPanel = defineComponent({
         <R4InputCheckbox v-if="filter.type === 'multiple'" :options="filter.options" :model-value="modelValue" :aria-label="filter.label" @update:model-value="$emit('update:modelValue', $event)" />
         <R4InputRadio v-else type="default" :options="filter.options" :selected-value="modelValue[0]" @change="elegir($event)" />
       </div>
-      <div v-if="esPersonalizado && validate && !rangoCompleto" class="r4-table-v2__daterror"><R4Text size="small" variant="error" text="Selecciona las fechas «Desde» y «Hasta»." /></div>
+      <div v-if="esPersonalizado && rangoCompleto" class="r4-table-v2__daterange">
+        <R4ListDetail size="medium" orientation="vertical" aria-label="Fechas elegidas" :items="resumen" @action="abrirRango" />
+      </div>
+      <div v-else-if="esPersonalizado && validate && !rangoCompleto" class="r4-table-v2__daterror"><R4Text size="small" variant="error" text="Selecciona las fechas «Desde» y «Hasta»." /></div>
       </template>
       <div v-if="showActions" class="r4-table-v2__panel-actions">
         <R4Button type="primary" :size="buttonSize" width="full-width" text="Aplicar" @click="$emit('apply')" />
