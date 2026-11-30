@@ -1,6 +1,6 @@
 /*
  * fixedProductTitleLayer — valores leídos de Figma (2756:76562; releído el 2026-11-30 tras los cambios de Jon). Fondo surface/default, borde inferior 1 px border/subtle; contenedor interior con ancho máximo 1368 y padding
- * horizontal grid/containerPadding (12 mobile · 24 desktop). Todos los textos son Exo 2 (font/family/headings) con el recorte vertical «cap height to baseline» (`text-box: trim-both cap alphabetic`). Precio y variación con `font-variant-numeric: tabular-nums` y letter-spacing -0,04rem (Jon, 2026-11-30; en Figma la variación no lleva letter-spacing).
+ * horizontal grid/containerPadding (12 mobile · 24 desktop). Todos los textos son Exo 2 (font/family/headings) con el recorte vertical «cap height to baseline» (`text-box: trim-both cap alphabetic`). Precio y variación con `font-variant-numeric: tabular-nums` y letter-spacing -0,04em (Jon, 2026-11-30; en Figma la variación no lleva letter-spacing).
  * Mobile: padding vertical 12 (alto 48); izquierda gap 8 con padding derecho 24: logo 24 + nombre body/m Regular 16/24 (elipsis); derecha gap 4 y alineada ABAJO: variación Medium 12/16 (body/xs) en
  *   chart/negative|positive, sin paréntesis (signo · cifra · unidad, sin separación) y precio SemiBold 16/24 en text/default.
  * Desktop/tablet (≥ 600): padding vertical 12 y alto 56 (el botón de 32 manda); izquierda gap 16: logo 32, nombre body/l Regular (18/26), separador de 1 × 12 (surface/muted) y mercado (gap 16 con el separador;
@@ -40,7 +40,7 @@
 
 .r4-fixedproducttitle__right { display: flex; flex: none; align-items: flex-end; justify-content: flex-end; gap: var(--spacing-1); font-family: var(--font-family-headings); white-space: nowrap; text-align: right; }
 .r4-fixedproducttitle__figures { display: flex; align-items: flex-end; justify-content: flex-end; gap: var(--spacing-1); }
-.r4-fixedproducttitle__variation { font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.04rem; display: flex; align-items: flex-end; font-size: var(--size-body-xs); line-height: var(--line-height-body-xs); font-weight: var(--font-weight-medium); }
+.r4-fixedproducttitle__variation { font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.04em; display: flex; align-items: flex-end; font-size: var(--size-body-xs); line-height: var(--line-height-body-xs); font-weight: var(--font-weight-medium); }
 .r4-fixedproducttitle__variation > span, .r4-fixedproducttitle__price > span { text-box: trim-both cap alphabetic; }
 .r4-fixedproducttitle__variation.is-positive { color: var(--chart-positive); }
 .r4-fixedproducttitle__variation.is-negative { color: var(--chart-negative); }
@@ -61,7 +61,7 @@
   .r4-fixedproducttitle__right { align-items: center; gap: var(--spacing-6); }
   .r4-fixedproducttitle__figures { align-items: flex-end; gap: var(--spacing-2); }
   .r4-fixedproducttitle__variation { font-size: var(--size-body-s); line-height: var(--line-height-body-s); }
-  .r4-fixedproducttitle__price { font-size: var(--size-heading-xs); line-height: var(--line-height-heading-xs); letter-spacing: -0.04rem; }
+  .r4-fixedproducttitle__price { font-size: var(--size-heading-xs); line-height: var(--line-height-heading-xs); letter-spacing: -0.04em; }
   .r4-fixedproducttitle .r4-fixedproducttitle__cta { display: inline-flex; gap: var(--spacing-2); } /* Vender · Comprar: gap 8 (Figma, frame de las acciones) */
 }
 
