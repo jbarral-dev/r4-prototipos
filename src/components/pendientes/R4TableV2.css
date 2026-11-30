@@ -174,4 +174,7 @@
 .r4-daterange__actions { display: flex; flex-direction: column; gap: var(--spacing-2); }
 
 /* Modo «estándar» del selector de rango (prototipo «calendario actual»): «Desde» y «Hasta» apilados, cada uno al 100 % del ancho de su capa */
-.r4-daterange--estandar .r4-daterange__fields, .r4-sheet .r4-daterange--estandar .r4-daterange__fields { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-4); }
+.r4-daterange--estandar .r4-daterange__fields { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-4); }
+/* En un R4Sheet (side y bottom) los dos campos van uno junto a otro con 16 px y a 8 px del radio «Personalizado» */
+.r4-sheet .r4-daterange--estandar .r4-daterange__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-4); }
+.r4-sheet .r4-table-v2__panel > .r4-daterange--estandar { margin-top: calc(var(--spacing-4) * -1); } /* 24 px naturales entre bloques → 8 px al radio «Personalizado» */
