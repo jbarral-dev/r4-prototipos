@@ -1,4 +1,4 @@
-import { accionCaife } from './ficha-accion.js' // texto de la ayuda de «Elegible cuenta europea (CAIFE)» (el mismo de la ficha de acción)
+import { caife as caifeFicha } from './ficha-accion.js' // texto de la ayuda de «Elegible cuenta europea (CAIFE)» (el mismo de la ficha de acción)
 // DATOS DE EJEMPLO (prototipo «R4Table (v2)»). En producción vendrían de backend.
 // Contenido de la tabla «Bolsa Nacional · Mercado continuo» de r4.com, transcrito del pantallazo que aportó Jon (2026-11-19; cotizaciones del 19/1/2026 18:14:58, horario peninsular). El pantallazo es de baja resolución:
 // algún dígito puede no coincidir con el original (el Dif.% se recalcula a partir de Último y Dif.). Logos: Figma «Resources - Logos» (YGLS4oEvLsYd8H13Kfylx5, «BME Isos»); las empresas sin logo allí dejan el hueco vacío.
@@ -162,7 +162,7 @@ const fCap = { id: 'cap', label: 'Capitalización', type: 'multiple', options: o
 // Filtro booleano (Confluence apartado 2 «Booleanos»; solo en «Todos los filtros», primer acordeón «Cuenta Europea»): R4ListDetail con el toggle como valor y la ayuda en el botón de información
 const fCaife = { id: 'caife', label: 'Cuenta Europea', type: 'boolean', expanded: true,
   options: [{ value: 'si', label: 'Elegible cuenta europea (CAIFE)' }],
-  ayuda: { label: 'Más información sobre la Cuenta Europea (CAIFE)', title: accionCaife.caife.title, intro: accionCaife.caife.intro, introStrong: accionCaife.caife.introStrong, description: accionCaife.caife.description, linkText: accionCaife.caife.linkText, linkHref: accionCaife.caife.linkHref },
+  ayuda: { label: 'Más información sobre la Cuenta Europea (CAIFE)', title: caifeFicha.title, intro: caifeFicha.intro, introStrong: caifeFicha.introStrong, description: caifeFicha.description, linkText: caifeFicha.linkText, linkHref: caifeFicha.linkHref },
   predicate: (r) => r.caife === true }
 // Todas las vistas comparten los mismos filtros (Confluence «Definición - R4Table (v2)», apartado 3) y se puede filtrar por columnas que no están en la vista activa
 const filtrosAcc = [fCaife, fMercados, fIndices, fVariacion, fYtd, fCap]

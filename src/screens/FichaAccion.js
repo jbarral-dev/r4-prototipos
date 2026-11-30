@@ -19,7 +19,7 @@
 //   como en la variante con Opciones del Figma) · «Mercado» del Resumen abre el sheet «En otros mercados» (bottom en <1024, side en ≥1024) · en mobile el título del producto, al salir del
 //   viewport, deja fija bajo la cabecera la capa fixedProductTitleLayer (Figma 2756:76562, variantes mobile y desktop) y las acciones van en el R4ButtonDock.
 // Datos de ejemplo: src/data/ficha-accion.js.
-import { defineComponent, ref, reactive, computed, watchEffect, nextTick, onMounted, onBeforeUnmount } from '../../vendor/vue.esm-browser.prod.js'
+import { defineComponent, ref, reactive, computed, watch, watchEffect, nextTick, onMounted, onBeforeUnmount } from '../../vendor/vue.esm-browser.prod.js'
 import TemplateDetail from '../templates/TemplateDetail.js'
 import Menu from '../components/pendientes/Menu.js'
 import FixedProductTitle from '../components/pendientes/FixedProductTitle.js'
@@ -78,7 +78,7 @@ export default defineComponent({
   name: 'FichaAccion',
   // Extras para el prototipo del buscador unificado (BuscadorUnificadoE): evento `search` (lupa de la barra compacta) y slots `search` (campo en la franja superior del Menu, desktop) y `overlay` (capas propias).
   emits: ['search'],
-  // Extra: `data` (por defecto la ficha de acción estándar; el prototipo «Ficha de acción (CAIFE)» pasa accionCaife).
+  // Extra: `data` (por defecto la ficha de acción estándar). «Elegible CAIFE» ya no es otro prototipo: lo activa el Facilitador (tag en el título + fila del Resumen con su popover).
   props: { appHeader: { type: [Object, Function], default: undefined }, client: { type: String, default: undefined }, searchIcon: { type: String, default: undefined }, searchBadge: { type: Boolean, default: false }, data: { type: Object, default: () => accion }, facilitator: { type: Boolean, default: true } },
   directives: { dragScroll },
   components: {
@@ -162,11 +162,13 @@ export default defineComponent({
     const caifeSheet = ref(false) // < 1024: R4Sheet bottom (patrón Progressive disclosure › Superposición › «Icono de info (ayuda breve)»: R4Popover en desktop, R4Sheet bottom en mobile)
     const caifeOpen = computed(() => !!caifePopover.value || caifeSheet.value)
     const closeCaife = () => { caifePopover.value = null; caifeSheet.value = false }
-    const resumen = computed(() => d.resumen.map((r) => {
+    // «Elegible CAIFE» (Facilitador): añade al final del Resumen la fila «Elegible Cuenta Europa» (botón de información + tag «Europa»)
+    const resumen = computed(() => (caso.value.caife && d.resumenCaife ? [...d.resumen, d.resumenCaife] : d.resumen).map((r) => {
       if (r.action) return { ...r, action: { ...r.action, haspopup: true, pressed: mercadoOpen.value } }
       if (r.info && d.caife && r.concept === d.caife.concept) return { ...r, info: { ...r.info, haspopup: true, pressed: caifeOpen.value } }
       return r
     }))
+    watch(() => caso.value.caife, (on) => { if (!on) closeCaife() })
     const onResumenInfo = async (it, e) => {
       if (!d.caife || it.concept !== d.caife.concept) return
       if (caifeOpen.value) { closeCaife(); return }
