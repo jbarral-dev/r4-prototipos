@@ -79,7 +79,7 @@ export default defineComponent({
   // Extras para el prototipo del buscador unificado (BuscadorUnificadoE): evento `search` (lupa de la barra compacta) y slots `search` (campo en la franja superior del Menu, desktop) y `overlay` (capas propias).
   emits: ['search'],
   // Extra: `data` (por defecto la ficha de acción estándar). «Elegible CAIFE» ya no es otro prototipo: lo activa el Facilitador (tag en el título + fila del Resumen con su popover).
-  props: { appHeader: { type: [Object, Function], default: undefined }, client: { type: String, default: undefined }, searchIcon: { type: String, default: undefined }, searchBadge: { type: Boolean, default: false }, data: { type: Object, default: () => accion }, facilitator: { type: Boolean, default: true } },
+  props: { appHeader: { type: [Object, Function], default: undefined }, client: { type: String, default: undefined }, searchIcon: { type: String, default: undefined }, searchBadge: { type: Boolean, default: false }, data: { type: Object, default: () => accion }, facilitator: { type: Boolean, default: true }, titleDesign: { type: String, default: 'a' } }, // titleDesign: 'b' = «Ficha de acción - B» (R4PageTitleProduct diseño B)
   directives: { dragScroll },
   components: {
     Facilitador, VentanaContratacion, AppHeader: _AppHeader,
@@ -94,7 +94,7 @@ export default defineComponent({
     const caso = ref(valoresPorDefecto(FACILITADOR)) // estado del Facilitador (use cases)
     // Datos de la cabecera: los de la pantalla (acción) o los del tipo elegido en el Facilitador, con los dos tags de los interruptores. `ctaText` (el «Contratar» del dock y de la capa fija) no se pasa al R4PageTitleProduct.
     const producto = computed(() => ({ ...(tipoPorId(caso.value.tipo)?.producto || d.producto), showTagCaife: caso.value.caife, showTagSeleccion50: caso.value.tipo === 'fondo' && caso.value.seleccion50 }))
-    const titulo = computed(() => { const { ctaText, ...resto } = producto.value; return resto })
+    const titulo = computed(() => { const { ctaText, ...resto } = producto.value; return { ...resto, design: props.titleDesign } })
     watchEffect(() => { document.title = `${producto.value.productName} · ${tipoPorId(caso.value.tipo)?.label || 'Acciones'} · Renta 4` })
     // Pestaña activa en la URL, en el hash: #productos-relacionados (el resumen es la de por defecto y no lleva hash). Con ?tab-productos=… y sin hash, se abre la pestaña de productos relacionados.
     const slug = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')

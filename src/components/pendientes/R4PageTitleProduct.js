@@ -9,6 +9,8 @@
 //   favourite, secondaryActions (menú de elipsis), variation (número con signo; 0 = neutro, sin signo y en text/muted) + variationUnit ('%'; 'pbs' en Letras del Tesoro),
 //   updated ('17:19h') + updatedDate ('17 Ene 2026'; opcional), market ({ name }; sin bandera: Figma ya no la lleva), priceTarget ({ value: '20,10 €', recommendation: 'Comprar' | 'Mantener' | 'Vender' } → _priceR4),
 //   showTagCaife (R4Tag «Europa»).
+//   design ('a' por defecto | 'b'; Jon, 2026-11-30, prototipo «Ficha de acción - B», Figma 8158:3676 actualizado): en 'b' el importe y la variación van en Bold y el precio objetivo (_priceTargetR4, oculto por defecto en Figma) ya no es un bloque junto al precio:
+//     va en la línea de «Actualizado» (desktop: tras un separador de 1 px; mobile: en su propia fila, a 16) como icono ic-bullseye-arrow · «Precio objetivo R4» · importe Bold + R4Tag small con la palabra (Comprar verde · Mantener neutralDark · Vender rojo). Provisional: si el jefe lo aprueba, sustituye al diseño 'a'.
 //   NUEVO (Figma): meta1 (p. ej. ticker, «Garantía: 20%»), meta2 (p. ej. ISIN, «Mar 2027»), rating (1-5 estrellas Morningstar; 3 de 5 = 3 llenas y 2 en contorno), showTagSeleccion50 (R4Tag ámbar «Selección 50»),
 //   showActions (por defecto true: Figma `showActions`; con false no se pinta la capa de acciones: IBEX 35).
 //   SUSTITUYE a `ctaText`: las acciones ya no son «Contratar» sino menú + «Vender» + «Comprar» (_ProductButton).
@@ -51,6 +53,7 @@ export default defineComponent({
     rating: { type: Number, default: 0 },
     showTagSeleccion50: { type: Boolean, default: false },
     showActions: { type: Boolean, default: true },
+    design: { type: String, default: 'a', validator: (v) => ['a', 'b'].includes(v) },
   },
   emits: ['favourite', 'cta', 'visible-change', 'action'],
   setup(props, { emit }) {
@@ -71,7 +74,7 @@ export default defineComponent({
       if (!t) return null
       const m = String(t.value).match(/^(.*?)\s*([^\d,.\s]+)$/)
       const rec = RECOMENDACION[t.recommendation]
-      return { amount: m ? m[1] : t.value, currency: m ? m[2] : '', recommendation: t.recommendation, rec }
+      return { label: (t.label || 'Precio objetivo R4').trim(), amount: m ? m[1] : t.value, currency: m ? m[2] : '', recommendation: t.recommendation, rec }
     })
 
     // Avisa a la Template cuando el bloque sale del viewport (por debajo de la cabecera fija) para mostrar FixedProductTitle (todos los anchos).
@@ -92,7 +95,7 @@ export default defineComponent({
     return { root, isFav, toggleFav, symbol, priceText, variationText, sign, tone, metaTexts, hasMetadata, target }
   },
   template: `
-    <div ref="root" class="r4-pagetitleproduct">
+    <div ref="root" class="r4-pagetitleproduct" :class="{ 'r4-pagetitleproduct--b': design === 'b' }">
       <R4Breadcrumb v-if="breadcrumbs.length" :items="breadcrumbs" />
       <div class="r4-pagetitleproduct__title">
         <div class="r4-pagetitleproduct__data">
@@ -121,9 +124,19 @@ export default defineComponent({
                 <span class="r4-pagetitleproduct__amount"><span class="r4-pagetitleproduct__amount-value">{{ priceText }}</span><span class="r4-pagetitleproduct__currency">{{ symbol }}</span></span>
                 <span v-if="variation !== undefined" class="r4-pagetitleproduct__variation" :class="'is-' + tone"><span v-if="sign" class="r4-pagetitleproduct__variation-sign">{{ sign }}</span><span class="r4-pagetitleproduct__variation-value">{{ variationText }}</span><span class="r4-pagetitleproduct__variation-unit">{{ variationUnit }}</span></span>
               </div>
-              <div v-if="updated || updatedDate" class="r4-pagetitleproduct__updated"><span>Actualizado</span><span v-if="updatedDate">{{ updated ? updatedDate + ',' : updatedDate }}</span><span v-if="updated">{{ updated }}</span></div>
+              <div v-if="design === 'b' ? (updated || updatedDate || target) : false" class="r4-pagetitleproduct__bottom">
+                <div v-if="updated || updatedDate" class="r4-pagetitleproduct__updated"><span>Actualizado</span><span v-if="updatedDate">{{ updated ? updatedDate + ',' : updatedDate }}</span><span v-if="updated">{{ updated }}</span></div>
+                <div v-if="target" class="r4-pagetitleproduct__target-b">
+                  <i v-if="updated || updatedDate" class="r4-pagetitleproduct__separator" aria-hidden="true"></i>
+                  <div class="r4-pagetitleproduct__target-b-row">
+                    <span class="r4-pagetitleproduct__target-b-text"><Icon name="ic-bullseye-arrow" /><span>{{ target.label }}</span><span aria-hidden="true">·</span><strong>{{ target.amount }}{{ target.currency }}</strong></span>
+                    <span v-if="target.rec" class="r4-pagetitleproduct__target-b-tag"><R4Tag :color="target.rec.color" :text="target.recommendation" /></span>
+                  </div>
+                </div>
+              </div>
+              <div v-else-if="updated || updatedDate" class="r4-pagetitleproduct__updated"><span>Actualizado</span><span v-if="updatedDate">{{ updated ? updatedDate + ',' : updatedDate }}</span><span v-if="updated">{{ updated }}</span></div>
             </div>
-            <div v-if="target" class="r4-pagetitleproduct__target">
+            <div v-if="target && design !== 'b'" class="r4-pagetitleproduct__target">
               <div class="r4-pagetitleproduct__target-row">
                 <span class="r4-pagetitleproduct__amount r4-pagetitleproduct__amount--target"><span class="r4-pagetitleproduct__amount-value">{{ target.amount }}</span><span class="r4-pagetitleproduct__currency">{{ target.currency }}</span></span>
                 <span v-if="target.rec" class="r4-pagetitleproduct__analysis" role="img" :aria-label="'Recomendación: ' + target.recommendation" :title="target.recommendation"><R4Tag aria-hidden="true" :color="target.rec.color" :text="target.rec.letter" /></span>
