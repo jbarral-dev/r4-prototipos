@@ -14,6 +14,7 @@
   font-family: var(--font-family-body);
 }
 
+/* Jon, 2026-11-30: letter-spacing del importe y de la variación = -0,04rem (en rem, no en em: el mismo valor a cualquier tamaño de fuente) en desktop y mobile. */
 /* Texto de la capa: Exo 2 (font/family/headings) con el recorte vertical de Figma */
 .r4-pagetitleproduct__heading,
 .r4-pagetitleproduct__meta-text,
@@ -73,7 +74,7 @@
   font-size: var(--size-heading-l);
   line-height: var(--line-height-heading-l);
   font-variant-numeric: lining-nums tabular-nums; /* cifras de ancho fijo: no hay saltos visuales al cambiar (Jon, 2026-11-30) */
-  letter-spacing: -0.04em;
+  letter-spacing: -0.04rem;
   white-space: nowrap;
 }
 .r4-pagetitleproduct__currency { text-transform: uppercase; }
@@ -86,7 +87,7 @@
   font-size: var(--size-heading-s);
   line-height: var(--line-height-heading-s);
   font-variant-numeric: lining-nums tabular-nums; /* cifras de ancho fijo: no hay saltos visuales al cambiar (Jon, 2026-11-30) */
-  letter-spacing: -0.04em;
+  letter-spacing: -0.04rem;
   white-space: nowrap;
 }
 .r4-pagetitleproduct__variation.is-positive { color: var(--chart-positive); }
@@ -105,10 +106,10 @@
   white-space: nowrap;
 }
 
-/* _priceR4 · size=large (desktop): importe 32/44 Medium (letter-spacing -4 %) + R4Tag medium; debajo, el literal body/s text/muted */
+/* _priceR4 · size=large (desktop): importe 32/44 Medium (letter-spacing -0,04 rem) + R4Tag medium; debajo, el literal body/s text/muted */
 .r4-pagetitleproduct__target { display: flex; flex-direction: column; gap: var(--spacing-3); }
 .r4-pagetitleproduct__target-row { display: flex; align-items: flex-end; gap: var(--spacing-3); }
-.r4-pagetitleproduct__amount--target { font-weight: var(--font-weight-medium); font-size: var(--size-heading-m); line-height: var(--line-height-heading-l); letter-spacing: -0.04em; }  /* Jon, 2026-11-30: Medium y -4 % (antes SemiBold y -8 %) */
+.r4-pagetitleproduct__amount--target { font-weight: var(--font-weight-medium); font-size: var(--size-heading-m); line-height: var(--line-height-heading-l); letter-spacing: -0.04rem; }  /* Jon, 2026-11-30: Medium y -0,04 rem (antes SemiBold y -8 %) */
 .r4-pagetitleproduct__amount--target .r4-pagetitleproduct__currency { letter-spacing: 0; }
 .r4-pagetitleproduct__target-label { color: var(--text-muted); font-family: var(--font-family-headings); font-size: var(--size-body-s); line-height: var(--line-height-body-s); white-space: nowrap; }
 /* La letra de recomendación: R4Tag medium (padding 6) con Exo 2 SemiBold 16/24 recortado y en mayúsculas */
@@ -130,7 +131,7 @@
   .r4-pagetitleproduct__meta { gap: var(--spacing-2); }
   .r4-pagetitleproduct__left { gap: var(--spacing-6); }
   .r4-pagetitleproduct__price-actions { gap: var(--spacing-6); }
-  .r4-pagetitleproduct__amount { font-size: var(--size-heading-m); line-height: var(--line-height-heading-m); letter-spacing: -0.02em; }
+  .r4-pagetitleproduct__amount { font-size: var(--size-heading-m); line-height: var(--line-height-heading-m); letter-spacing: -0.04rem; }
   .r4-pagetitleproduct__amount .r4-pagetitleproduct__currency { letter-spacing: 0; }
   .r4-pagetitleproduct__updated { gap: var(--spacing-05); }
   /* _priceR4 · size=small: importe 24/28 Medium, tag small (padding 4) y letra 14/20 */
