@@ -272,8 +272,8 @@ export default defineComponent({
     const abrirSheet = () => { intentoSheet.value = false; pantalla.value = null; cerrarCategoria(); view.value.filters.forEach((f) => { draft[f.id] = [...seleccion(f)] }); sheetOpen.value = true }
     const cerrarSheet = () => { sheetOpen.value = false; pantalla.value = null }
     const draftTotal = computed(() => view.value.filters.filter((f) => !f.required).reduce((n, f) => n + cuenta(f, draft[f.id] || []), 0))
-    // Filtros obligatorios (p. ej. Fecha) con un valor distinto del inicial: chip activo, no eliminable (se cambia desde su acordeón)
-    const chipsFijos = computed(() => view.value.filters.filter((f) => f.required && (draft[f.id] || []).length && JSON.stringify(draft[f.id]) !== JSON.stringify(inicialDe(f))).map((f) => ({ filtro: f.id, value: '__fijo', label: etiquetas(f, draft[f.id])[0] })))
+    // Filtros obligatorios (p. ej. Fecha): siempre hay un valor elegido, así que su chip está siempre en «Filtros seleccionados»: activo, con el icono del filtro y sin aspa (se cambia desde su acordeón)
+    const chipsFijos = computed(() => view.value.filters.filter((f) => f.required && (draft[f.id] || []).length).map((f) => ({ filtro: f.id, value: '__fijo', icon: f.icon, label: etiquetas(f, draft[f.id])[0] })))
     const chipsDraft = computed(() => view.value.filters.filter((f) => !f.required).flatMap((f) => (f.type === 'range' ? ((draft[f.id] || []).length ? [{ filtro: f.id, value: '__rango', label: etiquetas(f, draft[f.id])[0] }] : []) : (draft[f.id] || []).map((v) => ({ filtro: f.id, value: v, label: etiquetas(f, [v])[0] })))))
     const nResultados = computed(() => (sheetOpen.value ? filtrar(view.value.filters, draft).length : filasMostradas.value.length))
     const primaria = computed(() => pluralResultados(nResultados.value))
@@ -459,7 +459,7 @@ export default defineComponent({
           <R4Accordion v-show="!pantalla" :items="accordionItems" multiple size="small" :default-open="abiertos">
             <template #content="{ item }">
               <div v-if="item.id === 'aplicados'" class="r4-table-v2__applied" tabindex="-1">
-                <R4Chip v-for="c in chipsFijos" :key="c.filtro + c.value" size="small" :label="c.label" selected />
+                <R4Chip v-for="c in chipsFijos" :key="c.filtro + c.value" size="small" :icon="c.icon" :label="c.label" selected />
                 <R4Chip v-for="c in chipsDraft" :key="c.filtro + c.value" size="small" :label="c.label" dismissable @dismiss="quitarChip(c)" />
               </div>
               <TableFilterBoolean v-else-if="item.filter.type === 'boolean'" :filter="item.filter" :target="target" :model-value="draft[item.filter.id] || []" @update:model-value="draft[item.filter.id] = $event" />
