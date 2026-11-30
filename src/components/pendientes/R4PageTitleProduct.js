@@ -9,6 +9,7 @@
 //   favourite, secondaryActions (menú de elipsis), variation (número con signo; 0 = neutro, sin signo y en text/muted) + variationUnit ('%'; 'pbs' en Letras del Tesoro),
 //   updated ('17:19h') + updatedDate ('17 Ene 2026'; opcional), market ({ name }; sin bandera: Figma ya no la lleva), priceTarget ({ value: '20,10 €', recommendation: 'Comprar' | 'Mantener' | 'Vender' } → _priceR4),
 //   showTagCaife (R4Tag «Europa»).
+//   marketStatus ('Mercado abierto' por defecto; solo diseño B): sustituye a «Actualizado» cuando el dato trae hora; sin hora (fondos, planes, renta fija privada: solo fecha) se mantiene «Actualizado».
 //   design ('a' por defecto | 'b'; Jon, 2026-11-30, prototipo «Ficha de acción - B», Figma 8158:3676 actualizado): en 'b' el importe y la variación van en Bold y el precio objetivo (_priceTargetR4, oculto por defecto en Figma) ya no es un bloque junto al precio:
 //     va en la línea de «Actualizado» (desktop: tras un separador de 1 px; mobile: en su propia fila, a 16) como icono ic-bullseye-arrow · «Precio objetivo R4» · importe Bold + R4Tag small con la palabra (Comprar verde · Mantener neutralDark · Vender rojo). Provisional: si el jefe lo aprueba, sustituye al diseño 'a'.
 //   NUEVO (Figma): meta1 (p. ej. ticker, «Garantía: 20%»), meta2 (p. ej. ISIN, «Mar 2027»), rating (1-5 estrellas Morningstar; 3 de 5 = 3 llenas y 2 en contorno), showTagSeleccion50 (R4Tag ámbar «Selección 50»),
@@ -53,6 +54,7 @@ export default defineComponent({
     rating: { type: Number, default: 0 },
     showTagSeleccion50: { type: Boolean, default: false },
     showActions: { type: Boolean, default: true },
+    marketStatus: { type: String, default: 'Mercado abierto' }, // solo diseño B: texto previo a la fecha/hora (Jon, 2026-11-30: según la hora será «Mercado cerrado»)
     design: { type: String, default: 'a', validator: (v) => ['a', 'b'].includes(v) },
   },
   emits: ['favourite', 'cta', 'visible-change', 'action'],
@@ -125,7 +127,7 @@ export default defineComponent({
                 <span v-if="variation !== undefined" class="r4-pagetitleproduct__variation" :class="'is-' + tone"><span v-if="sign" class="r4-pagetitleproduct__variation-sign">{{ sign }}</span><span class="r4-pagetitleproduct__variation-value">{{ variationText }}</span><span class="r4-pagetitleproduct__variation-unit">{{ variationUnit }}</span></span>
               </div>
               <div v-if="design === 'b' ? (updated || updatedDate || target) : false" class="r4-pagetitleproduct__bottom">
-                <div v-if="updated || updatedDate" class="r4-pagetitleproduct__updated"><span>Actualizado</span><span v-if="updatedDate">{{ updated ? updatedDate + ',' : updatedDate }}</span><span v-if="updated">{{ updated }}</span></div>
+                <div v-if="updated || updatedDate" class="r4-pagetitleproduct__updated"><span>{{ updated ? marketStatus : 'Actualizado' }}</span><span v-if="updatedDate">{{ updated ? updatedDate + ',' : updatedDate }}</span><span v-if="updated">{{ updated }}</span></div>
                 <div v-if="target" class="r4-pagetitleproduct__target-b">
                   <i v-if="updated || updatedDate" class="r4-pagetitleproduct__separator" aria-hidden="true"></i>
                   <div class="r4-pagetitleproduct__target-b-row">
