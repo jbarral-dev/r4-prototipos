@@ -146,5 +146,10 @@ export const caife = {
   linkHref: '#', // (inventado)
 }
 // El texto y la fila viajan con los datos de la acción: la pantalla los usa solo si el Facilitador tiene activo «Elegible CAIFE».
+// «Selección 50» (Facilitador, solo fondos; Figma 3380:50232): fila final del Resumen «Fondo Selección 50» con botón de información + tag ámbar «Selección 50» (icono ic-award), y R4PopoverSeleccion50 (3380:50361): título + una línea, sin enlace.
+export const resumenSeleccion50 = { concept: 'Fondo Selección 50', value: 'Selección 50', tag: { text: 'Selección 50', color: 'amber', bordered: true, icon: 'ic-award' }, info: { label: 'Más información sobre Selección 50' } }
+export const seleccion50 = { concept: 'Fondo Selección 50', title: 'Selección 50', intro: 'Fondo destacado por Renta 4.' }
 accion.caife = caife
+accion.seleccion50 = seleccion50
+accion.resumenSeleccion50 = resumenSeleccion50
 accion.resumenCaife = resumenCaife

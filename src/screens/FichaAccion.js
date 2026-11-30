@@ -158,32 +158,41 @@ export default defineComponent({
     const closePopover = () => { popover.value = null }
     const mercadoOpen = computed(() => !!popover.value || sheetOpen.value)
     // Popover CAIFE (solo si los datos traen `caife`): lo abre el botón de información de la fila «Elegible Cuenta Europa»; se coloca bajo el botón, sin salirse del Resumen
-    const caifePopover = ref(null) // { top, left } relativo al Resumen (desktop ≥ 1024: R4Popover)
-    const caifeSheet = ref(false) // < 1024: R4Sheet bottom (patrón Progressive disclosure › Superposición › «Icono de info (ayuda breve)»: R4Popover en desktop, R4Sheet bottom en mobile)
-    const caifeOpen = computed(() => !!caifePopover.value || caifeSheet.value)
-    const closeCaife = () => { caifePopover.value = null; caifeSheet.value = false }
-    // «Elegible CAIFE» (Facilitador): añade al final del Resumen la fila «Elegible Cuenta Europa» (botón de información + tag «Europa»)
-    const resumen = computed(() => (caso.value.caife && d.resumenCaife ? [...d.resumen, d.resumenCaife] : d.resumen).map((r) => {
+    // Info de la fila (CAIFE y Selección 50): un solo popover/sheet, con el contenido de `infos[clave]`
+    const infos = { caife: d.caife, seleccion50: d.seleccion50 }
+    const infoPopover = ref(null) // { key, top, left } relativo al Resumen (desktop ≥ 1024: R4Popover)
+    const infoSheet = ref(null) // clave abierta en < 1024: R4Sheet bottom (patrón Progressive disclosure › «Icono de info (ayuda breve)»)
+    const infoActual = computed(() => infos[(infoPopover.value || {}).key || infoSheet.value] || null)
+    const caifeOpen = computed(() => !!infoPopover.value || !!infoSheet.value)
+    const closeCaife = () => { infoPopover.value = null; infoSheet.value = null }
+    const claveInfo = (concept) => Object.keys(infos).find((k) => infos[k] && infos[k].concept === concept)
+    // «Elegible CAIFE» / «Selección 50» (Facilitador): añaden al final del Resumen su fila (botón de información + tag)
+    const seleccion50On = computed(() => caso.value.tipo === 'fondo' && caso.value.seleccion50)
+    const resumen = computed(() => [...d.resumen, ...(caso.value.caife && d.resumenCaife ? [d.resumenCaife] : []), ...(seleccion50On.value && d.resumenSeleccion50 ? [d.resumenSeleccion50] : [])].map((r) => {
       if (r.action) return { ...r, action: { ...r.action, haspopup: true, pressed: mercadoOpen.value } }
-      if (r.info && d.caife && r.concept === d.caife.concept) return { ...r, info: { ...r.info, haspopup: true, pressed: caifeOpen.value } }
+      if (r.info && claveInfo(r.concept)) { const k = claveInfo(r.concept); return { ...r, info: { ...r.info, haspopup: true, pressed: ((infoPopover.value || {}).key || infoSheet.value) === k } } }
       return r
     }))
-    watch(() => caso.value.caife, (on) => { if (!on) closeCaife() })
+    watch(() => caso.value.caife, (on) => { if (!on && ((infoPopover.value || {}).key || infoSheet.value) === 'caife') closeCaife() })
+    watch(seleccion50On, (on) => { if (!on && ((infoPopover.value || {}).key || infoSheet.value) === 'seleccion50') closeCaife() })
     const onResumenInfo = async (it, e) => {
-      if (!d.caife || it.concept !== d.caife.concept) return
-      if (caifeOpen.value) { closeCaife(); return }
+      const key = claveInfo(it.concept)
+      if (!key) return
+      const abierta = (infoPopover.value || {}).key || infoSheet.value
+      closeCaife()
+      if (abierta === key) return // segundo clic: cierra
       const btn = e && e.currentTarget
       const box = btn && btn.closest(".ficha__resumen")
       if (!box) return
       const b = btn.getBoundingClientRect(); const s = box.getBoundingClientRect()
       const width = 320 // R4Popover wide: se limita para que no sobresalga por la derecha del Resumen
-      caifePopover.value = { top: b.bottom - s.top + 8, left: Math.max(0, Math.min(b.left - s.left, s.width - width)) }
-      caifeSheet.value = true
+      infoPopover.value = { key, top: b.bottom - s.top + 8, left: Math.max(0, Math.min(b.left - s.left, s.width - width)) }
+      infoSheet.value = key
       await nextTick()
       // El CSS decide cuál se ve (popover en ≥ 1024, bottom sheet por debajo): se descarta el que quede oculto
       const sheet = document.querySelector(".ficha__sheet--caife")
-      if (sheet && getComputedStyle(sheet).display === "none") caifeSheet.value = false
-      else caifePopover.value = null
+      if (sheet && getComputedStyle(sheet).display === "none") infoSheet.value = null
+      else infoPopover.value = null
     }
     const onResumenAction = async (it, e) => {
       if (it.concept !== 'Mercado') return
@@ -199,7 +208,7 @@ export default defineComponent({
       else popover.value = null
     }
     const onDocClick = (e) => { if (popover.value && !e.target.closest('.ficha__market-popover, .ficha__resumen .r4-listdetail__action')) closePopover()
-      if (caifePopover.value && !e.target.closest('.ficha__caife-popover, .ficha__resumen .r4-listdetail__info')) closeCaife() }
+      if (infoPopover.value && !e.target.closest('.ficha__caife-popover, .ficha__resumen .r4-listdetail__info')) closeCaife() }
     const onKey = (e) => { if (e.key === 'Escape') { closePopover(); closeCaife() } }
     onMounted(() => { document.addEventListener('click', onDocClick); document.addEventListener('keydown', onKey); window.addEventListener('hashchange', onHashChange) })
     onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); document.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', onHashChange) })
@@ -220,7 +229,7 @@ export default defineComponent({
       ? `Comparación de la variación porcentual de ${d.producto.productName} con ${gr.compared.map((c) => c.name).join(", ")} ${periodoTexto.value}`
       : `${gr.visualization === 'candle' ? 'Velas' : 'Evolución'} del precio de ${d.producto.productName} ${periodoTexto.value}`))
 
-    return { producto, titulo, contratacionOpen, contratar, onTitleAction, variacionTabla, cambiarTab, TABLA_FILAS, tablaColumnas, tablaFilas, signoVariacion, tabTexto, tabTipo, tabVisibles, PASO, chipsTab, tabLista, tabItems, tabResumen, elegirTipoTab, conPrecio, FACILITADOR, caso, resumen, popover, caifePopover, caifeSheet, onResumenInfo, IcExternal, actionsSheetOpen, actionItems, d, tab, period, categoria, sheetOpen, titleVisible, derivados, verTodos, tabIds, onResumenAction, IcArrowRight, gc, gr, vizItems, chartLabel }
+    return { producto, titulo, contratacionOpen, contratar, onTitleAction, variacionTabla, cambiarTab, TABLA_FILAS, tablaColumnas, tablaFilas, signoVariacion, tabTexto, tabTipo, tabVisibles, PASO, chipsTab, tabLista, tabItems, tabResumen, elegirTipoTab, conPrecio, FACILITADOR, caso, resumen, popover, infoPopover, infoSheet, infoActual, onResumenInfo, IcExternal, actionsSheetOpen, actionItems, d, tab, period, categoria, sheetOpen, titleVisible, derivados, verTodos, tabIds, onResumenAction, IcArrowRight, gc, gr, vizItems, chartLabel }
   },
   template: `
     <TemplateDetail header-sticky="main" surface="default">
@@ -293,15 +302,15 @@ export default defineComponent({
                   <R4ProductList class="ficha__results" :items="d.otrosMercados" aria-label="En otros mercados" />
                 </R4Popover>
               </div>
-              <div v-if="caifePopover && d.caife" class="ficha__caife-popover" role="dialog" :aria-label="d.caife.title" :style="{ top: caifePopover.top + 'px', left: caifePopover.left + 'px' }">
+              <div v-if="infoPopover && infoActual" class="ficha__caife-popover" role="dialog" :aria-label="infoActual.title" :style="{ top: infoPopover.top + 'px', left: infoPopover.left + 'px' }">
                 <R4Popover width="wide">
                   <div class="ficha__caife">
-                    <p class="ficha__caife-title">{{ d.caife.title }}</p>
+                    <p class="ficha__caife-title">{{ infoActual.title }}</p>
                     <div class="ficha__caife-text">
-                      <p>{{ d.caife.intro }}<strong>{{ d.caife.introStrong }}</strong>.</p>
-                      <p>{{ d.caife.description }}</p>
+                      <p>{{ infoActual.intro }}<template v-if="infoActual.introStrong"><strong>{{ infoActual.introStrong }}</strong>.</template></p>
+                      <p v-if="infoActual.description">{{ infoActual.description }}</p>
                     </div>
-                    <R4Link type="standalone" size="medium" :href="d.caife.linkHref" :icon-right="IcExternal">{{ d.caife.linkText }}</R4Link>
+                    <R4Link v-if="infoActual.linkText" type="standalone" size="medium" :href="infoActual.linkHref" :icon-right="IcExternal">{{ infoActual.linkText }}</R4Link>
                   </div>
                 </R4Popover>
               </div>
@@ -366,13 +375,13 @@ export default defineComponent({
         <R4Sheet class="ficha__sheet ficha__sheet--market" position="bottom" title="En otros mercados" :open="sheetOpen" @close="sheetOpen = false">
           <R4ProductList class="ficha__results" :items="d.otrosMercados" aria-label="En otros mercados" />
         </R4Sheet>
-        <R4Sheet v-if="d.caife" class="ficha__sheet ficha__sheet--caife" position="bottom" :title="d.caife.title" :open="caifeSheet" @close="caifeSheet = false">
-          <div class="ficha__caife">
+        <R4Sheet v-if="d.caife" class="ficha__sheet ficha__sheet--caife" position="bottom" :title="infoActual && infoActual.title" :open="!!infoSheet" @close="infoSheet = null">
+          <div v-if="infoActual" class="ficha__caife">
             <div class="ficha__caife-text">
-              <p>{{ d.caife.intro }}<strong>{{ d.caife.introStrong }}</strong>.</p>
-              <p>{{ d.caife.description }}</p>
+              <p>{{ infoActual.intro }}<template v-if="infoActual.introStrong"><strong>{{ infoActual.introStrong }}</strong>.</template></p>
+              <p v-if="infoActual.description">{{ infoActual.description }}</p>
             </div>
-            <R4Link type="standalone" size="medium" :href="d.caife.linkHref" :icon-right="IcExternal">{{ d.caife.linkText }}</R4Link>
+            <R4Link v-if="infoActual.linkText" type="standalone" size="medium" :href="infoActual.linkHref" :icon-right="IcExternal">{{ infoActual.linkText }}</R4Link>
           </div>
         </R4Sheet>
         <R4Sheet class="ficha__sheet ficha__sheet--chart" position="bottom" full-height title="Comparar valores" :open="gr.sheet === 'compare'" @close="gr.close()">
