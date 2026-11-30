@@ -29,3 +29,17 @@
 
 /* bordered=true con color=blue (Figma, tagCaife «Europa»: borde de 1 px feedback/info/border, dibujado dentro: el tamaño no cambia) */
 .r4-tag--blue.r4-tag--bordered { box-shadow: inset 0 0 0 var(--r4-line-width) var(--feedback-info-border); }
+
+/* Iconos del tag: Figma los pinta con el token de icono de cada color (en blue coincide con el texto) */
+.r4-tag--blue .r4-icon { color: var(--feedback-info-icon); }
+
+/* color=amber (small, bordered; Figma R4PageTitleProduct › tagSeleccion50): fondo feedback/warning/bg, borde interior de 1 px feedback/warning/border, texto e icono feedback/warning/text|icon */
+.r4-tag--amber { background: var(--feedback-warning-bg); color: var(--feedback-warning-text); }
+.r4-tag--amber .r4-icon { color: var(--feedback-warning-icon); }
+.r4-tag--amber.r4-tag--bordered { box-shadow: inset 0 0 0 var(--r4-line-width) var(--feedback-warning-border); }
+
+/* color=green y red (sin borde; Figma _priceR4 › R4Tag): feedback/success|error/bg + feedback/success|error/text */
+.r4-tag--green { background: var(--feedback-success-bg); color: var(--feedback-success-text); }
+.r4-tag--green .r4-icon { color: var(--feedback-success-icon); }
+.r4-tag--red { background: var(--feedback-error-bg); color: var(--feedback-error-text); }
+.r4-tag--red .r4-icon { color: var(--feedback-error-icon); }

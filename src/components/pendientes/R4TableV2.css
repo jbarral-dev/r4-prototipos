@@ -50,12 +50,6 @@
 
 /* La cabecera (th) usa el padding vertical de R4Table según `size`, para tener la misma altura que las filas (Jon, 2026-11-26; antes 56 con padding de 16) */
 
-/* Opciones de filtro (R4InputCheckbox y R4InputRadio): texto en medium (body/m 16/24) en vez de large (18/26), solo en R4TableV2 */
-.r4-table-v2 .r4-input-checkbox__option,
-.r4-table-v2 .r4-input-radio__option,
-.r4-sheet .r4-table-v2__options .r4-input-checkbox__option,
-.r4-sheet .r4-table-v2__options .r4-input-radio__option { font-size: var(--size-body-m); line-height: var(--line-height-body-m); }
-
 /* Barra compacta (tablet y mobile, ≤ 1023 px): una línea con «Filtros» a la izquierda y la vista a la derecha; la barra ancha se oculta */
 .r4-table-v2__bar--compact { display: none; }
 @container r4page (max-width: 1023px) {

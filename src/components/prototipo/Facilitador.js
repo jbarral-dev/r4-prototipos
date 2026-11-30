@@ -1,8 +1,9 @@
 // HERRAMIENTA DEL PROTOTIPO (no es del Design System ni de Figma): panel «Facilitador» que permite reproducir los use cases del prototipo cambiando variables de contexto.
 // Mismo planteamiento que el panel del buscador unificado (BuscadorUnificadoE/F, clases .facil): un <details> flotante abajo a la izquierda, plegado por defecto. `?f=0` en la URL lo oculta.
-// Props: groups = [{ label, controls: [{ id, type: 'radio' | 'switch', param?, label?, options?, default? }] }] y values = { [id]: valor } (v-model:values).
+// Props: groups = [{ label, controls: [{ id, type: 'radio' | 'select' | 'switch', param?, label?, options?, default?, disabled? }] }] y values = { [id]: valor } (v-model:values).
+//   · select (Jon, 2026-11-29): combo (<select>) con las mismas `options` que un radio ({ value, label, default? }); `label` es su nombre accesible (si falta, el del grupo). Mismo valor, mismo parámetro de URL y mismo valor por defecto que un radio.
 //   · radio: `options` = [{ value, label, default?, disabled? }] (`disabled`: boolean o función (values) => boolean para combinaciones imposibles; la pantalla es quien corrige el valor ya elegido); el valor es el `value` elegido (por defecto, el marcado `default` o el primero).
-//   · switch: interruptor con `label` (texto del interruptor) y `default` (true/false); el valor es booleano.
+//   · switch: interruptor con `label` (texto del interruptor) y `default` (true/false); el valor es booleano. `disabled` (boolean o función (values) => boolean, como en las opciones del radio): control no disponible en el contexto elegido; la pantalla es quien corrige el valor ya elegido.
 // Un grupo (fieldset con su `label` como leyenda) puede llevar varios controles, para añadir variantes del mismo bloque. Cada cambio emite `change` ({ id, value }).
 // URL (Jon, 2026-11-14, sustituye a la decisión anterior de no guardar el estado): cada control tiene un parámetro (`param`, por defecto su `id`; p. ej. `usuario=potencial`, `tab-productos=tabla`, `precios=0`). Al cargar se lee de la URL
 // (si el valor es válido) y al cambiar se escribe con replaceState; el valor por defecto no ensucia la URL. Los interruptores van como 1 / 0. Se conservan los demás parámetros (f, tab…).
@@ -54,10 +55,13 @@ export default defineComponent({
         <fieldset v-for="(g, gi) in groups" :key="gi" class="facilitador__group">
           <legend>{{ g.label }}</legend>
           <template v-for="c in g.controls" :key="c.id">
-            <label v-if="c.type === 'switch'" class="facilitador__switch">
+            <label v-if="c.type === 'switch'" class="facilitador__switch" :class="{ 'is-disabled': deshabilitada(c) }">
               <span>{{ c.label }}</span>
-              <input type="checkbox" role="switch" class="facilitador__switch-input" :checked="values[c.id]" :aria-checked="values[c.id] ? 'true' : 'false'" @change="set(c.id, $event.target.checked)" />
+              <input type="checkbox" role="switch" class="facilitador__switch-input" :checked="values[c.id] && !deshabilitada(c)" :aria-checked="values[c.id] && !deshabilitada(c) ? 'true' : 'false'" :disabled="deshabilitada(c)" @change="set(c.id, $event.target.checked)" />
             </label>
+            <select v-else-if="c.type === 'select'" class="facilitador__select" :aria-label="c.label || g.label" :value="values[c.id]" @change="set(c.id, $event.target.value)">
+              <option v-for="o in c.options" :key="c.id + o.value" :value="o.value">{{ o.label }}</option>
+            </select>
             <template v-else>
               <label v-for="o in c.options" :key="c.id + o.value" class="facilitador__option" :class="{ 'is-disabled': deshabilitada(o) }">
               <input type="radio" :name="'facilitador-' + c.id" :value="o.value" :checked="values[c.id] === o.value" :disabled="deshabilitada(o)" @change="set(c.id, o.value)" />

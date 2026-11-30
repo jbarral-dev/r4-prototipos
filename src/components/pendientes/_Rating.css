@@ -1,3 +1,6 @@
 /* _Rating — Figma Primitivos 1.2: estrellas de 16 px, gap 2, color icon/subdued */
 .r4-rating { display: inline-flex; vertical-align: middle; align-items: center; gap: var(--spacing-05); color: var(--icon-subdued); }
 .r4-rating .r4-icon { display: block; width: var(--spacing-4); height: var(--spacing-4); }
+/* outline (Figma Específicos 1.0 _Rating, 10232:7430): 5 estrellas de 12 px y gap 1 (la mitad del gap 2 de la escala) */
+.r4-rating--outline { gap: calc(var(--spacing-05) / 2); }
+.r4-rating--outline .r4-icon { width: var(--spacing-3); height: var(--spacing-3); }

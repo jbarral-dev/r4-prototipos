@@ -4,6 +4,7 @@
   min-height: 100vh;
   background: var(--surface-page);
 }
+.template-detail__container--default { background: var(--surface-default); }
 
 .template-detail__page {
   display: flex;

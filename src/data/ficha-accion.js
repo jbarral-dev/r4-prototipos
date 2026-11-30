@@ -130,21 +130,26 @@ export const graficoControles = {
   ],
 }
 
-// Variante CAIFE (Figma "Proyectos - Fichas de Productos", sección «Acción - CAIFE (Desktop)» 3369:9753): la acción es elegible para la Cuenta de Ahorro e Inversión Financia Europa.
-// Implica: tag «Europa» (R4Tag blue, con borde e icono ic-europe--solid) junto al mercado en el título, y una fila más al final del Resumen («Elegible Cuenta Europa» con botón de
-// información + tag «Europa»). El botón de información abre un R4Popover (3369:10004). El texto del enlace «Más información» y su destino no están en el diseño (href de ejemplo).
+// Elegible CAIFE (Figma "Proyectos - Fichas de Productos", sección «Acción - CAIFE (Desktop)» 3369:9753): la acción es elegible para la Cuenta de Ahorro e Inversión Financia Europa.
+// Desde 2026-11-30 NO hay prototipo propio: lo activa el control «Elegible CAIFE» del Facilitador de la ficha de acción. Implica: tag «Europa» (R4Tag blue, con borde e icono ic-europe--solid) junto
+// a los metadatos del título (lo pinta R4PageTitleProduct con showTagCaife) y una fila más al final del Resumen (`resumenCaife`: «Elegible Cuenta Europa» con botón de información + tag «Europa»).
+// El botón de información abre un R4Popover (3369:10004; R4Sheet bottom por debajo de 1024) con el texto de `caife`. El texto del enlace «Más información» y su destino no están en el diseño (href de ejemplo).
 const tagEuropa = { text: 'Europa', color: 'blue', bordered: true, icon: 'ic-europe--solid' }
-export const accionCaife = {
-  ...accion,
-  producto: { ...accion.producto, showTagCaife: true },
-  resumen: [...accion.resumen, { concept: 'Elegible Cuenta Europa', value: 'Europa', tag: tagEuropa, info: { label: 'Más información sobre la Cuenta Europa (CAIFE)' } }],
-  caife: {
-    concept: 'Elegible Cuenta Europa',
-    title: 'Elegible Cuenta Europa',
-    intro: 'Este producto cumple los requisitos para incluirse la ',
-    introStrong: 'Cuenta de Ahorro e Inversión Financia Europa (CAIFE)',
-    description: 'Se trata de una cuenta para invertir a largo plazo en activos europeos.',
-    linkText: 'Más información',
-    linkHref: '#', // (inventado)
-  },
+export const resumenCaife = { concept: 'Elegible Cuenta Europa', value: 'Europa', tag: tagEuropa, info: { label: 'Más información sobre la Cuenta Europa (CAIFE)' } }
+export const caife = {
+  concept: 'Elegible Cuenta Europa',
+  title: 'Elegible Cuenta Europa',
+  intro: 'Este producto cumple los requisitos para incluirse la ',
+  introStrong: 'Cuenta de Ahorro e Inversión Financia Europa (CAIFE)',
+  description: 'Se trata de una cuenta para invertir a largo plazo en activos europeos.',
+  linkText: 'Más información',
+  linkHref: '#', // (inventado)
 }
+// El texto y la fila viajan con los datos de la acción: la pantalla los usa solo si el Facilitador tiene activo «Elegible CAIFE».
+// «Selección 50» (Facilitador, solo fondos; Figma 3380:50232): fila final del Resumen «Fondo Selección 50» con botón de información + tag ámbar «Selección 50» (icono ic-award), y R4PopoverSeleccion50 (3380:50361): título + una línea, sin enlace.
+export const resumenSeleccion50 = { concept: 'Fondo Selección 50', value: 'Selección 50', tag: { text: 'Selección 50', color: 'amber', bordered: true, icon: 'ic-award' }, info: { label: 'Más información sobre Selección 50' } }
+export const seleccion50 = { concept: 'Fondo Selección 50', title: 'Selección 50', intro: 'Fondo destacado por Renta 4.' }
+accion.caife = caife
+accion.seleccion50 = seleccion50
+accion.resumenSeleccion50 = resumenSeleccion50
+accion.resumenCaife = resumenCaife

@@ -1,9 +1,10 @@
 /*
- * R4PageTitleProduct — valores leídos de Figma (desktop y mobile, ficha de acción). Los modos (Desktop / Tablet / Mobile) los resuelve el contenedor `r4page`; las tipografías
- * salen de los tokens por modo (--size-heading-*), salvo donde el diseño mobile usa otro escalón (nombre: heading/l en desktop, heading/m en mobile; precio 28/32).
- * Desktop: bloque en columna con gap 32 (breadcrumb ↔ título) y 24 (datos ↔ precio/acciones); logo 80, gap 20; nombre heading/l Exo 2 Bold; precio heading/l Exo 2 Medium con
- * tabular/lining nums; rentabilidad heading/s Exo 2 Medium en chart/positive|negative; hora body/m text/muted; precio objetivo body/m con icono 16 y R4Tag small; acciones a la derecha.
- * Mobile (≤ 599): gap 24 / 16; logo 64, gap 12; nombre 24/28; precio 28/32; rentabilidad heading/s (20/24); hora body/s; las acciones se ocultan (van en el R4ButtonDock).
+ * R4PageTitleProduct — valores leídos de Figma (Específicos 1.0, 8158:3676; desktop 8158:3677 y mobile 8158:3718; 2026-11-29). Todos los textos de la capa llevan el recorte vertical «cap height to baseline»
+ * (`text-box: trim-both cap alphabetic`): los espacios de Figma están medidos entre cajas recortadas. Los modos (Desktop / Tablet / Mobile) los resuelve el contenedor `r4page`; las tipografías salen de los tokens por modo.
+ * DESKTOP: bloque en columna con gap 32 (breadcrumb ↔ título) y 24 (datos ↔ precio/acciones). Datos: logo 80, gap 20; nombre heading/l Exo 2 Bold (40/44); metadatos gap 8, Exo 2 Regular body/m en MAYÚSCULAS (text/subdued),
+ *   separador de 1 px surface/muted a 12 del texto; rating de 12 px; tags small. Precio: columna gap 12 → [importe heading/l Medium + rentabilidad heading/s Medium, gap 12, alineados abajo] y «Actualizado» body/s text/muted (gap 4).
+ *   _priceR4 (precio objetivo) a 40 del precio. Acciones (alineadas abajo, gap 12): menú · Vender · Comprar.
+ * MOBILE (≤ 599): gap 24/24; logo 56, gap 12, alineado arriba; nombre ↔ metadatos 8 (Jon, 2026-11-30); nombre heading/m (24/28); separadores a 8 del texto; importe heading/m; «Actualizado» gap 2; _priceR4 small; acciones ocultas (R4ButtonDock).
  */
 .r4-pagetitleproduct {
   display: flex;
@@ -13,13 +14,25 @@
   font-family: var(--font-family-body);
 }
 
+/* Jon, 2026-11-30: letter-spacing del importe y de la variación = -0,04em (en em, como los % de Figma: proporcional al tamaño de la fuente) en desktop y mobile. */
+/* Texto de la capa: Exo 2 (font/family/headings) con el recorte vertical de Figma */
+.r4-pagetitleproduct__heading,
+.r4-pagetitleproduct__meta-text,
+.r4-pagetitleproduct__amount-value,
+.r4-pagetitleproduct__currency,
+.r4-pagetitleproduct__variation > span,
+.r4-pagetitleproduct__updated > span,
+.r4-pagetitleproduct__target-label,
+.r4-pagetitleproduct__target-b-text > *:not(.r4-icon),
+.r4-pagetitleproduct__analysis .r4-tag__text { text-box: trim-both cap alphabetic; }
+
 .r4-pagetitleproduct__title { display: flex; flex-direction: column; gap: var(--spacing-6); width: 100%; }
 
 .r4-pagetitleproduct__data { display: flex; align-items: center; gap: var(--spacing-5); width: 100%; }
 .r4-pagetitleproduct__logo { flex: none; width: calc(var(--spacing-16) + var(--spacing-4)); height: calc(var(--spacing-16) + var(--spacing-4)); }   /* 80 */
-.r4-pagetitleproduct__info { display: flex; flex-direction: column; gap: var(--spacing-3); min-width: 0; }
+.r4-pagetitleproduct__info { display: flex; flex-direction: column; gap: var(--spacing-4); min-width: 0; }
 
-.r4-pagetitleproduct__name { display: flex; align-items: center; gap: var(--spacing-3); }
+.r4-pagetitleproduct__name { display: flex; align-items: center; gap: var(--spacing-2); }
 .r4-pagetitleproduct__heading {
   margin: 0;
   color: var(--text-default);
@@ -34,73 +47,119 @@
 .r4-pagetitleproduct__fav.is-added { color: var(--component-ratingstar-bg); }
 .r4-pagetitleproduct__fav:focus-visible { outline: 0; box-shadow: var(--effect-card-focus-outline); }
 
-.r4-pagetitleproduct__metadata { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-3); }
-.r4-pagetitleproduct__market { display: flex; align-items: center; gap: var(--spacing-1); color: var(--text-subdued); font-size: var(--size-body-m); line-height: var(--line-height-body-m); }
-.r4-pagetitleproduct__market .r4-icon { flex: none; width: var(--spacing-4); height: var(--spacing-4); }
+/* Metadatos: fila con gap 8 (en mobile también salta de línea con 8 entre filas) */
+.r4-pagetitleproduct__metadata { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2); }
+.r4-pagetitleproduct__meta { display: flex; align-items: center; gap: var(--spacing-3); }
+.r4-pagetitleproduct__meta-text {
+  color: var(--text-subdued);
+  font-family: var(--font-family-headings);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--size-body-m);
+  line-height: var(--line-height-body-m);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.r4-pagetitleproduct__separator { align-self: stretch; flex: none; width: var(--r4-line-width); background: var(--surface-muted); }
 
 .r4-pagetitleproduct__price-actions { display: flex; align-items: flex-end; gap: var(--spacing-12); width: 100%; }
-.r4-pagetitleproduct__left { display: flex; flex: 1 1 0; flex-direction: column; gap: var(--spacing-5); min-width: 0; } /* 20 entre precio y precio objetivo en desktop (Figma 2756:76644) */
+.r4-pagetitleproduct__left { display: flex; flex: 1 1 0; align-items: flex-end; gap: var(--spacing-10); min-width: 0; }
 
-.r4-pagetitleproduct__price { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--spacing-4); height: var(--spacing-10); } /* Figma: capa de 40 con el precio (44) sobresaliendo 4 por arriba */
+.r4-pagetitleproduct__price { display: flex; flex-direction: column; gap: var(--spacing-3); }
+.r4-pagetitleproduct__amount-row { display: flex; align-items: flex-end; gap: var(--spacing-3); }
 .r4-pagetitleproduct__amount {
   display: flex;
   align-items: flex-end;
-  gap: var(--spacing-05);
   color: var(--text-default);
   font-family: var(--font-family-headings);
   font-weight: var(--font-weight-medium);
   font-size: var(--size-heading-l);
   line-height: var(--line-height-heading-l);
-  font-feature-settings: 'lnum' 1, 'tnum' 1;
+  font-variant-numeric: lining-nums tabular-nums; /* cifras de ancho fijo: no hay saltos visuales al cambiar (Jon, 2026-11-30) */
+  letter-spacing: -0.04em;
   white-space: nowrap;
 }
-.r4-pagetitleproduct__amount-value { letter-spacing: -0.02em; }
 .r4-pagetitleproduct__currency { text-transform: uppercase; }
 
 .r4-pagetitleproduct__variation {
   display: flex;
-  align-items: center;
-  gap: var(--spacing-05);
+  align-items: flex-end;
   font-family: var(--font-family-headings);
   font-weight: var(--font-weight-medium);
   font-size: var(--size-heading-s);
   line-height: var(--line-height-heading-s);
-  font-feature-settings: 'lnum' 1, 'tnum' 1;
+  font-variant-numeric: lining-nums tabular-nums; /* cifras de ancho fijo: no hay saltos visuales al cambiar (Jon, 2026-11-30) */
+  letter-spacing: -0.04em;
   white-space: nowrap;
 }
 .r4-pagetitleproduct__variation.is-positive { color: var(--chart-positive); }
 .r4-pagetitleproduct__variation.is-negative { color: var(--chart-negative); }
-.r4-pagetitleproduct__variation-value { letter-spacing: -0.04em; }
-.r4-pagetitleproduct__variation-unit { font-weight: var(--font-weight-semibold); letter-spacing: -0.04em; }
+.r4-pagetitleproduct__variation.is-neutral { color: var(--text-muted); }
 
-.r4-pagetitleproduct__updated { color: var(--text-muted); font-size: var(--size-body-m); line-height: var(--line-height-body-m); white-space: nowrap; }
-
-.r4-pagetitleproduct__target { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-3); }
-.r4-pagetitleproduct__target-info { display: flex; align-items: center; gap: var(--spacing-2); color: var(--text-muted); font-size: var(--size-body-m); line-height: var(--line-height-body-m); white-space: nowrap; }
-.r4-pagetitleproduct__target-info .r4-icon { flex: none; width: var(--spacing-4); height: var(--spacing-4); color: var(--icon-default); }
-.r4-pagetitleproduct__target-value { color: var(--text-default); font-weight: var(--font-weight-bold); }
-
-.r4-pagetitleproduct__actions { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: var(--spacing-4); }
-
-/* Mobile (Figma Device=mobile) */
-@container r4page (max-width: 599px) {
-  .r4-pagetitleproduct { gap: var(--spacing-6); }
-  .r4-pagetitleproduct__title { gap: var(--spacing-4); }
-  .r4-pagetitleproduct__data { gap: var(--spacing-3); }
-  .r4-pagetitleproduct__logo { width: var(--spacing-16); height: var(--spacing-16); }
-  .r4-pagetitleproduct__info { flex: 1 1 0; gap: var(--spacing-2); }
-  .r4-pagetitleproduct__heading { font-size: var(--size-heading-m); line-height: var(--line-height-heading-m); }
-  .r4-pagetitleproduct__metadata { gap: var(--spacing-2); }
-  .r4-pagetitleproduct__price-actions { gap: 0; }
-  .r4-pagetitleproduct__left { gap: var(--spacing-4); }
-  .r4-pagetitleproduct__price { gap: var(--spacing-3); height: auto; }
-  .r4-pagetitleproduct__amount { font-size: var(--spacing-7); line-height: var(--spacing-8); }
-  .r4-pagetitleproduct__updated { font-size: var(--size-body-s); line-height: var(--line-height-body-s); }
-  .r4-pagetitleproduct__target-info { gap: var(--spacing-1); font-size: var(--size-body-s); line-height: var(--line-height-body-s); }
-  .r4-pagetitleproduct__actions { display: none; } /* van en el R4ButtonDock (capa fija inferior) */
+.r4-pagetitleproduct__updated {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  color: var(--text-muted);
+  font-family: var(--font-family-headings);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--size-body-s);
+  line-height: var(--line-height-body-s);
+  white-space: nowrap;
 }
 
-/* En el diseño mobile el precio objetivo no lleva la recomendación (R4Tag) */
+/* _priceR4 · size=large (desktop): importe 32/44 Medium (letter-spacing -0,04 em) + R4Tag medium; debajo, el literal body/s text/muted */
+.r4-pagetitleproduct__target { display: flex; flex-direction: column; gap: var(--spacing-3); }
+.r4-pagetitleproduct__target-row { display: flex; align-items: flex-end; gap: var(--spacing-3); }
+.r4-pagetitleproduct__amount--target { font-weight: var(--font-weight-medium); font-size: var(--size-heading-m); line-height: var(--line-height-heading-l); letter-spacing: -0.04em; }  /* Jon, 2026-11-30: Medium y -0,04 rem (antes SemiBold y -8 %) */
+.r4-pagetitleproduct__amount--target .r4-pagetitleproduct__currency { letter-spacing: 0; }
+.r4-pagetitleproduct__target-label { color: var(--text-muted); font-family: var(--font-family-headings); font-size: var(--size-body-s); line-height: var(--line-height-body-s); white-space: nowrap; }
+/* La letra de recomendación: R4Tag medium (padding 6) con Exo 2 SemiBold 16/24 recortado y en mayúsculas */
+.r4-pagetitleproduct__analysis { display: inline-flex; }
+.r4-pagetitleproduct__analysis .r4-tag { padding: calc(var(--spacing-1) + var(--spacing-05)); font-family: var(--font-family-headings); font-weight: var(--font-weight-semibold); font-size: var(--size-body-m); line-height: var(--line-height-body-m); text-transform: uppercase; }
+
+/* DISEÑO B (Jon, 2026-11-30; Figma 8158:3677 / 8158:3718): importe y variación en Bold (el precio objetivo va en la línea de «Actualizado») */
+.r4-pagetitleproduct--b .r4-pagetitleproduct__amount,
+.r4-pagetitleproduct--b .r4-pagetitleproduct__variation { font-weight: var(--font-weight-bold); }
+/* bottomLine: «Actualizado» · separador 1×11 · _priceTargetR4 (gap 12; el propio bloque lleva gap 8 entre texto y tag) */
+.r4-pagetitleproduct__bottom { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-3); }
+.r4-pagetitleproduct__target-b { display: flex; align-items: center; gap: var(--spacing-3); }
+.r4-pagetitleproduct__target-b .r4-pagetitleproduct__separator { height: calc(var(--spacing-3) - var(--r4-line-width)); align-self: center; }   /* 11 */
+.r4-pagetitleproduct__target-b-row { display: flex; align-items: center; gap: var(--spacing-2); }
+.r4-pagetitleproduct__target-b-text {
+  display: flex; align-items: center; gap: var(--spacing-1);
+  color: var(--text-muted);
+  font-family: var(--font-family-headings); font-weight: var(--font-weight-regular);
+  font-size: var(--size-body-s); line-height: var(--line-height-body-s);
+  white-space: nowrap;
+}
+.r4-pagetitleproduct__target-b-text strong { font-weight: var(--font-weight-bold); font-variant-numeric: lining-nums tabular-nums; }
+.r4-pagetitleproduct__target-b-text .r4-icon { flex: none; width: calc(var(--spacing-3) + var(--spacing-05)); height: calc(var(--spacing-3) + var(--spacing-05)); color: var(--icon-muted); }   /* 14 */
+.r4-pagetitleproduct__target-b-tag { display: inline-flex; }
+
+.r4-pagetitleproduct__actions { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: var(--spacing-3); }
+
+/* Mobile (Figma mediaQuery=mobile) */
 @container r4page (max-width: 599px) {
-  .r4-pagetitleproduct__target .r4-tag { display: none; }
+  .r4-pagetitleproduct { gap: var(--spacing-6); }
+  .r4-pagetitleproduct__data { align-items: flex-start; gap: var(--spacing-3); }
+  .r4-pagetitleproduct__logo { width: calc(var(--spacing-12) + var(--spacing-2)); height: calc(var(--spacing-12) + var(--spacing-2)); }   /* 56 */
+  .r4-pagetitleproduct__info { flex: 1 1 0; gap: var(--spacing-2); } /* nombre ↔ metadatos: 8 en mobile (Jon, 2026-11-30; 16 en desktop) */
+  .r4-pagetitleproduct__heading { font-size: var(--size-heading-m); line-height: var(--line-height-heading-m); }
+  /* Jon, 2026-11-30: el nombre del producto ocupa como máximo 2 líneas; a partir de ahí se trunca con elipsis. overflow: hidden recortaría las descendentes y las tildes (la caja va recortada a cap height → baseline),
+     así que se da un padding interior (8 arriba, 5 abajo: con más, asoma la parte alta de la 3.ª línea). Sin margen negativo (Jon, 2026-11-30): ese padding cuenta en el alto del nombre. */
+  .r4-pagetitleproduct__heading { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; padding-block: var(--spacing-2) calc(var(--spacing-1) + var(--spacing-05) / 2); }
+  .r4-pagetitleproduct__meta { gap: var(--spacing-2); }
+  .r4-pagetitleproduct__left { gap: var(--spacing-6); }
+  .r4-pagetitleproduct__price-actions { gap: var(--spacing-6); }
+  .r4-pagetitleproduct__amount { font-size: var(--size-heading-m); line-height: var(--line-height-heading-m); letter-spacing: -0.04em; }
+  .r4-pagetitleproduct__amount .r4-pagetitleproduct__currency { letter-spacing: 0; }
+  .r4-pagetitleproduct__updated { gap: var(--spacing-05); }
+  /* _priceR4 · size=small: importe 24/28 Medium, tag small (padding 4) y letra 14/20 */
+  .r4-pagetitleproduct__amount--target { font-size: var(--size-heading-m); line-height: var(--line-height-heading-m); }
+  .r4-pagetitleproduct__target-row { gap: var(--spacing-2); }
+  .r4-pagetitleproduct__analysis .r4-tag { padding: var(--spacing-1); font-size: var(--size-body-s); line-height: var(--line-height-body-s); }
+  /* B: el precio objetivo baja a su propia fila, a 16 de «Actualizado», sin separador */
+  .r4-pagetitleproduct__bottom { flex-direction: column; align-items: flex-start; gap: var(--spacing-4); }
+  .r4-pagetitleproduct__target-b .r4-pagetitleproduct__separator { display: none; }
+  .r4-pagetitleproduct__actions { display: none; } /* van en el R4ButtonDock (capa fija inferior) */
 }
