@@ -29,7 +29,8 @@ import R4Accordion from './R4Accordion.js'
 import R4InputCheckbox from './R4InputCheckbox.js'
 import R4InputRadio from './R4InputRadio.js'
 import R4Button from './R4Button.js'
-import Icon from '../../icons/_Icon.js'
+import Icon, { iconComponent } from '../../icons/_Icon.js'
+const IcEdit = iconComponent('ic-edit')
 import R4ListDetail from './R4ListDetail.js'
 import R4Link from './R4Link.js'
 import R4InputText from './R4InputText.js'
@@ -49,7 +50,7 @@ const pluralResultados = (n) => (n === 1 ? 'Ver 1 resultado' : `Ver ${n} resulta
 // Contenido de una categoría de filtro (popover y sheet de categoría): título R4Text large strong + checkboxes o radios (+ botones en el popover)
 const _TableFilterPanel = defineComponent({
   name: '_TableFilterPanel',
-  components: { R4Text, R4InputCheckbox, R4InputRadio, R4Button, R4InputText, R4ListDetail, R4Popover, DateRangePanel },
+  components: { R4Text, R4InputCheckbox, R4InputRadio, R4Button, R4InputText, R4ListDetail, R4Popover, R4Link, DateRangePanel },
   props: { filter: { type: Object, required: true }, modelValue: { type: Array, required: true }, initial: { type: Array, default: () => [] }, navigate: { type: Boolean, default: false }, validate: { type: Boolean, default: false }, intento: { type: Number, default: 0 }, buttonSize: { type: String, default: 'large' }, showTitle: { type: Boolean, default: true }, showActions: { type: Boolean, default: true } },
   emits: ['update:modelValue', 'apply', 'reset', 'calendar'],
   setup(props, { emit }) {
@@ -63,6 +64,7 @@ const _TableFilterPanel = defineComponent({
     const rangoCompleto = computed(() => !!leerFecha(fechas.value[0]) && !!leerFecha(fechas.value[1]))
     const MESES_RES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
     const corto = (s) => { const d = leerFecha(s); return d ? `${d.getDate()} ${MESES_RES[d.getMonth()]} ${String(d.getFullYear()).slice(-2)}` : s } // «1 nov 26»
+    const textoRangoCorto = computed(() => corto(fechas.value[0]) + ' - ' + corto(fechas.value[1])) // «3 nov 26 - 20 nov 26»
     const resumen = computed(() => [{ concept: 'Desde - Hasta', value: corto(fechas.value[0]) + ' - ' + corto(fechas.value[1]), action: { icon: 'ic-edit', label: 'Editar las fechas' } }])
     // Al elegir «Personalizado» (o pulsarlo de nuevo, o el botón de editar) se emite `calendar`: el padre muestra el selector de rango (segundo popover en desktop; segunda pantalla del R4Sheet)
     const abrirRango = () => emit('calendar')
@@ -71,7 +73,7 @@ const _TableFilterPanel = defineComponent({
     const onOpcionClick = (e) => { const inp = e.target.closest && e.target.closest('label') && e.target.closest('label').querySelector('input[type=radio]'); if (inp && inp.value === 'custom' && esPersonalizado.value) abrirRango() }
     // «Aplicar» con el rango incompleto: no se aplica y se abre el selector (cada intento)
     watch(() => props.intento, () => { if (esPersonalizado.value && !rangoCompleto.value) abrirRango() })
-    return { rango, setRango, rangoInvalido, esPersonalizado, fechas, rangoCompleto, resumen, abrirRango, onOpcionClick, elegir }
+    return { IcEdit, textoRangoCorto, rango, setRango, rangoInvalido, esPersonalizado, fechas, rangoCompleto, resumen, abrirRango, onOpcionClick, elegir }
   },
   template: `
     <div class="r4-table-v2__panel">
@@ -86,7 +88,7 @@ const _TableFilterPanel = defineComponent({
         <R4InputRadio v-else type="default" :options="filter.options" :selected-value="modelValue[0]" @change="elegir($event)" />
       </div>
       <div v-if="esPersonalizado && rangoCompleto" class="r4-table-v2__daterange">
-        <R4ListDetail size="medium" orientation="vertical" aria-label="Fechas elegidas" :items="resumen" @action="abrirRango" />
+        <R4Link type="standalone" size="medium" href="#" :icon-right="IcEdit" aria-label="Editar las fechas" @click.prevent="abrirRango">{{ textoRangoCorto }}</R4Link>
       </div>
       <div v-else-if="esPersonalizado && validate && !rangoCompleto" class="r4-table-v2__daterror"><R4Text size="small" variant="error" text="Selecciona las fechas «Desde» y «Hasta»." /></div>
       </template>
