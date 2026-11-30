@@ -201,7 +201,7 @@ export default defineComponent({
       const otros = view.value.filters.filter((x) => x.id !== f.id && (sel[x.id] || []).length)
       return props.data.filter((r) => otros.every((x) => x.predicate(r, sel[x.id])) && f.predicate(r, [o.value])).length
     }
-    const opcionesDe = (f, sel) => ({ ...f, options: f.options.map((o) => { if (o.custom) { const v = sel[f.id] || []; return { value: o.value, label: v[0] === 'custom' && v[1] && v[2] ? textoFechas(v) : o.label, custom: true, n: 1, disabled: false } } /* activo: muestra el rango en lugar de «Personalizado» */; const n = conteoOpcion(f, o, sel); return { value: o.value, label: `${o.label} (${n})`, n, disabled: false } }) }) // las de 0 resultados se deshabilitan (si ya estaba marcada sigue habilitada para poder desmarcarla)
+    const opcionesDe = (f, sel) => ({ ...f, options: f.options.map((o) => { if (o.custom) { const v = sel[f.id] || []; return { value: o.value, label: o.label, custom: true, n: 1, disabled: false } } /* el label es siempre «Personalizado»; el rango se ve en el R4ListDetail de debajo */; const n = conteoOpcion(f, o, sel); return { value: o.value, label: `${o.label} (${n})`, n, disabled: false } }) }) // las de 0 resultados se deshabilitan (si ya estaba marcada sigue habilitada para poder desmarcarla)
     const opcionesCategoria = (f) => opcionesDe(f, { ...actuales.value, [f.id]: catDraft.value }) // popover / sheet de una categoría
     const opcionesSheet = (f) => opcionesDe(f, draft) // sheet «Todos los filtros»
 
