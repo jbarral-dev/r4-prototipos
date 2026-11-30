@@ -169,6 +169,7 @@ export default defineComponent({
     rows: { type: Number, default: 25 },
     ariaLabel: { type: String, default: undefined },
     footnote: { type: String, default: undefined }, // (se oculta cuando la tabla no tiene resultados) nota al pie bajo la tabla (R4Table v1.1.0 de Confluence: «Footnote»); extra aquí: se pinta con R4Text small
+    calendarioRango: { type: String, default: 'propio', validator: (v) => ['propio', 'estandar'].includes(v) }, // «Personalizado»: 'propio' = calendario siempre visible con ciclo de clics (propuesta); 'estandar' = dos R4InputText datepicker al 100 % de la capa, cada uno con su capa de calendario flotante (como el R4InputDate actual; prototipo «calendario actual»)
     layout: { type: String, default: 'inline', validator: (v) => ['inline', 'stacked', 'inside'].includes(v) }, // disposición de filtros, vistas y nº de resultados (panel Facilitador › Vistas): inline = «En 1 fila, con los filtros» · stacked = «En 2 filas» (filtros en una fila y, 4 px sobre la tabla, «N resultados» a la izquierda y las vistas a la derecha: R4SegmentedControls en desktop, chip ghost en tablet y mobile) · inside = «Dentro de la tabla» (filtros en una fila y «N resultados» + vistas dentro del R4Section que contiene la tabla, con los mismos controles de vistas que stacked)
     overlay: { type: String, default: '.template-detail__overlay > .r4-layout-modes' },
   },
@@ -367,7 +368,7 @@ export default defineComponent({
                 </R4Popover>
                 <!-- «Personalizado» (prueba de Jon, 2026-11-27): el popover del filtro se oculta y, en su misma posición, aparece otro (wider) con «Desde» y «Hasta»; fundido de 0,2 s entre ambos. Al elegir «Hasta» se aplica el rango y se cierra todo -->
                 <Transition name="r4-fade">
-                  <div v-if="rangoPop" class="r4-table-v2__datepop"><R4Popover width="wider"><DateRangePanel :initial="[catDraft[1] || '', catDraft[2] || '']" :validate="intentoCat" show-apply @update:model-value="setRangoCat" @done="terminarRangoPop(f)" /></R4Popover></div>
+                  <div v-if="rangoPop" class="r4-table-v2__datepop"><R4Popover width="wider"><DateRangePanel :modo="calendarioRango" :initial="[catDraft[1] || '', catDraft[2] || '']" :validate="intentoCat" show-apply @update:model-value="setRangoCat" @done="terminarRangoPop(f)" /></R4Popover></div>
                 </Transition>
               </div>
             </div>
@@ -396,7 +397,7 @@ export default defineComponent({
                 </R4Popover>
                 <!-- «Personalizado» (prueba de Jon, 2026-11-27): el popover del filtro se oculta y, en su misma posición, aparece otro (wider) con «Desde» y «Hasta»; fundido de 0,2 s entre ambos. Al elegir «Hasta» se aplica el rango y se cierra todo -->
                 <Transition name="r4-fade">
-                  <div v-if="rangoPop" class="r4-table-v2__datepop"><R4Popover width="wider"><DateRangePanel :initial="[catDraft[1] || '', catDraft[2] || '']" :validate="intentoCat" show-apply @update:model-value="setRangoCat" @done="terminarRangoPop(f)" /></R4Popover></div>
+                  <div v-if="rangoPop" class="r4-table-v2__datepop"><R4Popover width="wider"><DateRangePanel :modo="calendarioRango" :initial="[catDraft[1] || '', catDraft[2] || '']" :validate="intentoCat" show-apply @update:model-value="setRangoCat" @done="terminarRangoPop(f)" /></R4Popover></div>
                 </Transition>
               </div>
             </div>
@@ -463,14 +464,14 @@ export default defineComponent({
                <TableFilterPanel v-else :filter="opcionesSheet(item.filter)" :navigate="true" :validate="intentoSheet" :intento="intentoSheetN" @calendar="abrirCalendario(item.filter)" :show-title="false" :show-actions="false" :model-value="draft[item.filter.id] || []" @update:model-value="draft[item.filter.id] = $event" />
             </template>
           </R4Accordion>
-           <DateRangePanel v-if="pantalla" :auto-focus="false" :show-apply="pos === 'bottom'" :initial="rangoPantalla" :validate="intentoSheet" @update:model-value="setRangoPantalla" @done="aplicarRango()" />
+           <DateRangePanel v-if="pantalla" :modo="calendarioRango" :auto-focus="false" :show-apply="pos === 'bottom'" :initial="rangoPantalla" :validate="intentoSheet" @update:model-value="setRangoPantalla" @done="aplicarRango()" />
         </R4Sheet>
         <R4Sheet class="r4-table-v2__sheet r4-table-v2__sheet--view" position="bottom" title="Vista" :open="vistaOpen" @close="vistaOpen = false">
           <R4InputRadio type="default" :options="itemsVistas" :selected-value="selectedView" @change="cambiarVista($event); vistaOpen = false" />
         </R4Sheet>
         <R4Sheet v-if="filtroAbierto" class="r4-table-v2__sheet r4-table-v2__sheet--category" position="bottom" :title="tituloCat" :open="true" :show-back-link="!!pantallaCat" back-link-label="Volver al filtro" @back="volverDeCalendarioCat()" @close="cerrarCategoria">
           <TableFilterPanel v-show="!pantallaCat" :filter="opcionesCategoria(filtroAbierto)" :initial="inicialDe(filtroAbierto)" :validate="intentoCat" :intento="intentoCatN" :navigate="true" button-size="large" :show-title="false" v-model="catDraft" @calendar="abrirCalendarioCat()" @apply="aplicarCategoria(filtroAbierto)" @reset="catDraft = []" />
-           <DateRangePanel v-if="pantallaCat" :auto-focus="false" show-apply :initial="rangoCat" :validate="intentoCat" @update:model-value="setRangoCat" @done="aplicarRangoCat()" />
+           <DateRangePanel v-if="pantallaCat" :modo="calendarioRango" :auto-focus="false" show-apply :initial="rangoCat" :validate="intentoCat" @update:model-value="setRangoCat" @done="aplicarRangoCat()" />
         </R4Sheet>
       </Teleport>
     </div>

@@ -46,9 +46,10 @@ const tono = (v) => (v > 0 ? 'success' : v < 0 ? 'error' : 'normal')
 
 export default defineComponent({
   name: 'R4TableV2Prototipo',
+  props: { calendarioRango: { type: String, default: 'propio' } }, // 'estandar' = variante «calendario actual» (ver R4TableV2)
   components: { TemplateDetail, Menu, R4Wrapper, R4PageTitleSection, R4TableV2, R4Text, R4Button, R4Tag, ProductDefaultLogo, Facilitador, R4Variation, R4Rating },
   setup(props) {
-    document.title = 'R4Table (v2) · Prototipo R4'
+    document.title = props.calendarioRango === 'estandar' ? 'R4Table (v2) - calendario actual · Prototipo R4' : 'R4Table (v2) · Prototipo R4'
     const caso = ref(valoresPorDefecto(FACILITADOR))
     const esc = computed(() => ESCENARIOS[caso.value.escenario])
     const navItems = computed(() => navItemsDe(esc.value.menuActual ?? 0))
@@ -61,7 +62,7 @@ export default defineComponent({
       <R4Wrapper density="compact" layout="12"><R4PageTitleSection :title="esc.titulo" :breadcrumb="esc.breadcrumb" /></R4Wrapper>
 
       <R4Wrapper density="compact" layout="12">
-        <R4TableV2 :key="caso.escenario" layout="stacked" :views="esc.views" :data="esc.data" data-key="id" :aria-label="esc.aria" :footnote="esc.footnote">
+        <R4TableV2 :key="caso.escenario" layout="stacked" :calendario-rango="calendarioRango" :views="esc.views" :data="esc.data" data-key="id" :aria-label="esc.aria" :footnote="esc.footnote">
           <template #body-name="{ data }">
             <span class="r4tv2__nombre"><img v-if="data.logoURL" class="r4tv2__logo" :src="data.logoURL" alt="" /><ProductDefaultLogo v-else :name="data.name" size="extraSmall" /><a class="r4tv2__link" href="#" @click.prevent>{{ data.name }}</a></span>
           </template>

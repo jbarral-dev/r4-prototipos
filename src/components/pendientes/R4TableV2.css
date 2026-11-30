@@ -172,3 +172,6 @@
 
 /* Selector de rango: «Aplicar» y «Reiniciar» (R4Button large, a ancho completo) bajo el calendario */
 .r4-daterange__actions { display: flex; flex-direction: column; gap: var(--spacing-2); }
+
+/* Modo «estándar» del selector de rango (prototipo «calendario actual»): «Desde» y «Hasta» apilados, cada uno al 100 % del ancho de su capa */
+.r4-daterange--estandar .r4-daterange__fields, .r4-sheet .r4-daterange--estandar .r4-daterange__fields { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-4); }
