@@ -261,7 +261,7 @@ export default defineComponent({
                          :point-labels="gr.pointLabels" :value-format="gr.valueFormat" :series-names="gr.seriesNames" :periods="d.grafico.periods" :selected-period="period" :aria-label="chartLabel" @period="period = $event">
               <template #filters>
                 <div class="ficha__chart-anchor ficha__chart-anchor--compare">
-                  <R4Chip type="multiple" icon="ic-exchange" label="Comparar" :selected="gr.panel === 'compare' || gr.sheet === 'compare' || gr.comparing" :expanded="gr.panel === 'compare' || gr.sheet === 'compare'"
+                  <R4Chip type="dropdown" icon="ic-exchange" label="Comparar" :selected="gr.panel === 'compare' || gr.sheet === 'compare' || gr.comparing" :expanded="gr.panel === 'compare' || gr.sheet === 'compare'"
                           :badge="gr.comparing ? 1 + gr.compared.length : undefined" :badge-aria-label="1 + gr.compared.length + ' valores en el gráfico'" :disabled="gr.full" aria-haspopup="dialog" @click="gr.open('compare')" />
                   <div v-if="gr.panel === 'compare'" class="ficha__chart-popover" role="dialog" aria-label="Comparar valores">
                     <R4Popover width="wider">
@@ -270,7 +270,7 @@ export default defineComponent({
                   </div>
                 </div>
                 <div class="ficha__chart-anchor ficha__chart-anchor--config">
-                  <R4Chip type="multiple" icon="ic-cog" label="Configurar" :selected="gr.panel === 'config' || gr.sheet === 'config' || gr.selected.length > 0" :expanded="gr.panel === 'config' || gr.sheet === 'config'"
+                  <R4Chip type="dropdown" icon="ic-cog" label="Configurar" :selected="gr.panel === 'config' || gr.sheet === 'config' || gr.selected.length > 0" :expanded="gr.panel === 'config' || gr.sheet === 'config'"
                           :badge="gr.selected.length || undefined" :badge-aria-label="gr.selected.length + ' indicadores aplicados'" :disabled="gr.comparing" aria-haspopup="dialog" @click="gr.open('config')" />
                   <div v-if="gr.panel === 'config'" class="ficha__chart-popover" role="dialog" aria-label="Configuración del gráfico">
                     <R4Popover width="wide">
