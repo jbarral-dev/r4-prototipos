@@ -84,7 +84,7 @@
 
 /*
  * Controles del gráfico (Comparar · Configurar · tipo de gráfico), Figma «Acciones Gráfico (Desktop)» 2813:74279 y «(Mobile)» 2816:98718.
- * Comparar y Configurar son R4Chip type=multiple; cada uno lleva su R4Popover anclado debajo (a 8 px, alineado a la izquierda del chip) en ≥ 1024 px; por debajo, bottom sheet (como «En otros mercados»).
+ * Comparar y Configurar son R4Chip type=dropdown; cada uno lleva su R4Popover anclado debajo (a 8 px, alineado a la izquierda del chip) en ≥ 1024 px; por debajo, bottom sheet (como «En otros mercados»).
  * El tipo de gráfico es un R4SegmentedControls (Líneas | Velas) desde 600 px; en mobile (< 600) un R4Button solo icono que alterna (Figma).
  */
 .ficha__chart-anchor { position: relative; display: inline-flex; }

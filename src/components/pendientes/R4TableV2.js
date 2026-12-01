@@ -358,12 +358,12 @@ export default defineComponent({
       <div v-if="layout !== 'inline'" class="r4-table-v2__toolbar">
         <div class="r4-table-v2__filters" role="group" aria-label="Filtros de la tabla">
           <div class="r4-table-v2__all">
-            <R4Chip type="multiple" hide-chevron icon="ic-sliders-h" label="Todos los filtros" :selected="totalAplicados > 0" :badge="totalAplicados || undefined" :badge-aria-label="totalAplicados + ' filtros aplicados'"
+            <R4Chip type="dropdown" hide-chevron icon="ic-sliders-h" label="Todos los filtros" :selected="totalAplicados > 0" :badge="totalAplicados || undefined" :badge-aria-label="totalAplicados + ' filtros aplicados'"
                     aria-haspopup="dialog" @click="abrirSheet" />
           </div>
           <div class="r4-table-v2__highlighted">
             <div v-for="f in destacados" :key="f.id" class="r4-table-v2__anchor">
-              <R4Chip type="multiple" :icon="f.icon" :label="chipLabel(f)" :selected="seleccion(f).length > 0" :expanded="catAbierta === f.id" aria-haspopup="dialog" @click="abrirCategoria(f)" />
+              <R4Chip type="dropdown" :icon="f.icon" :label="chipLabel(f)" :selected="seleccion(f).length > 0" :expanded="catAbierta === f.id" aria-haspopup="dialog" @click="abrirCategoria(f)" />
               <div v-if="catAbierta === f.id" class="r4-table-v2__popover" :class="{ 'is-range': rangoPop }" role="dialog" :aria-label="f.label">
                 <R4Popover :width="f.popoverWidth || 'default'">
                   <TableFilterPanel :filter="opcionesCategoria(f)" :initial="inicialDe(f)" :validate="intentoCat" :intento="intentoCatN" v-model="catDraft" @calendar="rangoPop = true" @apply="aplicarCategoria(f)" @reset="catDraft = []" />
@@ -379,7 +379,7 @@ export default defineComponent({
         <div v-if="layout === 'stacked' && !vacio" class="r4-table-v2__meta">
           <R4Text class="r4-table-v2__count" aria-hidden="true" :text="filasMostradas.length === 1 ? '1 resultado' : filasMostradas.length + ' resultados'" />
           <R4SegmentedControls class="r4-table-v2__views r4-table-v2__views--segmented" size="medium" aria-label="Vistas de la tabla" :items="itemsVistas" :selected-value="selectedView" @select="cambiarVista" />
-          <R4Chip class="r4-table-v2__views-chip" type="multiple" icon="ic-th-list" :label="vistaActual.label" selected :expanded="vistaOpen" aria-haspopup="dialog" @click="vistaOpen = true" />
+          <R4Chip class="r4-table-v2__views-chip" type="ghost" icon="ic-th-list" :label="vistaActual.label" :expanded="vistaOpen" aria-haspopup="dialog" @click="vistaOpen = true" />
         </div>
       </div>
 
@@ -387,12 +387,12 @@ export default defineComponent({
       <div class="r4-table-v2__bar r4-table-v2__bar--wide" :class="{ 'is-loading': loading === 'all' }" :inert="loading === 'all'">
         <div class="r4-table-v2__filters" role="group" aria-label="Filtros de la tabla">
           <div class="r4-table-v2__all">
-            <R4Chip type="multiple" hide-chevron icon="ic-sliders-h" label="Todos los filtros" :selected="totalAplicados > 0" :badge="totalAplicados || undefined" :badge-aria-label="totalAplicados + ' filtros aplicados'"
+            <R4Chip type="dropdown" hide-chevron icon="ic-sliders-h" label="Todos los filtros" :selected="totalAplicados > 0" :badge="totalAplicados || undefined" :badge-aria-label="totalAplicados + ' filtros aplicados'"
                     aria-haspopup="dialog" @click="abrirSheet" />
           </div>
           <div class="r4-table-v2__highlighted">
             <div v-for="f in destacados" :key="f.id" class="r4-table-v2__anchor">
-              <R4Chip type="multiple" :icon="f.icon" :label="chipLabel(f)" :selected="seleccion(f).length > 0" :expanded="catAbierta === f.id" aria-haspopup="dialog" @click="abrirCategoria(f)" />
+              <R4Chip type="dropdown" :icon="f.icon" :label="chipLabel(f)" :selected="seleccion(f).length > 0" :expanded="catAbierta === f.id" aria-haspopup="dialog" @click="abrirCategoria(f)" />
               <div v-if="catAbierta === f.id" class="r4-table-v2__popover" :class="{ 'is-range': rangoPop }" role="dialog" :aria-label="f.label">
                 <R4Popover :width="f.popoverWidth || 'default'">
                   <TableFilterPanel :filter="opcionesCategoria(f)" :initial="inicialDe(f)" :validate="intentoCat" :intento="intentoCatN" v-model="catDraft" @calendar="rangoPop = true" @apply="aplicarCategoria(f)" @reset="catDraft = []" />
@@ -407,7 +407,7 @@ export default defineComponent({
         </div>
         <!-- Variante A, desktop: las vistas en un R4Chip multiple (la vista actual, seleccionada) que abre un R4Popover con las vistas (R4InputRadio); elegir una cambia la vista al instante -->
         <div class="r4-table-v2__anchor r4-table-v2__anchor--views">
-          <R4Chip type="multiple" icon="ic-th-list" :label="vistaActual.label" selected :expanded="vistaPopover" aria-haspopup="dialog" @click="alternarVistaPopover" />
+          <R4Chip type="dropdown" icon="ic-th-list" :label="vistaActual.label" selected :expanded="vistaPopover" aria-haspopup="dialog" @click="alternarVistaPopover" />
           <div v-if="vistaPopover" class="r4-table-v2__popover r4-table-v2__popover--end" role="dialog" aria-label="Vista">
             <R4Popover width="default">
               <div class="r4-table-v2__panel">
@@ -421,8 +421,8 @@ export default defineComponent({
 
       <!-- Tablet y mobile (≤ 1023 px): filtros y vistas en una sola línea. A la izquierda «Filtros» (icono + texto; con badge si hay filtros aplicados) y a la derecha un R4Chip multiple con la vista actual, que abre un sheet para elegir vista -->
       <div class="r4-table-v2__bar r4-table-v2__bar--compact">
-        <R4Chip class="r4-table-v2__filtros-chip" type="multiple" :expanded="sheetOpen" icon="ic-sliders-h" label="Filtros" :selected="totalAplicados > 0" :badge="totalAplicados || undefined" :badge-aria-label="totalAplicados + ' filtros aplicados'" aria-haspopup="dialog" @click="abrirSheet" />
-        <R4Chip v-if="!vacio" type="multiple" icon="ic-th-list" :label="vistaActual.label" selected :expanded="vistaOpen" aria-haspopup="dialog" @click="vistaOpen = true" />
+        <R4Chip class="r4-table-v2__filtros-chip" type="dropdown" :expanded="sheetOpen" icon="ic-sliders-h" label="Filtros" :selected="totalAplicados > 0" :badge="totalAplicados || undefined" :badge-aria-label="totalAplicados + ' filtros aplicados'" aria-haspopup="dialog" @click="abrirSheet" />
+        <R4Chip v-if="!vacio" type="dropdown" icon="ic-th-list" :label="vistaActual.label" selected :expanded="vistaOpen" aria-haspopup="dialog" @click="vistaOpen = true" />
       </div>
       </template>
 
@@ -440,7 +440,7 @@ export default defineComponent({
           <div v-if="layout === 'inside'" class="r4-table-v2__meta r4-table-v2__meta--inside">
             <R4Text class="r4-table-v2__count" aria-hidden="true" :text="filasMostradas.length === 1 ? '1 resultado' : filasMostradas.length + ' resultados'" />
             <R4SegmentedControls class="r4-table-v2__views r4-table-v2__views--segmented" size="small" aria-label="Vistas de la tabla" :items="itemsVistas" :selected-value="selectedView" @select="cambiarVista" />
-            <R4Chip class="r4-table-v2__views-chip" type="multiple" icon="ic-th-list" :label="vistaActual.label" selected :expanded="vistaOpen" aria-haspopup="dialog" @click="vistaOpen = true" />
+            <R4Chip class="r4-table-v2__views-chip" type="ghost" icon="ic-th-list" :label="vistaActual.label" :expanded="vistaOpen" aria-haspopup="dialog" @click="vistaOpen = true" />
           </div>
           <R4Table :key="contentView" :loading="!!loading" :data="filasMostradas" :columns="view.columns" :data-key="dataKey" paginator :rows="rows" :aria-label="ariaLabel"
                    :default-sort="orden" @sort-change="orden = $event">

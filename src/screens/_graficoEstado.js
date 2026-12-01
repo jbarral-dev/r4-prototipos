@@ -1,12 +1,12 @@
 // Estado del prototipo de los controles del gráfico de la ficha de acción (R4ChartLine): Comparar, Configurar y tipo de gráfico. No es un componente: es lógica de pantalla (el R4ChartLine y
 // sus chips son presentacionales). Figma "Proyectos - Fichas de Productos": desktop 2813:74279 y mobile 2816:98718. Datos de ejemplo en src/data/ficha-accion.js (graficoControles).
 // Reglas de interacción (indicadas por Jon):
-// - Comparar (chip multiple): abre un R4Popover (desktop) o un R4Sheet bottom (mobile/tablet) con un buscador; solo se comparan acciones. Elegir un valor añade una serie al gráfico (que pasa a % de variación)
+// - Comparar (chip dropdown): abre un R4Popover (desktop) o un R4Sheet bottom (mobile/tablet) con un buscador; solo se comparan acciones. Elegir un valor añade una serie al gráfico (que pasa a % de variación)
 //   y entra en el modo «comparar»: se deshabilitan Configurar y el selector de tipo de gráfico (no los periodos). Debajo aparecen los chips de las series; la aspa del valor comparado sale del modo.
 //   Se pueden comparar hasta 4 series en total (la principal + 3; máximo de R4ChartLine): se busca un valor, se añade, se ve el gráfico, se vuelve a pulsar Comparar y se añade otro. El badge del chip es el
 //   número de series; al llegar a 4 el chip se deshabilita. Cada serie conserva su color (2–4). Quitar una con su aspa; al quedar solo la principal se sale del modo. El modo comparar quita los indicadores y fuerza líneas.
 // - Tipo de gráfico (R4SegmentedControls): Líneas (por defecto) | Velas. En mobile es un R4Button solo icono que alterna.
-// - Configurar (chip multiple): popover (desktop) con checkboxes de datos, medias móviles y estudios. Al marcar uno salta un R4Spinner sobre el gráfico y se pinta; el chip muestra un badge con el
+// - Configurar (chip dropdown): popover (desktop) con checkboxes de datos, medias móviles y estudios. Al marcar uno salta un R4Spinner sobre el gráfico y se pinta; el chip muestra un badge con el
 //   número de indicadores. En el sheet de mobile se edita un borrador y se aplica con «Guardar ajustes» (aparece al haber cambios; «Cancelar» lo descarta).
 import { ref, computed, nextTick, onMounted, onBeforeUnmount } from '../../vendor/vue.esm-browser.prod.js'
 
