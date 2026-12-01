@@ -168,7 +168,10 @@ export default defineComponent({
     const claveInfo = (concept) => Object.keys(infos).find((k) => infos[k] && infos[k].concept === concept)
     // «Elegible CAIFE» / «Selección 50» (Facilitador): añaden al final del Resumen su fila (botón de información + tag)
     const seleccion50On = computed(() => caso.value.tipo === 'fondo' && caso.value.seleccion50)
-    const resumen = computed(() => [...(tipoPorId(caso.value.tipo)?.resumenGestora ? [d.resumen[0], tipoPorId(caso.value.tipo).resumenGestora, ...d.resumen.slice(1)] : d.resumen), ...(caso.value.caife && d.resumenCaife ? [d.resumenCaife] : []), ...(seleccion50On.value && d.resumenSeleccion50 ? [d.resumenSeleccion50] : [])].map((r) => {
+    // Caja de riesgo: la del tipo elegido (mismo nivel que su fila «Riesgo»); la acción usa la suya; sin fila «Riesgo» no se pinta
+    const riesgo = computed(() => { const t = tipoPorId(caso.value.tipo); return t && t.producto ? t.riesgo : d.riesgo })
+    const resumenBase = computed(() => { const t = tipoPorId(caso.value.tipo); return t && t.resumen !== undefined ? t.resumen || [] : d.resumen })
+    const resumen = computed(() => [...resumenBase.value, ...(caso.value.caife && d.resumenCaife ? [d.resumenCaife] : []), ...(seleccion50On.value && d.resumenSeleccion50 ? [d.resumenSeleccion50] : [])].map((r) => {
       if (r.action) return { ...r, action: { ...r.action, haspopup: true, pressed: mercadoOpen.value } }
       if (r.info && claveInfo(r.concept)) { const k = claveInfo(r.concept); return { ...r, info: { ...r.info, haspopup: true, pressed: ((infoPopover.value || {}).key || infoSheet.value) === k } } }
       return r
@@ -229,7 +232,7 @@ export default defineComponent({
       ? `Comparación de la variación porcentual de ${d.producto.productName} con ${gr.compared.map((c) => c.name).join(", ")} ${periodoTexto.value}`
       : `${gr.visualization === 'candle' ? 'Velas' : 'Evolución'} del precio de ${d.producto.productName} ${periodoTexto.value}`))
 
-    return { producto, titulo, contratacionOpen, contratar, onTitleAction, variacionTabla, cambiarTab, TABLA_FILAS, tablaColumnas, tablaFilas, signoVariacion, tabTexto, tabTipo, tabVisibles, PASO, chipsTab, tabLista, tabItems, tabResumen, elegirTipoTab, conPrecio, FACILITADOR, caso, resumen, popover, infoPopover, infoSheet, infoActual, onResumenInfo, IcExternal, actionsSheetOpen, actionItems, d, tab, period, categoria, sheetOpen, titleVisible, derivados, verTodos, tabIds, onResumenAction, IcArrowRight, gc, gr, vizItems, chartLabel }
+    return { producto, titulo, contratacionOpen, contratar, onTitleAction, variacionTabla, cambiarTab, TABLA_FILAS, tablaColumnas, tablaFilas, signoVariacion, tabTexto, tabTipo, tabVisibles, PASO, chipsTab, tabLista, tabItems, tabResumen, elegirTipoTab, conPrecio, FACILITADOR, caso, resumen, riesgo, popover, infoPopover, infoSheet, infoActual, onResumenInfo, IcExternal, actionsSheetOpen, actionItems, d, tab, period, categoria, sheetOpen, titleVisible, derivados, verTodos, tabIds, onResumenAction, IcArrowRight, gc, gr, vizItems, chartLabel }
   },
   template: `
     <TemplateDetail header-sticky="main" surface="default">
@@ -242,7 +245,7 @@ export default defineComponent({
       </template>
 
       <R4Wrapper density="compact" layout="12" class="ficha__w0">
-        <RiskBox v-bind="d.riesgo" />
+        <RiskBox v-if="riesgo" v-bind="riesgo" />
       </R4Wrapper>
 
       <R4Wrapper density="compact" layout="12" class="ficha__w1">
@@ -293,8 +296,8 @@ export default defineComponent({
             </R4ChartLine>
           </div>
           <R4Stack gap="lg">
-            <RiskBox class="ficha__riskbox-inline" v-bind="d.riesgo" />
-            <R4Section class="ficha__resumen" appearance="boxed" background-color="white" title="Resumen">
+            <RiskBox v-if="riesgo" class="ficha__riskbox-inline" v-bind="riesgo" />
+            <R4Section v-if="resumen.length" class="ficha__resumen" appearance="boxed" background-color="white" title="Resumen">
               <R4ListDetail size="medium" :items="resumen" @action="onResumenAction" @info="onResumenInfo" />
               <div v-if="popover" class="ficha__market-popover" role="dialog" aria-label="En otros mercados" :style="{ top: popover.top + 'px', right: popover.right + 'px' }">
                 <R4Popover width="wide">

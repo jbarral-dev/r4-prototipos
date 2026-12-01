@@ -6,7 +6,7 @@
 // Reconstruido (leído en Figma): size small y medium, orientation horizontal, valor tipo texto (con icono/bandera opcional), concepto con botón de información
 // (tooltip: R4Tooltip NO está reconstruido, el botón solo emite `info`) y una acción de icono por fila. NO reconstruido: orientation vertical/tabular, _Point,
 // valor account / link / switch / tag, segunda acción, logo/gap del valor en large y extraLarge (se mantienen los de medium; sí están leídos su texto, padding y alto de línea).
-// Valor de tipo link (Jon, 2026-12-01; sin diseño en Figma: R4Link standalone medium; forma aquí it.link = { href } y el texto es it.value). Valor de tipo tag (`_ListItemDetailValue type=tag` de la doc; forma aquí it.tag = { text, color, size?, bordered?, icon? } → R4Tag en lugar del texto). Extra: info.pressed / info.haspopup (el botón de información mantiene el estado pressed y aria-expanded mientras el popover está abierto).
+// Valor de tipo rating (Calificación Morningstar en el Resumen de fondos y planes; it.rating 1-5 → _Rating sin contorno, como en R4Table). Valor de tipo link (Jon, 2026-12-01; sin diseño en Figma: R4Link standalone medium; forma aquí it.link = { href } y el texto es it.value). Valor de tipo tag (`_ListItemDetailValue type=tag` de la doc; forma aquí it.tag = { text, color, size?, bordered?, icon? } → R4Tag en lugar del texto). Extra: info.pressed / info.haspopup (el botón de información mantiene el estado pressed y aria-expanded mientras el popover está abierto).
 // Extra: action.iconPressed cambia el icono mientras está pressed (p. ej. angle-down → angle-up en un combo).
 // Extra: action.pressed mantiene el botón en estado pressed (y aria-expanded si action.haspopup) mientras el popover/sheet que abre está visible.
 // Las acciones van en una capa (.r4-listdetail__actions) del alto de la línea de texto, sin overflow oculto: el botón (32) no aumenta la altura de la fila.
@@ -18,11 +18,12 @@ import Icon from '../../icons/_Icon.js'
 import R4Button from './R4Button.js'
 import R4Tag from './R4Tag.js'
 import R4Link from './R4Link.js'
+import R4Rating from './_Rating.js'
 import R4Switch from './_Switch.js'
 
 export default defineComponent({
   name: 'R4ListDetail',
-  components: { Icon, R4Button, R4Tag, R4Link, R4Switch },
+  components: { Icon, R4Button, R4Tag, R4Link, R4Rating, R4Switch },
   props: {
     size: { type: String, default: 'extraLarge', validator: (v) => ['small', 'medium', 'large', 'extraLarge'].includes(v) },
     orientation: { type: String, default: 'horizontal', validator: (v) => ['horizontal', 'vertical'].includes(v) },
@@ -55,6 +56,7 @@ export default defineComponent({
             <Icon v-if="it.valueIcon" class="r4-listdetail__value-icon" :name="it.valueIcon" />
  <R4Switch v-if="it.switch" :checked="!!it.switch.checked" :disabled="!!it.switch.disabled" :show-text="!!it.switch.showText" :aria-label="it.switch.ariaLabel || it.concept" @update:checked="$emit('switch', it, $event)" />
             <R4Tag v-else-if="it.tag" v-bind="{ size: 'small', ...it.tag }" />
+            <R4Rating v-else-if="it.rating" :rating="it.rating" />
             <R4Link v-else-if="it.link" type="standalone" size="medium" :href="it.link.href">{{ it.value }}</R4Link>
             <span v-else class="r4-listdetail__value-text">{{ it.value }}</span>
             <div v-if="it.action" class="r4-listdetail__actions" role="toolbar" :aria-label="'Acciones de ' + it.concept">
