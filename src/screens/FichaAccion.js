@@ -26,6 +26,7 @@ import FixedProductTitle from '../components/pendientes/FixedProductTitle.js'
 import R4Wrapper from '../components/pendientes/R4Wrapper.js'
 import R4Stack from '../components/pendientes/R4Stack.js'
 import _RiskBox from '../components/pendientes/_RiskBox.js'
+import R4RiskBox from '../components/pendientes/R4RiskBox.js'
 import R4Section from '../components/pendientes/R4Section.js'
 import R4PageTitleProduct from '../components/pendientes/R4PageTitleProduct.js'
 import R4Tabs from '../components/pendientes/R4Tabs.js'
@@ -84,7 +85,7 @@ export default defineComponent({
   components: {
     Facilitador, VentanaContratacion, AppHeader: _AppHeader,
     R4Title, R4Table,
-    TemplateDetail, Menu, FixedProductTitle, R4Wrapper, R4Stack, RiskBox: _RiskBox, R4Section, R4PageTitleProduct, R4Tabs, R4ChartLine, R4ListDetail, R4Chip, R4Tag, R4Button, R4Link,
+    TemplateDetail, Menu, FixedProductTitle, R4Wrapper, R4Stack, RiskBox: _RiskBox, R4RiskBox, R4Section, R4PageTitleProduct, R4Tabs, R4ChartLine, R4ListDetail, R4Chip, R4Tag, R4Button, R4Link,
     R4Sheet, R4Popover, R4NavigationItems, R4ButtonDock, ProductButton: _ProductButton, ProductActionsMenu: _ProductActionsMenu, R4ProductList,
     R4SegmentedControls, ChartComparativeChip: _ChartComparativeChip, ChartConfigPanel: _ChartConfigPanel, ChartComparePanel: _ChartComparePanel,
   },
@@ -169,6 +170,8 @@ export default defineComponent({
     // «Elegible CAIFE» / «Selección 50» (Facilitador): añaden al final del Resumen su fila (botón de información + tag)
     const seleccion50On = computed(() => caso.value.tipo === 'fondo' && caso.value.seleccion50)
     // Caja de riesgo: la del tipo elegido (mismo nivel que su fila «Riesgo»); la acción usa la suya; sin fila «Riesgo» no se pinta
+    // La acción lleva `_RiskBox` («6 / 6»); el resto de productos, R4RiskBox (escala 1-7), como en el Figma de las fichas (Jon, 2026-12-01)
+    const esAccion = computed(() => !tipoPorId(caso.value.tipo)?.producto)
     const riesgo = computed(() => { const t = tipoPorId(caso.value.tipo); return t && t.producto ? t.riesgo : d.riesgo })
     const resumenBase = computed(() => { const t = tipoPorId(caso.value.tipo); return t && t.resumen !== undefined ? t.resumen || [] : d.resumen })
     const resumen = computed(() => [...resumenBase.value, ...(caso.value.caife && d.resumenCaife ? [d.resumenCaife] : []), ...(seleccion50On.value && d.resumenSeleccion50 ? [d.resumenSeleccion50] : [])].map((r) => {
@@ -232,7 +235,7 @@ export default defineComponent({
       ? `Comparación de la variación porcentual de ${d.producto.productName} con ${gr.compared.map((c) => c.name).join(", ")} ${periodoTexto.value}`
       : `${gr.visualization === 'candle' ? 'Velas' : 'Evolución'} del precio de ${d.producto.productName} ${periodoTexto.value}`))
 
-    return { producto, titulo, contratacionOpen, contratar, onTitleAction, variacionTabla, cambiarTab, TABLA_FILAS, tablaColumnas, tablaFilas, signoVariacion, tabTexto, tabTipo, tabVisibles, PASO, chipsTab, tabLista, tabItems, tabResumen, elegirTipoTab, conPrecio, FACILITADOR, caso, resumen, riesgo, popover, infoPopover, infoSheet, infoActual, onResumenInfo, IcExternal, actionsSheetOpen, actionItems, d, tab, period, categoria, sheetOpen, titleVisible, derivados, verTodos, tabIds, onResumenAction, IcArrowRight, gc, gr, vizItems, chartLabel }
+    return { producto, titulo, contratacionOpen, contratar, onTitleAction, variacionTabla, cambiarTab, TABLA_FILAS, tablaColumnas, tablaFilas, signoVariacion, tabTexto, tabTipo, tabVisibles, PASO, chipsTab, tabLista, tabItems, tabResumen, elegirTipoTab, conPrecio, FACILITADOR, caso, resumen, riesgo, esAccion, popover, infoPopover, infoSheet, infoActual, onResumenInfo, IcExternal, actionsSheetOpen, actionItems, d, tab, period, categoria, sheetOpen, titleVisible, derivados, verTodos, tabIds, onResumenAction, IcArrowRight, gc, gr, vizItems, chartLabel }
   },
   template: `
     <TemplateDetail header-sticky="main" surface="default">
@@ -245,7 +248,7 @@ export default defineComponent({
       </template>
 
       <R4Wrapper density="compact" layout="12" class="ficha__w0">
-        <RiskBox v-if="riesgo" v-bind="riesgo" />
+        <RiskBox v-if="riesgo && esAccion" v-bind="riesgo" /><R4RiskBox v-else-if="riesgo" v-bind="riesgo" />
       </R4Wrapper>
 
       <R4Wrapper density="compact" layout="12" class="ficha__w1">
@@ -296,7 +299,7 @@ export default defineComponent({
             </R4ChartLine>
           </div>
           <R4Stack gap="lg">
-            <RiskBox v-if="riesgo" class="ficha__riskbox-inline" v-bind="riesgo" />
+            <RiskBox v-if="riesgo && esAccion" class="ficha__riskbox-inline" v-bind="riesgo" /><R4RiskBox v-else-if="riesgo" class="ficha__riskbox-inline" v-bind="riesgo" />
             <R4Section v-if="resumen.length" class="ficha__resumen" appearance="boxed" background-color="white" title="Resumen">
               <R4ListDetail size="medium" :items="resumen" @action="onResumenAction" @info="onResumenInfo" />
               <div v-if="popover" class="ficha__market-popover" role="dialog" aria-label="En otros mercados" :style="{ top: popover.top + 'px', right: popover.right + 'px' }">

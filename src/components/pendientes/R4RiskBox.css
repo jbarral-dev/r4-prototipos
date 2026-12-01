@@ -1,0 +1,32 @@
+/*
+ * R4RiskBox · type=compact (Figma Específicos 1.0 3847:1419, device=mobile 10579:639; 2026-12-01). Columna con gap 12 y padding 12; fondo surface/default y borde border/default de 1 px (interior: no suma al alto).
+ * Fila de extremos: [← Menor riesgo] (89) · línea de puntos (flex 1; 4 · 4, 1 px, border/inverse, a 2 px del borde superior de su caja) · [Mayor riesgo →] (gap 8; texto 12/16 text/default, flecha a 2).
+ * Escala: 7 casillas de 20 de alto, gap 2, mismo ancho; número 14/20 Regular. Casilla seleccionada: surface/inverse con text/on-inverse; el resto surface/muted con text/default.
+ * Orden en el DOM = orden de lectura (menor riesgo → escala → mayor riesgo); la rejilla coloca la escala debajo de los extremos.
+ */
+.r4-risk {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: var(--spacing-2);
+  row-gap: var(--spacing-3);
+  width: 100%;
+  padding: var(--spacing-3);
+  background: var(--surface-default);
+  box-shadow: inset 0 0 0 var(--r4-line-width) var(--border-default);
+  color: var(--text-default);
+  font-family: var(--font-family-body);
+}
+.r4-risk__end { display: flex; align-items: center; gap: var(--spacing-05); margin: 0; font-size: var(--size-body-xs); line-height: var(--line-height-body-xs); font-weight: var(--font-weight-regular); white-space: nowrap; }
+.r4-risk__end--low { grid-column: 1; grid-row: 1; }
+.r4-risk__end--high { grid-column: 3; grid-row: 1; }
+.r4-risk__line { grid-column: 2; grid-row: 1; align-self: center; height: var(--r4-line-width); background: repeating-linear-gradient(to right, var(--border-inverse) 0 var(--spacing-1), transparent var(--spacing-1) var(--spacing-2)); }
+.r4-risk__arrow { flex: none; width: calc(var(--spacing-3) + var(--r4-line-width)); height: auto; color: var(--border-inverse); }
+.r4-risk__scale { grid-column: 1 / -1; grid-row: 2; display: flex; gap: var(--spacing-05); }
+.r4-risk__item {
+  display: flex; flex: 1 1 0; align-items: center; justify-content: center;
+  height: calc(var(--spacing-4) + var(--spacing-1));
+  background: var(--surface-muted); color: var(--text-default);
+  font-size: var(--size-body-s); line-height: var(--line-height-body-s); font-weight: var(--font-weight-regular);
+}
+.r4-risk__item.is-selected { background: var(--surface-inverse); color: var(--text-on-inverse); }
