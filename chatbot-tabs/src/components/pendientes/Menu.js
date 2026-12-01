@@ -67,10 +67,10 @@ export default defineComponent({
       <template v-if="type === 'process'">
         <div class="menu__bar">
           <div class="menu__bar-content">
-            <div class="menu__branding">
+            <a class="menu__branding" href="https://jbarral-dev.github.io/r4-prototipos/" aria-label="Renta 4 Banco, inicio">
               <MenuBranding class="menu__branding-logotype" />
               <R4BrandTypes class="menu__branding-isotype" content="Isotype" theme="Dark" variant="White" />
-            </div>
+            </a>
             <a class="menu__help" href="#">
               <Icon name="ic-question-circle" />
               <span>Ayuda</span>
@@ -107,8 +107,8 @@ export default defineComponent({
           <div class="menu__main">
             <div class="menu__main-content">
               <div class="menu__left">
-                <a v-if="client === 'potencial'" class="menu__isotype-link menu__logotype-link" href="#" aria-label="Renta 4 Banco, inicio"><MenuBranding class="menu__logotype" /></a>
-                <a v-else class="menu__isotype-link" href="#" aria-label="Renta 4 Banco, inicio"><R4BrandTypes class="menu__isotype" content="Isotype" theme="Dark" variant="White" /></a>
+                <a v-if="client === 'potencial'" class="menu__isotype-link menu__logotype-link" href="https://jbarral-dev.github.io/r4-prototipos/" aria-label="Renta 4 Banco, inicio"><MenuBranding class="menu__logotype" /></a>
+                <a v-else class="menu__isotype-link" href="https://jbarral-dev.github.io/r4-prototipos/" aria-label="Renta 4 Banco, inicio"><R4BrandTypes class="menu__isotype" content="Isotype" theme="Dark" variant="White" /></a>
                 <nav class="menu__nav-wrap" aria-label="Principal">
                   <ul class="menu__nav">
                     <li v-for="(it, i) in items" :key="i"><a class="menu__nav-item" :class="{ 'menu__nav-item--current': it.current }" :href="it.href || '#'" :aria-current="it.current ? 'page' : undefined">{{ it.label }}</a></li>
@@ -132,7 +132,7 @@ export default defineComponent({
         </div>
 
         <div class="menu__compact">
-          <a class="menu__isotype-link" href="#" aria-label="Renta 4 Banco, inicio"><R4BrandTypes class="menu__isotype" content="Isotype" theme="Dark" variant="White" /></a>
+          <a class="menu__isotype-link" href="https://jbarral-dev.github.io/r4-prototipos/" aria-label="Renta 4 Banco, inicio"><R4BrandTypes class="menu__isotype" content="Isotype" theme="Dark" variant="White" /></a>
           <div class="menu__compact-actions">
             <button type="button" class="menu__compact-button menu__compact-button--search" :aria-label="searchBadge ? 'Buscar (conversación activa)' : 'Buscar'" @click="$emit('search')">
               <Icon v-if="searchIcon" class="menu__icon-custom" :name="searchIcon" />

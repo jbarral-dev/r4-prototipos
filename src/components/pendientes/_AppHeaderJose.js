@@ -19,7 +19,7 @@ export default defineComponent({
   template: `
     <header class="japp-header">
       <button type="button" class="japp-header__button japp-header__menu" aria-label="Abrir menú" @click="$emit('menu')"><Icon name="ic-bars" /></button>
-      <a class="japp-header__logo" href="#" aria-label="Renta 4 Banco, inicio"><R4BrandTypes content="Isotype" variant="Red" /></a>
+      <a class="japp-header__logo" href="https://jbarral-dev.github.io/r4-prototipos/" aria-label="Renta 4 Banco, inicio"><R4BrandTypes content="Isotype" variant="Red" /></a>
       <p class="japp-header__title">{{ title }}</p>
       <button type="button" class="japp-header__button japp-header__search" aria-haspopup="dialog" :aria-label="searchBadge ? 'Buscar (conversación activa)' : 'Buscar'" @click="$emit('search')">
         <Icon :name="searchIcon" /><R4Badge v-if="searchBadge" class="japp-header__badge" tone="highlight" :outline="false" decorative />
