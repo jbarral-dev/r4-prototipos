@@ -27,6 +27,8 @@
 }
 
 .menu__branding {
+  color: inherit;
+  text-decoration: none;
   display: flex;
   align-items: center;
 }
