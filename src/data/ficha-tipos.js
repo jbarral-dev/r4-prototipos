@@ -42,6 +42,7 @@ export const TIPOS_PRODUCTO = [
   },
   {
     id: 'fondo', label: 'Fondo',
+    resumenGestora: { concept: 'Gestora', value: 'Robeco', link: { href: '#' } }, // fila 2.ª del Resumen (Jon, 2026-12-01): el valor es un enlace al listado de fondos de la gestora (destino de ejemplo)
     producto: base({ productName: 'Robeco Qi Global Dev Enh Index Eqs D EUR¬', logoURL: logo('logo-robeco.svg'), meta2: ISIN_EJEMPLO, rating: 3, price: '291,68', ...D22,
       breadcrumbs: [INVERTIR, { label: 'Fondos', href: '#' }, { label: 'Robeco Qi Global Dev Enh Index Eqs D EUR¬' }] }),
   },

@@ -168,7 +168,7 @@ export default defineComponent({
     const claveInfo = (concept) => Object.keys(infos).find((k) => infos[k] && infos[k].concept === concept)
     // «Elegible CAIFE» / «Selección 50» (Facilitador): añaden al final del Resumen su fila (botón de información + tag)
     const seleccion50On = computed(() => caso.value.tipo === 'fondo' && caso.value.seleccion50)
-    const resumen = computed(() => [...d.resumen, ...(caso.value.caife && d.resumenCaife ? [d.resumenCaife] : []), ...(seleccion50On.value && d.resumenSeleccion50 ? [d.resumenSeleccion50] : [])].map((r) => {
+    const resumen = computed(() => [...(tipoPorId(caso.value.tipo)?.resumenGestora ? [d.resumen[0], tipoPorId(caso.value.tipo).resumenGestora, ...d.resumen.slice(1)] : d.resumen), ...(caso.value.caife && d.resumenCaife ? [d.resumenCaife] : []), ...(seleccion50On.value && d.resumenSeleccion50 ? [d.resumenSeleccion50] : [])].map((r) => {
       if (r.action) return { ...r, action: { ...r.action, haspopup: true, pressed: mercadoOpen.value } }
       if (r.info && claveInfo(r.concept)) { const k = claveInfo(r.concept); return { ...r, info: { ...r.info, haspopup: true, pressed: ((infoPopover.value || {}).key || infoSheet.value) === k } } }
       return r
