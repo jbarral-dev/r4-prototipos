@@ -29,7 +29,8 @@ import R4Accordion from './R4Accordion.js'
 import R4InputCheckbox from './R4InputCheckbox.js'
 import R4InputRadio from './R4InputRadio.js'
 import R4Button from './R4Button.js'
-import Icon from '../../icons/_Icon.js'
+import Icon, { iconComponent } from '../../icons/_Icon.js'
+const IcEdit = iconComponent('ic-edit')
 import R4ListDetail from './R4ListDetail.js'
 import R4Link from './R4Link.js'
 import R4InputText from './R4InputText.js'
@@ -49,8 +50,8 @@ const pluralResultados = (n) => (n === 1 ? 'Ver 1 resultado' : `Ver ${n} resulta
 // Contenido de una categoría de filtro (popover y sheet de categoría): título R4Text large strong + checkboxes o radios (+ botones en el popover)
 const _TableFilterPanel = defineComponent({
   name: '_TableFilterPanel',
-  components: { R4Text, R4InputCheckbox, R4InputRadio, R4Button, R4InputText, R4ListDetail, R4Popover, DateRangePanel },
-  props: { filter: { type: Object, required: true }, modelValue: { type: Array, required: true }, initial: { type: Array, default: () => [] }, navigate: { type: Boolean, default: false }, validate: { type: Boolean, default: false }, intento: { type: Number, default: 0 }, buttonSize: { type: String, default: 'large' }, showTitle: { type: Boolean, default: true }, showActions: { type: Boolean, default: true } },
+  components: { R4Text, R4InputCheckbox, R4InputRadio, R4Button, R4InputText, R4ListDetail, R4Popover, R4Link, DateRangePanel },
+  props: { filter: { type: Object, required: true }, modelValue: { type: Array, required: true }, initial: { type: Array, default: () => [] }, navigate: { type: Boolean, default: false }, enLinea: { type: Boolean, default: false },  validate: { type: Boolean, default: false }, intento: { type: Number, default: 0 }, buttonSize: { type: String, default: 'large' }, showTitle: { type: Boolean, default: true }, showActions: { type: Boolean, default: true } },
   emits: ['update:modelValue', 'apply', 'reset', 'calendar'],
   setup(props, { emit }) {
     // Intervalo numérico (type 'range'): valor = [mínimo, máximo] (texto) o [] si no hay ninguno. Se pueden dejar vacíos (sin límite) y el mínimo no puede superar al máximo.
@@ -61,16 +62,18 @@ const _TableFilterPanel = defineComponent({
     const esPersonalizado = computed(() => props.filter.type === 'single' && props.filter.options.some((o) => o.custom) && props.modelValue[0] === 'custom')
     const fechas = computed(() => [props.modelValue[1] ?? '', props.modelValue[2] ?? ''])
     const rangoCompleto = computed(() => !!leerFecha(fechas.value[0]) && !!leerFecha(fechas.value[1]))
-    const corto = (s) => { const d = leerFecha(s); return d ? String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getFullYear()).slice(-2) : s } // dd/mm/aa
+    const MESES_RES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+    const corto = (s) => { const d = leerFecha(s); return d ? `${d.getDate()} ${MESES_RES[d.getMonth()]} ${String(d.getFullYear()).slice(-2)}` : s } // «1 nov 26»
+    const textoRangoCorto = computed(() => corto(fechas.value[0]) + ' - ' + corto(fechas.value[1])) // «3 nov 26 - 20 nov 26»
     const resumen = computed(() => [{ concept: 'Desde - Hasta', value: corto(fechas.value[0]) + ' - ' + corto(fechas.value[1]), action: { icon: 'ic-edit', label: 'Editar las fechas' } }])
     // Al elegir «Personalizado» (o pulsarlo de nuevo, o el botón de editar) se emite `calendar`: el padre muestra el selector de rango (segundo popover en desktop; segunda pantalla del R4Sheet)
     const abrirRango = () => emit('calendar')
-    const elegir = (v) => { emit('update:modelValue', v === 'custom' ? ['custom', ...(props.modelValue[0] === 'custom' ? fechas.value : ['', ''])] : [v]); if (v === 'custom') abrirRango() }
+    const elegir = (v) => { emit('update:modelValue', v === 'custom' ? ['custom', ...(props.modelValue[0] === 'custom' ? fechas.value : ['', ''])] : [v]); if (v === 'custom' && !props.enLinea) abrirRango() }
     // Pulsar «Personalizado» cuando ya estaba elegido vuelve a abrir el selector (el rango se elige de nuevo)
-    const onOpcionClick = (e) => { const inp = e.target.closest && e.target.closest('label') && e.target.closest('label').querySelector('input[type=radio]'); if (inp && inp.value === 'custom' && esPersonalizado.value) abrirRango() }
+    const onOpcionClick = (e) => { const inp = e.target.closest && e.target.closest('label') && e.target.closest('label').querySelector('input[type=radio]'); if (inp && inp.value === 'custom' && esPersonalizado.value && !props.enLinea) abrirRango() }
     // «Aplicar» con el rango incompleto: no se aplica y se abre el selector (cada intento)
-    watch(() => props.intento, () => { if (esPersonalizado.value && !rangoCompleto.value) abrirRango() })
-    return { rango, setRango, rangoInvalido, esPersonalizado, fechas, rangoCompleto, resumen, abrirRango, onOpcionClick, elegir }
+    watch(() => props.intento, () => { if (esPersonalizado.value && !rangoCompleto.value && !props.enLinea) abrirRango() })
+    return { IcEdit, textoRangoCorto, rango, setRango, rangoInvalido, esPersonalizado, fechas, rangoCompleto, resumen, abrirRango, onOpcionClick, elegir }
   },
   template: `
     <div class="r4-table-v2__panel">
@@ -84,7 +87,12 @@ const _TableFilterPanel = defineComponent({
         <R4InputCheckbox v-if="filter.type === 'multiple'" :options="filter.options" :model-value="modelValue" :aria-label="filter.label" @update:model-value="$emit('update:modelValue', $event)" />
         <R4InputRadio v-else type="default" :options="filter.options" :selected-value="modelValue[0]" @change="elegir($event)" />
       </div>
-      <div v-if="esPersonalizado && validate && !rangoCompleto" class="r4-table-v2__daterror"><R4Text size="small" variant="error" text="Selecciona las fechas «Desde» y «Hasta»." /></div>
+      <!-- Prototipo «calendario actual» (en un R4Sheet): sin segundo panel; «Desde» y «Hasta» aparecen bajo «Personalizado» (con sus valores) y cada uno abre su calendario flotante -->
+      <DateRangePanel v-if="esPersonalizado && enLinea" modo="estandar" :initial="fechas" :validate="validate" @update:model-value="$emit('update:modelValue', ['custom', $event[0], $event[1]])" />
+      <div v-else-if="esPersonalizado && rangoCompleto" class="r4-table-v2__daterange">
+        <R4Link type="standalone" size="medium" href="#" :icon-right="IcEdit" aria-label="Editar las fechas" @click.prevent="abrirRango">{{ textoRangoCorto }}</R4Link>
+      </div>
+      <div v-else-if="esPersonalizado && validate && !rangoCompleto" class="r4-table-v2__daterror"><R4Text size="small" variant="error" text="Selecciona las fechas «Desde» y «Hasta»." /></div>
       </template>
       <div v-if="showActions" class="r4-table-v2__panel-actions">
         <R4Button type="primary" :size="buttonSize" width="full-width" text="Aplicar" @click="$emit('apply')" />
@@ -163,6 +171,7 @@ export default defineComponent({
     rows: { type: Number, default: 25 },
     ariaLabel: { type: String, default: undefined },
     footnote: { type: String, default: undefined }, // (se oculta cuando la tabla no tiene resultados) nota al pie bajo la tabla (R4Table v1.1.0 de Confluence: «Footnote»); extra aquí: se pinta con R4Text small
+    calendarioRango: { type: String, default: 'propio', validator: (v) => ['propio', 'estandar'].includes(v) }, // «Personalizado»: 'propio' = calendario siempre visible con ciclo de clics (propuesta); 'estandar' = dos R4InputText datepicker al 100 % de la capa, cada uno con su capa de calendario flotante (como el R4InputDate actual; prototipo «calendario actual»)
     layout: { type: String, default: 'inline', validator: (v) => ['inline', 'stacked', 'inside'].includes(v) }, // disposición de filtros, vistas y nº de resultados (panel Facilitador › Vistas): inline = «En 1 fila, con los filtros» · stacked = «En 2 filas» (filtros en una fila y, 4 px sobre la tabla, «N resultados» a la izquierda y las vistas a la derecha: R4SegmentedControls en desktop, chip ghost en tablet y mobile) · inside = «Dentro de la tabla» (filtros en una fila y «N resultados» + vistas dentro del R4Section que contiene la tabla, con los mismos controles de vistas que stacked)
     overlay: { type: String, default: '.template-detail__overlay > .r4-layout-modes' },
   },
@@ -197,7 +206,7 @@ export default defineComponent({
       const otros = view.value.filters.filter((x) => x.id !== f.id && (sel[x.id] || []).length)
       return props.data.filter((r) => otros.every((x) => x.predicate(r, sel[x.id])) && f.predicate(r, [o.value])).length
     }
-    const opcionesDe = (f, sel) => ({ ...f, options: f.options.map((o) => { if (o.custom) { const v = sel[f.id] || []; return { value: o.value, label: v[0] === 'custom' && v[1] && v[2] ? textoFechas(v) : o.label, custom: true, n: 1, disabled: false } } /* activo: muestra el rango en lugar de «Personalizado» */; const n = conteoOpcion(f, o, sel); return { value: o.value, label: `${o.label} (${n})`, n, disabled: false } }) }) // las de 0 resultados se deshabilitan (si ya estaba marcada sigue habilitada para poder desmarcarla)
+    const opcionesDe = (f, sel) => ({ ...f, options: f.options.map((o) => { if (o.custom) { const v = sel[f.id] || []; return { value: o.value, label: o.label, custom: true, n: 1, disabled: false } } /* el label es siempre «Personalizado»; el rango se ve en el R4ListDetail de debajo */; const n = conteoOpcion(f, o, sel); return { value: o.value, label: `${o.label} (${n})`, n, disabled: false } }) }) // las de 0 resultados se deshabilitan (si ya estaba marcada sigue habilitada para poder desmarcarla)
     const opcionesCategoria = (f) => opcionesDe(f, { ...actuales.value, [f.id]: catDraft.value }) // popover / sheet de una categoría
     const opcionesSheet = (f) => opcionesDe(f, draft) // sheet «Todos los filtros»
 
@@ -263,8 +272,8 @@ export default defineComponent({
     const abrirSheet = () => { intentoSheet.value = false; pantalla.value = null; cerrarCategoria(); view.value.filters.forEach((f) => { draft[f.id] = [...seleccion(f)] }); sheetOpen.value = true }
     const cerrarSheet = () => { sheetOpen.value = false; pantalla.value = null }
     const draftTotal = computed(() => view.value.filters.filter((f) => !f.required).reduce((n, f) => n + cuenta(f, draft[f.id] || []), 0))
-    // Filtros obligatorios (p. ej. Fecha) con un valor distinto del inicial: chip activo, no eliminable (se cambia desde su acordeón)
-    const chipsFijos = computed(() => view.value.filters.filter((f) => f.required && (draft[f.id] || []).length && JSON.stringify(draft[f.id]) !== JSON.stringify(inicialDe(f))).map((f) => ({ filtro: f.id, value: '__fijo', label: etiquetas(f, draft[f.id])[0] })))
+    // Filtros obligatorios (p. ej. Fecha): siempre hay un valor elegido, así que su chip está siempre en «Filtros seleccionados»: activo, con el icono del filtro y sin aspa (se cambia desde su acordeón)
+    const chipsFijos = computed(() => view.value.filters.filter((f) => f.required && (draft[f.id] || []).length).map((f) => ({ filtro: f.id, value: '__fijo', icon: f.icon, label: etiquetas(f, draft[f.id])[0] })))
     const chipsDraft = computed(() => view.value.filters.filter((f) => !f.required).flatMap((f) => (f.type === 'range' ? ((draft[f.id] || []).length ? [{ filtro: f.id, value: '__rango', label: etiquetas(f, draft[f.id])[0] }] : []) : (draft[f.id] || []).map((v) => ({ filtro: f.id, value: v, label: etiquetas(f, [v])[0] })))))
     const nResultados = computed(() => (sheetOpen.value ? filtrar(view.value.filters, draft).length : filasMostradas.value.length))
     const primaria = computed(() => pluralResultados(nResultados.value))
@@ -361,7 +370,7 @@ export default defineComponent({
                 </R4Popover>
                 <!-- «Personalizado» (prueba de Jon, 2026-11-27): el popover del filtro se oculta y, en su misma posición, aparece otro (wider) con «Desde» y «Hasta»; fundido de 0,2 s entre ambos. Al elegir «Hasta» se aplica el rango y se cierra todo -->
                 <Transition name="r4-fade">
-                  <div v-if="rangoPop" class="r4-table-v2__datepop"><R4Popover width="wider"><DateRangePanel :initial="[catDraft[1] || '', catDraft[2] || '']" :validate="intentoCat" show-apply @update:model-value="setRangoCat" @done="terminarRangoPop(f)" /></R4Popover></div>
+                  <div v-if="rangoPop" class="r4-table-v2__datepop"><R4Popover :width="calendarioRango === 'estandar' ? (f.popoverWidth || 'default') : 'wider'"><DateRangePanel :modo="calendarioRango" :initial="[catDraft[1] || '', catDraft[2] || '']" :validate="intentoCat" show-apply @update:model-value="setRangoCat" @done="terminarRangoPop(f)" /></R4Popover></div>
                 </Transition>
               </div>
             </div>
@@ -390,7 +399,7 @@ export default defineComponent({
                 </R4Popover>
                 <!-- «Personalizado» (prueba de Jon, 2026-11-27): el popover del filtro se oculta y, en su misma posición, aparece otro (wider) con «Desde» y «Hasta»; fundido de 0,2 s entre ambos. Al elegir «Hasta» se aplica el rango y se cierra todo -->
                 <Transition name="r4-fade">
-                  <div v-if="rangoPop" class="r4-table-v2__datepop"><R4Popover width="wider"><DateRangePanel :initial="[catDraft[1] || '', catDraft[2] || '']" :validate="intentoCat" show-apply @update:model-value="setRangoCat" @done="terminarRangoPop(f)" /></R4Popover></div>
+                  <div v-if="rangoPop" class="r4-table-v2__datepop"><R4Popover :width="calendarioRango === 'estandar' ? (f.popoverWidth || 'default') : 'wider'"><DateRangePanel :modo="calendarioRango" :initial="[catDraft[1] || '', catDraft[2] || '']" :validate="intentoCat" show-apply @update:model-value="setRangoCat" @done="terminarRangoPop(f)" /></R4Popover></div>
                 </Transition>
               </div>
             </div>
@@ -450,21 +459,21 @@ export default defineComponent({
           <R4Accordion v-show="!pantalla" :items="accordionItems" multiple size="small" :default-open="abiertos">
             <template #content="{ item }">
               <div v-if="item.id === 'aplicados'" class="r4-table-v2__applied" tabindex="-1">
-                <R4Chip v-for="c in chipsFijos" :key="c.filtro + c.value" size="small" :label="c.label" selected />
+                <R4Chip v-for="c in chipsFijos" :key="c.filtro + c.value" size="small" :icon="c.icon" :label="c.label" selected />
                 <R4Chip v-for="c in chipsDraft" :key="c.filtro + c.value" size="small" :label="c.label" dismissable @dismiss="quitarChip(c)" />
               </div>
               <TableFilterBoolean v-else-if="item.filter.type === 'boolean'" :filter="item.filter" :target="target" :model-value="draft[item.filter.id] || []" @update:model-value="draft[item.filter.id] = $event" />
-               <TableFilterPanel v-else :filter="opcionesSheet(item.filter)" :navigate="true" :validate="intentoSheet" :intento="intentoSheetN" @calendar="abrirCalendario(item.filter)" :show-title="false" :show-actions="false" :model-value="draft[item.filter.id] || []" @update:model-value="draft[item.filter.id] = $event" />
+               <TableFilterPanel v-else :en-linea="calendarioRango === 'estandar'" :filter="opcionesSheet(item.filter)" :navigate="true" :validate="intentoSheet" :intento="intentoSheetN" @calendar="abrirCalendario(item.filter)" :show-title="false" :show-actions="false" :model-value="draft[item.filter.id] || []" @update:model-value="draft[item.filter.id] = $event" />
             </template>
           </R4Accordion>
-           <DateRangePanel v-if="pantalla" :auto-focus="false" :show-apply="pos === 'bottom'" :initial="rangoPantalla" :validate="intentoSheet" @update:model-value="setRangoPantalla" @done="aplicarRango()" />
+           <DateRangePanel v-if="pantalla" :modo="calendarioRango" :auto-focus="false" :show-apply="pos === 'bottom'" :initial="rangoPantalla" :validate="intentoSheet" @update:model-value="setRangoPantalla" @done="aplicarRango()" />
         </R4Sheet>
         <R4Sheet class="r4-table-v2__sheet r4-table-v2__sheet--view" position="bottom" title="Vista" :open="vistaOpen" @close="vistaOpen = false">
           <R4InputRadio type="default" :options="itemsVistas" :selected-value="selectedView" @change="cambiarVista($event); vistaOpen = false" />
         </R4Sheet>
         <R4Sheet v-if="filtroAbierto" class="r4-table-v2__sheet r4-table-v2__sheet--category" position="bottom" :title="tituloCat" :open="true" :show-back-link="!!pantallaCat" back-link-label="Volver al filtro" @back="volverDeCalendarioCat()" @close="cerrarCategoria">
-          <TableFilterPanel v-show="!pantallaCat" :filter="opcionesCategoria(filtroAbierto)" :initial="inicialDe(filtroAbierto)" :validate="intentoCat" :intento="intentoCatN" :navigate="true" button-size="large" :show-title="false" v-model="catDraft" @calendar="abrirCalendarioCat()" @apply="aplicarCategoria(filtroAbierto)" @reset="catDraft = []" />
-           <DateRangePanel v-if="pantallaCat" :auto-focus="false" show-apply :initial="rangoCat" :validate="intentoCat" @update:model-value="setRangoCat" @done="aplicarRangoCat()" />
+          <TableFilterPanel v-show="!pantallaCat" :en-linea="calendarioRango === 'estandar'" :filter="opcionesCategoria(filtroAbierto)" :initial="inicialDe(filtroAbierto)" :validate="intentoCat" :intento="intentoCatN" :navigate="true" button-size="large" :show-title="false" v-model="catDraft" @calendar="abrirCalendarioCat()" @apply="aplicarCategoria(filtroAbierto)" @reset="catDraft = []" />
+           <DateRangePanel v-if="pantallaCat" :modo="calendarioRango" :auto-focus="false" show-apply :initial="rangoCat" :validate="intentoCat" @update:model-value="setRangoCat" @done="aplicarRangoCat()" />
         </R4Sheet>
       </Teleport>
     </div>
