@@ -160,7 +160,7 @@
      así que se da un padding interior (8 arriba, 5 abajo: con más, asoma la parte alta de la 3.ª línea). Sin margen negativo (Jon, 2026-11-30): ese padding cuenta en el alto del nombre. */
   .r4-pagetitleproduct__heading { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; padding-block: var(--spacing-2) calc(var(--spacing-1) + var(--spacing-05) / 2); }
   .r4-pagetitleproduct__meta { gap: var(--spacing-2); }
-  .r4-pagetitleproduct__left { gap: var(--spacing-6); }
+  .r4-pagetitleproduct__left { gap: var(--spacing-6); flex-wrap: wrap; } /* A: el precio objetivo salta de línea si el _marketInfo es largo («Mercado cerrado · fecha») */
   .r4-pagetitleproduct__price-actions { gap: var(--spacing-6); }
   .r4-pagetitleproduct__amount { font-size: var(--size-heading-m); line-height: var(--line-height-heading-m); letter-spacing: -0.04em; }
   .r4-pagetitleproduct__amount .r4-pagetitleproduct__currency { letter-spacing: 0; }

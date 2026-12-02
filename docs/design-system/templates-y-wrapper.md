@@ -1,4 +1,6 @@
-# Templates y componente Wrapper — modelo v2
+# Templates y componente Wrapper (hoy **Banda**) — modelo v2
+
+> **Actualización 2026-12-02:** R4Wrapper se llama ahora **Banda** (Figma Primitivos 1.2, 22546:8) y **ya no tiene `density`**: un único padding vertical `banda/paddingBanda` (24 en todos los modos) y sin padding especial del primer bloque. Las secciones 1 (escala de densidades) y 2 (regla de apertura) de abajo están **obsoletas**.
 
 > **Actualización 2026-11-11:** este documento es la propuesta original. La página de Confluence R4Wrapper **v1.2** (3767762951) manda en lo siguiente y lo sustituye:
 > anatomía de dos niveles (R4Wrapper → Grid, sin Slot intermedio); prop `layout` (`12` · `8-4` · `6` · `4`, por defecto `12`) como API oficial; **no hay prop `isFirst`** (el primer Wrapper usa siempre `wrapper/paddingTopFirstWrapper`, token que sustituye al `spacing/page-start` de abajo);

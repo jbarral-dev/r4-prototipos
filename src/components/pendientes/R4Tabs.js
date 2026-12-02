@@ -4,7 +4,7 @@
 // type (divider | title), layout (scrollable | fixed), evento `change` (índice) — en Vue el callback onChange es el evento.
 // Extras mínimos para enlazar los tabpanel (la doc exige aria-controls/aria-labelledby): cada tab puede traer `id` y `panelId` (si no, se generan).
 // Accesibilidad según la doc: role=tablist / tab (aria-selected) / tabpanel (lo pone la pantalla); roving tabindex, ←/→, Home/End, activación automática.
-// _TabItem (hijo privado) va dentro de este archivo. Estados leídos en Figma (12 variantes): default · hover · focused × active/inactive × divider/title.
+// tabItem (hijo privado, antes _TabItem) va dentro de este archivo; Figma 2026-12-02: alto 36 y padding 4/12/8; nuevo subcomponente `tabDropdown` sin reconstruir. Estados leídos en Figma (12 variantes): default · hover · focused × active/inactive × divider/title.
 // Reconstruido: type divider y title, layout scrollable y fixed. El icono por pestaña (showIcon) se admite si el nombre está en el registro de iconos.
 import { defineComponent, ref, nextTick } from '../../../vendor/vue.esm-browser.prod.js'
 import Icon from '../../icons/_Icon.js'

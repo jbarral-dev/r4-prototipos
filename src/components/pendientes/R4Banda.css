@@ -1,0 +1,45 @@
+/*
+ * Banda (Figma Primitivos 1.2, 22546:8): contenedor externo (ancho completo, fondo y padding vertical) → Grid (centrada, ancho máximo, padding horizontal interno, columnas con gutter).
+ * Un solo padding vertical, banda/paddingBanda (spacing/6 = 24 en todos los modos): ya no hay density ni padding especial de la primera banda. Los valores los pone `.r4-layout-modes` (tokens.css).
+ * El gap vertical de la Grid = mismo valor que el padding vertical (--r4-banda-gap).
+ */
+.r4-banda {
+  width: 100%;
+  --r4-banda-gap: var(--banda-paddingbanda);
+  padding-block: var(--r4-banda-gap);
+}
+
+.r4-banda--bg-white { background: var(--surface-default); }
+.r4-banda--bg-grey { background: var(--surface-subtle); }
+.r4-banda--bg-brandPrimary { background: var(--accent-default); }
+.r4-banda--bg-brandSecondary { background: var(--secondary-light); }
+
+/*
+ * Grid: centrada, fluida (100 %) por debajo de 1176; desde 1176 limita con grid/maxWidthDesktopL (1176) y desde 1440 con grid/maxWidthDesktopXL (1368).
+ * El padding horizontal (grid/containerPadding) es siempre interno: el ancho útil es 1128 (Desktop L) y 1320 (Desktop XL). box-sizing: border-box (base.css).
+ */
+.r4-banda .r4-grid {
+  margin-inline: auto;
+  padding-inline: var(--grid-containerpadding);
+  row-gap: var(--r4-banda-gap);
+}
+@container r4page (min-width: 1176px) { .r4-banda .r4-grid { max-width: var(--r4-grid-maxwidth-desktop-l); } }
+@container r4page (min-width: 1440px) { .r4-banda .r4-grid { max-width: var(--r4-grid-maxwidth-desktop-xl); } }
+
+/*
+ * Prop `layout`: los hijos DIRECTOS se colocan por orden. Por defecto (12, y todo lo que colapsa) cada hijo ocupa la fila entera.
+ * Umbrales: Tablet ≤ 1023, Mobile ≤ 599 (rejilla de 12 / 8 / 4 columnas por modo).
+ */
+.r4-banda__grid { align-items: start; }
+.r4-banda__grid > * { grid-column: 1 / -1; min-width: 0; }
+
+@container r4page (min-width: 1024px) {
+  .r4-banda__grid--8-4 > :nth-child(odd) { grid-column: 1 / span 8; }
+  .r4-banda__grid--8-4 > :nth-child(even) { grid-column: 9 / span 4; }
+  .r4-banda__grid--6 > * { grid-column: 4 / span 6; }
+  .r4-banda__grid--4 > * { grid-column: 5 / span 4; }
+}
+
+@container r4page (min-width: 600px) and (max-width: 1023px) {
+  .r4-banda__grid--6 > *, .r4-banda__grid--4 > * { grid-column: 2 / span 6; }
+}

@@ -1,7 +1,7 @@
 /*
  * Layout propio de la pantalla (no del sistema de diseño). Todo el responsive es CSS (container query `r4page` de la Template).
- * Contenido: 6 de 12 columnas (desktop) · 6 de 8 (tablet) · 4 de 4 (mobile) — las pone R4Wrapper con layout="6" (tabla de "Páginas de Procesos").
- * El espacio vertical entre bloques lo pone el R4Wrapper (row-gap = padding vertical de la density: 48 / 40 / 32).
+ * Contenido: 6 de 12 columnas (desktop) · 6 de 8 (tablet) · 4 de 4 (mobile) — las pone R4Banda con layout="6" (tabla de "Páginas de Procesos").
+ * El espacio vertical entre bloques lo pone el R4Banda (row-gap = padding vertical de la density: 48 / 40 / 32).
  */
 
 /* Variantes de contenido por breakpoint: desktop y tablet (ancho) frente a mobile (estrecho) */
