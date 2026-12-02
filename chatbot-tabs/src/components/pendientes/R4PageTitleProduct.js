@@ -20,9 +20,21 @@ import Icon from '../../icons/_Icon.js'
 
 const fmt = (n, d = 2) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }).format(n)
 
+// _marketInfo (Figma Específicos 10941:1107; 2026-12-02, portado a esta copia): reloj de 14 + estado + «·» + hora/fecha. open: «Mercado abierto · hora» con reloj verde · closed: «Mercado cerrado · fecha» con reloj rojo · noMarket: solo reloj gris y fecha.
+const MarketInfo = defineComponent({
+  name: '_MarketInfo',
+  props: { info: { type: Object, required: true } },
+  template: `
+    <div class="r4-pagetitleproduct__marketinfo" :class="'is-' + info.state">
+      <svg class="r4-pagetitleproduct__marketinfo-clock" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false"><path class="r4-pagetitleproduct__marketinfo-clock-bg" d="M0 7C0 3.13401 3.13401 0 7 0V0C10.866 0 14 3.13401 14 7V7C14 10.866 10.866 14 7 14V14C3.13401 14 0 10.866 0 7V7Z"/><path class="r4-pagetitleproduct__marketinfo-clock-fg" d="M7 0.21875C3.25391 0.21875 0.21875 3.25391 0.21875 7C0.21875 10.7461 3.25391 13.7812 7 13.7812C10.7461 13.7812 13.7812 10.7461 13.7812 7C13.7812 3.25391 10.7461 0.21875 7 0.21875ZM7 12.4688C3.97852 12.4688 1.53125 10.0215 1.53125 7C1.53125 3.97852 3.97852 1.53125 7 1.53125C10.0215 1.53125 12.4688 3.97852 12.4688 7C12.4688 10.0215 10.0215 12.4688 7 12.4688ZM8.68984 9.61406L6.36836 7.92695C6.28359 7.86406 6.23438 7.76563 6.23438 7.66172V3.17188C6.23438 2.99141 6.38203 2.84375 6.5625 2.84375H7.4375C7.61797 2.84375 7.76562 2.99141 7.76562 3.17188V7.04648L9.59219 8.37539C9.73984 8.48203 9.76992 8.68711 9.66328 8.83477L9.14922 9.54297C9.04258 9.68789 8.8375 9.7207 8.68984 9.61406Z"/></svg>
+      <span v-if="info.label">{{ info.label }}</span><span v-if="info.label && info.value" aria-hidden="true">·</span><span v-if="info.value">{{ info.value }}</span>
+    </div>
+  `,
+})
+
 export default defineComponent({
   name: 'R4PageTitleProduct',
-  components: { R4Breadcrumb, R4Button, R4Tag, ProductActionsMenu: _ProductActionsMenu, Icon },
+  components: { MarketInfo, R4Breadcrumb, R4Button, R4Tag, ProductActionsMenu: _ProductActionsMenu, Icon },
   props: {
     productName: { type: String, required: true },
     price: { type: Number, default: undefined },
@@ -34,6 +46,8 @@ export default defineComponent({
     // extras del prototipo
     variation: { type: Number, default: undefined },
     updated: { type: String, default: undefined },
+    updatedDate: { type: String, default: undefined },
+    marketState: { type: String, default: undefined, validator: (v) => ['open', 'closed', 'noMarket'].includes(v) }, // _marketInfo: por defecto 'open' si hay hora y 'noMarket' si solo hay fecha
     market: { type: Object, default: undefined }, // { name, flag }
     showTagCaife: { type: Boolean, default: false }, // tag «Europa» (elegible Cuenta Europa, CAIFE); Figma también trae showTagSeleccion50 (no reconstruido)
     priceTarget: { type: Object, default: undefined }, // { label, value, recommendation }
@@ -47,6 +61,7 @@ export default defineComponent({
     const symbol = computed(() => ({ EUR: '€', USD: '$', GBP: '£' }[props.currency] || props.currency))
     const priceText = computed(() => (props.price === undefined ? '' : fmt(props.price, props.price < 1 ? 3 : 2)))
     const variationText = computed(() => (props.variation === undefined ? '' : fmt(Math.abs(props.variation))))
+    const marketInfo = computed(() => { const st = props.marketState || (props.updated ? 'open' : props.updatedDate ? 'noMarket' : null); if (!st) return null; return { state: st, label: st === 'open' ? 'Mercado abierto' : st === 'closed' ? 'Mercado cerrado' : '', value: st === 'open' ? props.updated : (props.updatedDate || props.updated) } })
     const sign = computed(() => (props.variation >= 0 ? '+' : '−'))
     const tone = computed(() => (props.variation >= 0 ? 'positive' : 'negative'))
 
@@ -65,7 +80,7 @@ export default defineComponent({
     onMounted(() => { observe(); window.addEventListener('resize', observe) })
     onBeforeUnmount(() => { window.removeEventListener('resize', observe); io && io.disconnect() })
 
-    return { root, isFav, toggleFav, symbol, priceText, variationText, sign, tone }
+    return { root, marketInfo, isFav, toggleFav, symbol, priceText, variationText, sign, tone }
   },
   template: `
     <div ref="root" class="r4-pagetitleproduct">
@@ -92,7 +107,7 @@ export default defineComponent({
             <div class="r4-pagetitleproduct__price">
               <span class="r4-pagetitleproduct__amount"><span class="r4-pagetitleproduct__amount-value">{{ priceText }}</span><span class="r4-pagetitleproduct__currency">{{ symbol }}</span></span>
               <span v-if="variation !== undefined" class="r4-pagetitleproduct__variation" :class="'is-' + tone"><span>{{ sign }}</span><span class="r4-pagetitleproduct__variation-value">{{ variationText }}</span><span class="r4-pagetitleproduct__variation-unit">%</span></span>
-              <span v-if="updated" class="r4-pagetitleproduct__updated">{{ updated }}</span>
+              <MarketInfo v-if="marketInfo" :info="marketInfo" />
             </div>
             <div v-if="priceTarget" class="r4-pagetitleproduct__target">
               <span class="r4-pagetitleproduct__target-info">

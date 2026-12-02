@@ -104,3 +104,12 @@
 @container r4page (max-width: 599px) {
   .r4-pagetitleproduct__target .r4-tag { display: none; }
 }
+
+/* _marketInfo (Figma 10941:1107): reloj de 14 + estado + «·» + hora/fecha, 14/20 text/muted, gap 4. open: reloj verde sobre disco chart/positive-subtle · closed: rojo · noMarket: solo reloj gris (icon/muted) */
+.r4-pagetitleproduct__marketinfo { display: flex; align-items: center; gap: var(--spacing-1); color: var(--text-muted); font-size: var(--size-body-s); line-height: var(--line-height-body-s); white-space: nowrap; }
+.r4-pagetitleproduct__marketinfo-clock { flex: none; width: calc(var(--spacing-3) + var(--spacing-05)); height: calc(var(--spacing-3) + var(--spacing-05)); }
+.r4-pagetitleproduct__marketinfo.is-open { --clock-bg: var(--chart-positive-subtle); --clock-fg: var(--chart-positive); }
+.r4-pagetitleproduct__marketinfo.is-closed { --clock-bg: var(--chart-negative-subtle); --clock-fg: var(--chart-negative); }
+.r4-pagetitleproduct__marketinfo.is-noMarket { --clock-bg: transparent; --clock-fg: var(--icon-muted); }
+.r4-pagetitleproduct__marketinfo-clock-bg { fill: var(--clock-bg); }
+.r4-pagetitleproduct__marketinfo-clock-fg { fill: var(--clock-fg); }
