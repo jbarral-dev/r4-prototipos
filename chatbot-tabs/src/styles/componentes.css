@@ -1,7 +1,7 @@
 /* CSS de todos los componentes reconstruidos (pendientes/) y templates: compartido por todos los prototipos. Cada prototipo añade solo el CSS de su pantalla. */
 @import url("../components/pendientes/Menu.css");
 @import url("../components/pendientes/R4ProgressBar.css");
-@import url("../components/pendientes/R4Wrapper.css");
+@import url("../components/pendientes/R4Banda.css");
 @import url("../components/pendientes/R4Stack.css");
 @import url("../components/pendientes/R4Text.css");
 @import url("../components/prototipo/Facilitador.css");
