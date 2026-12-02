@@ -3,7 +3,8 @@
  * trazo «inside»), padding horizontal 12 (Space/Padding/paddingSmall; el tabItem suelto trae 16, pero dentro de R4Tabs se fuerza a 12), gap 8, ancho mínimo 90.
  * inactive: text/muted, SemiBold (title) o Regular (divider) · hover: text/subdued · active: text/default Bold + indicador de 2 px border/inverse · type=divider añade una línea inferior de 2 px (border/subtle) en todo el componente.
  * layout=scrollable: cada pestaña conserva su ancho y la barra desborda (scroll) · layout=fixed: se reparten el ancho a partes iguales.
- * NO reconstruido: el subcomponente nuevo `tabDropdown` (Figma 30271:145; showIcon, label, interaction, isExpanded, type): el prototipo aún no lo usa.
+ * tabItemDropdown (Figma 30271:145): mismo alto, padding y tipografía que el tabItem inactivo + chevron de 16 (gap 8, text color heredado). Cerrado: text/muted (hover/focus: text/subdued) · abierto (isExpanded): text/default, sin negrita ni indicador.
+ *   Padding horizontal: el componente suelto trae 16, pero dentro de R4Tabs se usa 12 como en el tabItem (supuesto: el Figma de R4Tabs no incluye ninguna instancia).
  */
 .r4-tabs { position: relative; width: 100%; }
 
@@ -59,3 +60,8 @@
 .r4-tabs__item:focus-visible { outline: 0; box-shadow: var(--effect-card-focus-outline); border-radius: var(--component-chip-radius); }
 .r4-tabs__item:disabled { color: var(--text-disabled); cursor: not-allowed; /* Changelog SM-19378 */ }
 .r4-tabs__item .r4-icon { flex: none; width: var(--spacing-4); height: var(--spacing-4); }
+
+/* tabItemDropdown abierto: text/default, mismo peso que cerrado (no se desplaza el ancho) y sin indicador */
+.r4-tabs__item--dropdown.is-expanded { color: var(--text-default); }
+.r4-tabs__item--dropdown:hover:not(.is-expanded) { color: var(--text-subdued); }
+.r4-tabs__item .r4-tabs__chevron { flex: none; width: var(--spacing-4); height: var(--spacing-4); }
