@@ -170,7 +170,7 @@
   .r4-pagetitleproduct__target-row { gap: var(--spacing-2); }
   .r4-pagetitleproduct__analysis .r4-tag { padding: var(--spacing-1); font-size: var(--size-body-s); line-height: var(--line-height-body-s); }
   /* B: el precio objetivo baja a su propia fila, a 16 de «Actualizado», sin separador */
-  .r4-pagetitleproduct__bottom { flex-direction: column; align-items: flex-start; gap: var(--spacing-3); }
+  .r4-pagetitleproduct__bottom { flex-direction: column; align-items: flex-start; gap: var(--spacing-2); }
   .r4-pagetitleproduct--b .r4-pagetitleproduct__variation { font-size: var(--size-heading-s); line-height: var(--line-height-heading-s); }
   .r4-pagetitleproduct__target-b .r4-pagetitleproduct__separator { display: none; }
   .r4-pagetitleproduct__actions { display: none; } /* van en el R4ButtonDock (capa fija inferior) */
