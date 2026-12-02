@@ -9,7 +9,8 @@
 //   favourite, secondaryActions (menú de elipsis), variation (número con signo; 0 = neutro, sin signo y en text/muted) + variationUnit ('%'; 'pbs' en Letras del Tesoro),
 //   updated ('17:19h') + updatedDate ('17 Ene 2026'; opcional), market ({ name }; sin bandera: Figma ya no la lleva), priceTarget ({ value: '20,10 €', recommendation: 'Comprar' | 'Mantener' | 'Vender' } → _priceR4),
 //   showTagCaife (R4Tag «Europa»).
-//   marketStatus ('Mercado abierto' por defecto; solo diseño B): sustituye a «Actualizado» cuando el dato trae hora; sin hora (fondos, planes, renta fija privada: solo fecha) se mantiene «Actualizado».
+//   (diseño B, 2026-12-02, Figma 8158:3676 con _marketInfo / _priceTargetR4 / _rentability nuevos) _marketInfo reemplaza a «Actualizado»: open = reloj verde + «Mercado abierto · hora» · closed = reloj rojo + «Mercado cerrado · fecha» · noMarket = reloj gris + fecha. El tag del precio objetivo lleva icono (velocímetro rápido/medio/lento).
+//   meta3 (3.er metadato; hay hasta 4: meta1 · meta2 · meta3 · mercado). marketState ('open' | 'closed' | 'noMarket'; solo diseño B: _marketInfo; por defecto 'open' si hay hora y 'noMarket' si solo hay fecha).
 //   design ('a' por defecto | 'b'; Jon, 2026-11-30, prototipo «Ficha de acción - B», Figma 8158:3676 actualizado): en 'b' el importe y la variación van en Bold y el precio objetivo (_priceTargetR4, oculto por defecto en Figma) ya no es un bloque junto al precio:
 //     va en la línea de «Actualizado» (desktop: tras un separador de 1 px; mobile: en su propia fila, a 16) como icono ic-bullseye-arrow · «Precio objetivo R4» · importe Bold + R4Tag small con la palabra (Comprar verde · Mantener neutralDark · Vender rojo). Provisional: si el jefe lo aprueba, sustituye al diseño 'a'.
 //   NUEVO (Figma): meta1 (p. ej. ticker, «Garantía: 20%»), meta2 (p. ej. ISIN, «Mar 2027»), rating (1-5 estrellas Morningstar; 3 de 5 = 3 llenas y 2 en contorno), showTagSeleccion50 (R4Tag ámbar «Selección 50»),
@@ -28,7 +29,7 @@ import _Rating from './_Rating.js'
 import Icon from '../../icons/_Icon.js'
 
 const fmt = (n, min = 2, max = 2) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: min, maximumFractionDigits: max }).format(n)
-const RECOMENDACION = { Comprar: { letter: 'C', color: 'green' }, Mantener: { letter: 'M', color: 'neutralDark' }, Vender: { letter: 'V', color: 'red' } }
+const RECOMENDACION = { Comprar: { letter: 'C', color: 'green', icon: 'ic-tachometer-fast' }, Mantener: { letter: 'M', color: 'neutralDark', icon: 'ic-tachometer-average' }, Vender: { letter: 'V', color: 'red', icon: 'ic-tachometer-slow' } }
 
 export default defineComponent({
   name: 'R4PageTitleProduct',
@@ -54,7 +55,8 @@ export default defineComponent({
     rating: { type: Number, default: 0 },
     showTagSeleccion50: { type: Boolean, default: false },
     showActions: { type: Boolean, default: true },
-    marketStatus: { type: String, default: 'Mercado abierto' }, // solo diseño B: texto previo a la fecha/hora (Jon, 2026-11-30: según la hora será «Mercado cerrado»)
+    marketState: { type: String, default: undefined, validator: (v) => ['open', 'closed', 'noMarket'].includes(v) }, // solo diseño B (_marketInfo)
+    meta3: { type: String, default: undefined },
     design: { type: String, default: 'a', validator: (v) => ['a', 'b'].includes(v) },
   },
   emits: ['favourite', 'cta', 'visible-change', 'action'],
@@ -67,8 +69,10 @@ export default defineComponent({
     const variationText = computed(() => (props.variation === undefined ? '' : fmt(Math.abs(props.variation), 2, 3)))
     const tone = computed(() => (props.variation === 0 ? 'neutral' : props.variation > 0 ? 'positive' : 'negative'))
     const sign = computed(() => (tone.value === 'positive' ? '+' : tone.value === 'negative' ? '-' : ''))
-    // Metadatos de texto: meta1 · meta2 · mercado. Todos salvo el primero visible llevan un separador de 1 px delante (en Figma lo oculta el diseñador).
-    const metaTexts = computed(() => [props.meta1, props.meta2, props.market && props.market.name].filter(Boolean))
+    // _marketInfo (diseño B): estado del mercado + hora o fecha
+    const market = computed(() => { const st = props.marketState || (props.updated ? 'open' : props.updatedDate ? 'noMarket' : null); if (!st) return null; return { state: st, label: st === 'open' ? 'Mercado abierto' : st === 'closed' ? 'Mercado cerrado' : '', value: st === 'open' ? props.updated : (props.updatedDate || props.updated) } })
+    // Metadatos de texto: meta1 · meta2 · meta3 · mercado. Todos salvo el primero visible llevan un separador de 1 px delante (en Figma lo oculta el diseñador).
+    const metaTexts = computed(() => [props.meta1, props.meta2, props.meta3, props.market && props.market.name].filter(Boolean))
     const hasMetadata = computed(() => metaTexts.value.length || props.rating > 0 || props.showTagSeleccion50 || props.showTagCaife)
     // _priceR4: «20,10 €» → importe y símbolo por separado, como los dos textos de Figma
     const target = computed(() => {
@@ -94,7 +98,7 @@ export default defineComponent({
     onMounted(() => { observe(); window.addEventListener('resize', observe) })
     onBeforeUnmount(() => { window.removeEventListener('resize', observe); io && io.disconnect() })
 
-    return { root, isFav, toggleFav, symbol, priceText, variationText, sign, tone, metaTexts, hasMetadata, target }
+    return { root, market, isFav, toggleFav, symbol, priceText, variationText, sign, tone, metaTexts, hasMetadata, target }
   },
   template: `
     <div ref="root" class="r4-pagetitleproduct" :class="{ 'r4-pagetitleproduct--b': design === 'b' }">
@@ -126,13 +130,16 @@ export default defineComponent({
                 <span class="r4-pagetitleproduct__amount"><span class="r4-pagetitleproduct__amount-value">{{ priceText }}</span><span class="r4-pagetitleproduct__currency">{{ symbol }}</span></span>
                 <span v-if="variation !== undefined" class="r4-pagetitleproduct__variation" :class="'is-' + tone"><span v-if="sign" class="r4-pagetitleproduct__variation-sign">{{ sign }}</span><span class="r4-pagetitleproduct__variation-value">{{ variationText }}</span><span class="r4-pagetitleproduct__variation-unit">{{ variationUnit }}</span></span>
               </div>
-              <div v-if="design === 'b' ? (updated || updatedDate || target) : false" class="r4-pagetitleproduct__bottom">
-                <div v-if="updated || updatedDate" class="r4-pagetitleproduct__updated"><span>{{ updated ? marketStatus : 'Actualizado' }}</span><span v-if="updatedDate">{{ updated ? updatedDate + ',' : updatedDate }}</span><span v-if="updated">{{ updated }}</span></div>
+              <div v-if="design === 'b' ? (market || target) : false" class="r4-pagetitleproduct__bottom">
+                <div v-if="market" class="r4-pagetitleproduct__market" :class="'is-' + market.state">
+                  <svg class="r4-pagetitleproduct__clock" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false"><path class="r4-pagetitleproduct__clock-bg" d="M0 7C0 3.13401 3.13401 0 7 0V0C10.866 0 14 3.13401 14 7V7C14 10.866 10.866 14 7 14V14C3.13401 14 0 10.866 0 7V7Z"/><path class="r4-pagetitleproduct__clock-fg" d="M7 0.21875C3.25391 0.21875 0.21875 3.25391 0.21875 7C0.21875 10.7461 3.25391 13.7812 7 13.7812C10.7461 13.7812 13.7812 10.7461 13.7812 7C13.7812 3.25391 10.7461 0.21875 7 0.21875ZM7 12.4688C3.97852 12.4688 1.53125 10.0215 1.53125 7C1.53125 3.97852 3.97852 1.53125 7 1.53125C10.0215 1.53125 12.4688 3.97852 12.4688 7C12.4688 10.0215 10.0215 12.4688 7 12.4688ZM8.68984 9.61406L6.36836 7.92695C6.28359 7.86406 6.23438 7.76563 6.23438 7.66172V3.17188C6.23438 2.99141 6.38203 2.84375 6.5625 2.84375H7.4375C7.61797 2.84375 7.76562 2.99141 7.76562 3.17188V7.04648L9.59219 8.37539C9.73984 8.48203 9.76992 8.68711 9.66328 8.83477L9.14922 9.54297C9.04258 9.68789 8.8375 9.7207 8.68984 9.61406Z"/></svg>
+                  <span v-if="market.label">{{ market.label }}</span><span v-if="market.label && market.value" aria-hidden="true">·</span><span v-if="market.value">{{ market.value }}</span>
+                </div>
                 <div v-if="target" class="r4-pagetitleproduct__target-b">
-                  <i v-if="updated || updatedDate" class="r4-pagetitleproduct__separator" aria-hidden="true"></i>
+                  <i v-if="market" class="r4-pagetitleproduct__separator" aria-hidden="true"></i>
                   <div class="r4-pagetitleproduct__target-b-row">
                     <span class="r4-pagetitleproduct__target-b-text"><Icon name="ic-bullseye-arrow" /><span>{{ target.label }}</span><span aria-hidden="true">·</span><strong>{{ target.amount }}{{ target.currency }}</strong></span>
-                    <span v-if="target.rec" class="r4-pagetitleproduct__target-b-tag"><R4Tag :color="target.rec.color" :text="target.recommendation" /></span>
+                    <span v-if="target.rec" class="r4-pagetitleproduct__target-b-tag"><R4Tag :color="target.rec.color" :icon="target.rec.icon" :text="target.recommendation" /></span>
                   </div>
                 </div>
               </div>

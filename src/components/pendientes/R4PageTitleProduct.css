@@ -24,6 +24,7 @@
 .r4-pagetitleproduct__updated > span,
 .r4-pagetitleproduct__target-label,
 .r4-pagetitleproduct__target-b-text > *:not(.r4-icon),
+.r4-pagetitleproduct__market > span,
 .r4-pagetitleproduct__analysis .r4-tag__text { text-box: trim-both cap alphabetic; }
 
 .r4-pagetitleproduct__title { display: flex; flex-direction: column; gap: var(--spacing-6); width: 100%; }
@@ -117,9 +118,19 @@
 .r4-pagetitleproduct__analysis { display: inline-flex; }
 .r4-pagetitleproduct__analysis .r4-tag { padding: calc(var(--spacing-1) + var(--spacing-05)); font-family: var(--font-family-headings); font-weight: var(--font-weight-semibold); font-size: var(--size-body-m); line-height: var(--line-height-body-m); text-transform: uppercase; }
 
-/* DISEÑO B (Jon, 2026-11-30; Figma 8158:3677 / 8158:3718): importe y variación en Bold (el precio objetivo va en la línea de «Actualizado») */
+/* DISEÑO B (Jon, 2026-11-30 / 2026-12-02; Figma 8158:3677 y 8158:3718): importe y variación en SemiBold (600; la variación 32/36 en desktop y 20/24 en mobile, tracking en em como el resto), nombre ↔ favorito a 4 */
 .r4-pagetitleproduct--b .r4-pagetitleproduct__amount,
-.r4-pagetitleproduct--b .r4-pagetitleproduct__variation { font-weight: var(--font-weight-bold); }
+.r4-pagetitleproduct--b .r4-pagetitleproduct__variation { font-weight: var(--font-weight-semibold); }
+.r4-pagetitleproduct--b .r4-pagetitleproduct__variation { font-size: var(--size-heading-m); line-height: var(--line-height-heading-m); }
+.r4-pagetitleproduct--b .r4-pagetitleproduct__name { gap: var(--spacing-1); }
+/* _marketInfo (Figma 10941:1107): reloj de 14 + estado + «·» + hora/fecha, 14/20 Exo 2 text/muted, gap 4. open: reloj verde sobre disco chart/positive-subtle · closed: rojo · noMarket: solo reloj gris (icon/muted) */
+.r4-pagetitleproduct__market { display: flex; align-items: center; gap: var(--spacing-1); color: var(--text-muted); font-family: var(--font-family-headings); font-weight: var(--font-weight-regular); font-size: var(--size-body-s); line-height: var(--line-height-body-s); white-space: nowrap; }
+.r4-pagetitleproduct__clock { flex: none; width: calc(var(--spacing-3) + var(--spacing-05)); height: calc(var(--spacing-3) + var(--spacing-05)); }
+.r4-pagetitleproduct__market.is-open { --clock-bg: var(--chart-positive-subtle); --clock-fg: var(--chart-positive); }
+.r4-pagetitleproduct__market.is-closed { --clock-bg: var(--chart-negative-subtle); --clock-fg: var(--chart-negative); }
+.r4-pagetitleproduct__market.is-noMarket { --clock-bg: transparent; --clock-fg: var(--icon-muted); }
+.r4-pagetitleproduct__clock-bg { fill: var(--clock-bg); }
+.r4-pagetitleproduct__clock-fg { fill: var(--clock-fg); }
 /* bottomLine: «Actualizado» · separador 1×11 · _priceTargetR4 (gap 12; el propio bloque lleva gap 8 entre texto y tag) */
 .r4-pagetitleproduct__bottom { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-3); }
 .r4-pagetitleproduct__target-b { display: flex; align-items: center; gap: var(--spacing-3); }
@@ -159,7 +170,8 @@
   .r4-pagetitleproduct__target-row { gap: var(--spacing-2); }
   .r4-pagetitleproduct__analysis .r4-tag { padding: var(--spacing-1); font-size: var(--size-body-s); line-height: var(--line-height-body-s); }
   /* B: el precio objetivo baja a su propia fila, a 16 de «Actualizado», sin separador */
-  .r4-pagetitleproduct__bottom { flex-direction: column; align-items: flex-start; gap: var(--spacing-4); }
+  .r4-pagetitleproduct__bottom { flex-direction: column; align-items: flex-start; gap: var(--spacing-3); }
+  .r4-pagetitleproduct--b .r4-pagetitleproduct__variation { font-size: var(--size-heading-s); line-height: var(--line-height-heading-s); }
   .r4-pagetitleproduct__target-b .r4-pagetitleproduct__separator { display: none; }
   .r4-pagetitleproduct__actions { display: none; } /* van en el R4ButtonDock (capa fija inferior) */
 }

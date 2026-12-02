@@ -30,7 +30,7 @@ export const TIPOS_PRODUCTO = [
     id: 'futuro', label: 'Futuro',
     resumen: [{ concept: 'Tipo de producto', value: 'Futuro' }, { concept: 'Subyacente', value: 'Iberdrola' }, { concept: 'Riesgo', value: '7/7', info: INFO_RIESGO }, { concept: 'Mercado', value: 'MEFF' }, { concept: 'Fecha de vencimiento', value: '19/03/27' }, { concept: 'Tamaño del contrato', value: '100 acciones' }] /* vencimiento y tamaño: (inventados) a partir de «Mar 2027» de la cabecera; el Figma solo trae el futuro de oro (COMEX) */,
     riesgo: { riskLevel: 7, maxRisk: 7 },
-    producto: base({ productName: 'Futuro IBERDROLA', logoURL: logo('iso-ibe.svg'), meta1: 'Entregas', meta2: 'Mar 2027', market: { name: 'MEFF' }, price: '20,79', variation: 0, ...T17,
+    producto: base({ productName: 'Futuro IBERDROLA', logoURL: logo('iso-ibe.svg'), meta1: 'Entregas', meta2: 'Mar 2027', meta3: 'ES0000000001' /* ISIN (inventado) */, market: { name: 'MEFF' }, price: '20,79', variation: 0, ...T17,
       breadcrumbs: [INVERTIR, { label: 'Derivados', href: '#' }, { label: 'Futuros', href: '#' }, { label: 'Futuro IBERDROLA' }] }),
   },
   {
