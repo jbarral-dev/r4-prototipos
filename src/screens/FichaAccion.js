@@ -61,8 +61,10 @@ import _AppHeader from '../components/pendientes/_AppHeader.js'
 // Use cases reproducibles con el panel Facilitador (herramienta del prototipo): variable «Tipo de usuario» (el use case; determina la cabecera que se pinta) (Figma, Menu del archivo Templates).
 // Bloque «Tipo de producto» (Jon, 2026-11-29): combo con todos los tipos de producto vistos en Figma (cambia la CABECERA; el contenido sigue siendo el de la acción) y dos interruptores: «Elegible CAIFE» (R4Tag «Europa»;
 // por defecto, el que traigan los datos) y «Selección 50» (R4Tag «Selección 50»; solo existe en fondos: en el resto de tipos el interruptor queda deshabilitado y no se pinta el tag).
-const facilitadorDe = (d) => [
+const facilitadorDe = (d, conMercado = false) => [
   { label: 'Tipo de usuario', controls: [{ id: 'usuario', type: 'radio', options: [{ value: 'logado', label: 'Cliente logado', default: true }, { value: 'potencial', label: 'Potencial' }, { value: 'sinLogar', label: 'Cliente sin logar' }] }] },
+  // Bloque «Mercado» (Jon, 2026-12-02; solo «Ficha de acción - B»: el _marketInfo es del diseño B): abierto (por defecto) · cerrado (state=closed) · sin mercado (state=noMarket)
+  ...(conMercado ? [{ label: 'Mercado', controls: [{ id: 'mercado', type: 'radio', options: [{ value: 'open', label: 'Mercado abierto', default: true }, { value: 'closed', label: 'Mercado cerrado' }, { value: 'noMarket', label: 'Sin mercado' }] }] }] : []),
   { label: 'Tipo de producto', controls: [
     { id: 'tipo', type: 'select', label: 'Tipo de producto', options: TIPOS_PRODUCTO.map((t) => ({ value: t.id, label: t.label, default: t.id === 'accion' })) },
     { id: 'caife', type: 'switch', label: 'Elegible CAIFE', default: !!d.producto.showTagCaife },
@@ -91,11 +93,13 @@ export default defineComponent({
   },
   setup(props) {
     const d = props.data
-    const FACILITADOR = facilitadorDe(d)
+    const FACILITADOR = facilitadorDe(d, props.titleDesign === 'b')
     const caso = ref(valoresPorDefecto(FACILITADOR)) // estado del Facilitador (use cases)
     // Datos de la cabecera: los de la pantalla (acción) o los del tipo elegido en el Facilitador, con los dos tags de los interruptores. `ctaText` (el «Contratar» del dock y de la capa fija) no se pasa al R4PageTitleProduct.
     const producto = computed(() => ({ ...(tipoPorId(caso.value.tipo)?.producto || d.producto), showTagCaife: caso.value.caife, showTagSeleccion50: caso.value.tipo === 'fondo' && caso.value.seleccion50 }))
-    const titulo = computed(() => { const { ctaText, ...resto } = producto.value; return { ...resto, design: props.titleDesign } })
+    const titulo = computed(() => { const { ctaText, ...resto } = producto.value; // _marketInfo (solo diseño B): «abierto» = el automático del componente (hora → open; solo fecha → noMarket); cerrado y sin mercado enseñan una fecha (de ejemplo, Figma: 27 ene 2026, si el dato no trae)
+      const estado = caso.value.mercado && caso.value.mercado !== 'open' ? caso.value.mercado : undefined
+      return { ...resto, design: props.titleDesign, ...(estado ? { marketState: estado, updatedDate: resto.updatedDate || '27 ene 2026' } : {}) } })
     watchEffect(() => { document.title = `${producto.value.productName} · ${tipoPorId(caso.value.tipo)?.label || 'Acciones'} · Renta 4` })
     // Pestaña activa en la URL, en el hash: #productos-relacionados (el resumen es la de por defecto y no lleva hash). Con ?tab-productos=… y sin hash, se abre la pestaña de productos relacionados.
     const slug = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
