@@ -1,14 +1,15 @@
 // Pantalla: «Ficha híbrida» (Jon, 2026-12-03). Primera iteración del troceo del rediseño de la ficha: el R4PageTitleProduct nuevo + R4Tabs y, debajo, el contenido de la ficha ACTUAL de r4.com, que NO se monta en código
 // sino que se pega como imagen (src/assets/fichas-hibridas/*.webp, exportadas del Figma tal cual). Figma «Proyectos - Fichas de Productos» (anbsZ1mpaxogwUM7dzbcPn), sección «Accion y Derivados (Desktop)» (3925:30515):
-//   cl-ficha-accion--dk 3898:18112 · cl-ficha-cfd--dk 3909:28977 · cl-ficha-futuro--dk 3909:29448 · cl-listado-opciones--dk 3909:30033 · cl-ficha-opcion--dk 3949:33143 · cl-listado-warrants--dk 3948:32277
+//   cl-ficha-accion--dk 3898:18112 · cl-ficha-cfd--dk 3909:28977 · cl-ficha-futuro--dk 3909:29448 · cl-listado-opciones--dk 3909:30033 (hoy, un panel de la ficha de acción) · cl-ficha-opcion--dk 3949:33143 · cl-listado-warrants--dk 3948:32277
 //   y los popovers popoverRelatedProducts (3898:18862, 3909:29401, 3909:29986), popoverVencimiento (3909:29909) y popoverContract (3909:29862).
 // No hay diseño de mobile ni de tablet: se deriva de la Ficha de acción - B (mismo reparto de bandas, caja de riesgo sobre el título en ≤ 1023, imágenes apiladas).
 // Composición (como FichaAccion con titleDesign="b"): TemplateDetail header-sticky="main" surface="default", R4Banda [riesgo, solo ≤ 1023] · [R4PageTitleProduct] · [R4Tabs] · [imágenes de la ficha actual].
 // Cada ficha es una entrada de FICHAS (cabecera, tabs, imágenes y caja de riesgo). La caja de riesgo es SIEMPRE un componente (nunca parte de la imagen): _RiskBox «6 / 6» en la acción y R4RiskBox (escala 1-7, 7 / 7) en los derivados;
-//   los listados de opciones y warrants no la llevan (su escala pequeña va dentro de la imagen, como en Figma).
-// R4Tabs: el primer tab es siempre el tabItemDropdown «Productos relacionados» (icono ic-list-ul): no se selecciona; abre un R4Popover (≥ 1024; width default, R4NavigationItems solo con título y flecha) o un R4Sheet bottom (< 1024)
-//   con TODOS los productos relacionados salvo el de la ficha en la que estás. Navegación (Jon, 2026-12-03): Acción → ficha de la acción · CFDs → la única ficha de CFD del subyacente · Futuros → una ficha de futuro (comportamiento
-//   inconsistente de producción, se respeta) · Opciones → listado de opciones y, al elegir una, su ficha · Warrants → listado de warrants (sus enlaces abren en producción un proceso de contratación de BNP: NO se construye).
+//   los listados de opciones y warrants (paneles de la acción) no llevan una propia (su escala pequeña va dentro de la imagen, como en Figma).
+// R4Tabs. ACCIÓN (Jon, 2026-12-03, petición de dirección; Jon no está de acuerdo): sin «Productos relacionados»; tras «Resumen» van los derivados como tabs normales: CFDs → ficha de CFD · Futuros → ficha de un futuro ·
+//   Opciones / Warrants → su listado se carga bajo las tabs SIN salir de la ficha de la acción (hash #opciones / #warrants); al elegir una opción se va a la ficha de opción; los warrants abren en producción un proceso de BNP Paribas (NO se construye).
+// DERIVADOS (CFD, futuro, opción): se mantiene el primer tab tabItemDropdown «Productos relacionados» (icono ic-list-ul, no se selecciona): R4Popover (≥ 1024) o R4Sheet bottom (< 1024) con los demás productos salvo el de la ficha actual (Opciones/Warrants → la acción con su tab activo).
+//   Navegar = cargar la misma pantalla con ?tipo=… (la acción es el valor por defecto). Los demás tabItemDropdown abren su popover; en la ficha de opción Estilo, Tipo y Strike navegan a la variante elegida (ver menusDe); Vencimientos y el Tipo de contrato del futuro solo cierran el menú (navegación no definida).
 //   Navegar = cargar la misma pantalla con ?tipo=… (la acción es el valor por defecto). Los demás tabItemDropdown abren su popover; en la ficha de opción Estilo, Tipo y Strike navegan a la variante elegida (ver menusDe); Vencimientos y el Tipo de contrato del futuro solo cierran el menú (navegación no definida).
 // Datos de ejemplo: los de FichaAccion (src/data/ficha-accion.js); el resto, de los textos del Figma (el «CFD IBERDOLA» del Figma se ha escrito IBERDROLA).
 import { defineComponent, ref, computed, watchEffect, nextTick, onMounted, onBeforeUnmount } from '../../vendor/vue.esm-browser.prod.js'
@@ -43,8 +44,8 @@ const RELACIONADOS = [
   { fam: 'accion', label: 'Acción', tipo: 'accion' },
   { fam: 'cfd', label: 'CFDs', tipo: 'cfd' },
   { fam: 'futuro', label: 'Futuros', tipo: 'futuro' },
-  { fam: 'opciones', label: 'Opciones', tipo: 'listado-opciones' },
-  { fam: 'warrants', label: 'Warrants', tipo: 'listado-warrants' },
+  { fam: 'opciones', label: 'Opciones', tipo: 'accion', hash: 'opciones' }, // en la ficha de la acción, con la pestaña «Opciones» activa
+  { fam: 'warrants', label: 'Warrants', tipo: 'accion', hash: 'warrants' },
 ]
 // Tabs del Figma: { label, active? (la seleccionada al cargar), menu? (tabItemDropdown: clave de MENUS) }; el primero es siempre «Productos relacionados»
 const REL = { label: 'Productos relacionados', menu: 'relacionados', icon: 'ic-list-ul' }
@@ -63,7 +64,8 @@ const FICHAS = {
   accion: {
     label: 'Acción', familia: 'accion', riesgo: accion.riesgo, riesgoTipo: 'caja',
     header: { ...accion.producto, ctaText: undefined, breadcrumbs: [BOLSAS, { label: 'Bolsa Nacional', href: '#' }, { label: 'IBERDROLA' }] },
-    tabs: [REL, { label: 'Resumen', active: true }, { label: 'Fundamentales' }, { label: 'Comparador' }, { label: 'Análisis R4' }, { label: 'Análisis Técnico' }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
+    // (Jon, 2026-12-03, a petición de dirección) sin «Productos relacionados»: los derivados son tabs normales tras «Resumen». CFDs y Futuros navegan a su ficha; Opciones y Warrants cargan su listado bajo las tabs sin salir de la acción (`panel`; hash #opciones / #warrants)
+    tabs: [{ label: 'Resumen', active: true }, { label: 'CFDs', go: 'cfd' }, { label: 'Futuros', go: 'futuro' }, { label: 'Opciones', panel: 'opciones', slug: 'opciones' }, { label: 'Warrants', panel: 'warrants', slug: 'warrants' }, { label: 'Fundamentales' }, { label: 'Comparador' }, { label: 'Análisis R4' }, { label: 'Análisis Técnico' }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
     cols: 'accion', izq: 'accion-izq.webp', der: 'accion-der.webp',
   },
   cfd: {
@@ -75,14 +77,8 @@ const FICHAS = {
   futuro: {
     label: 'Futuro', familia: 'futuro', riesgo: R7,
     header: { ...base, productName: 'Futuro IBERDROLA', meta1: 'Entregas', meta2: 'Mar 2027', market: { name: 'MEFF' }, price: '20,79', variation: 0, breadcrumbs: [BOLSAS, DERIVADOS, { label: 'Futuros', href: '#' }, { label: 'Futuro IBERDROLA' }] },
-    tabs: [REL, { label: 'Vencimientos', menu: 'vencimientos' }, { label: 'Tipo de contrato', menu: 'contrato' }, { label: 'Resumen', active: true }],
+    tabs: [REL, { label: 'Vencimientos', menu: 'vencimientos' }, { label: 'Tipo de contrato', menu: 'contrato' }, { label: 'Resumen', active: true }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
     cols: 'futuro', izq: 'futuro-izq.webp', der: 'futuro-der.webp',
-  },
-  'listado-opciones': {
-    label: 'Listado de opciones', familia: 'opciones', listado: true,
-    header: { logoURL: logo, productName: 'Opciones IBERDROLA', showFavourite: false, showActions: false, breadcrumbs: [BOLSAS, DERIVADOS, { label: 'Opciones IBERDROLA' }] },
-    tabs: [REL, { label: 'Listado opciones', active: true }],
-    imagen: 'listado-opciones.webp', alt: 'Ficha actual de r4.com: listado de opciones de IBERDROLA (captura de ejemplo)',
   },
   opcion: {
     label: 'Ficha de opción', familia: 'opciones', riesgo: R7,
@@ -90,12 +86,10 @@ const FICHAS = {
     tabs: [REL, { label: 'Estilo', menu: 'estilo' }, { label: 'Vencimientos', menu: 'vencimientos' }, { label: 'Tipo', menu: 'tipo' }, { label: 'Strike', menu: 'strike' }, { label: 'Resumen', active: true }, { label: 'Contratos' }],
     cols: 'opcion', izq: 'opcion-izq.webp', der: 'opcion-der.webp',
   },
-  'listado-warrants': {
-    label: 'Listado de warrants', familia: 'warrants', listado: true,
-    header: { logoURL: logo, productName: 'Warrants IBERDROLA', showFavourite: false, showActions: false, breadcrumbs: [BOLSAS, DERIVADOS, { label: 'Warrants IBERDROLA' }] },
-    tabs: [REL, { label: 'Cotización Warrants', active: true }],
-    imagen: 'listado-warrants.webp', alt: 'Ficha actual de r4.com: cotización de warrants de IBERDROLA (captura de ejemplo)',
-  },
+}
+const LISTADOS = {
+  opciones: { img: 'listado-opciones.webp', alt: 'Ficha actual de r4.com: listado de opciones de IBERDROLA (captura de ejemplo)' },
+  warrants: { img: 'listado-warrants.webp', alt: 'Ficha actual de r4.com: cotización de warrants de IBERDROLA (captura de ejemplo; en producción cada warrant abre un proceso de contratación de BNP Paribas, no incluido)' },
 }
 // Filas del listado de opciones (Figma 3949:32673): al elegir una se va a su ficha. Solo hay una ficha de opción (Call IBERDROLA): todas llevan a ella.
 const FILAS_OPCIONES = ['16', '16,5', '17', '17,5', '18', '18,5', '19', '19,5', '20', '20,5', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30'].map((k) => `CALL IBERDROLA 12/2026 ${k}`)
@@ -143,7 +137,15 @@ export default defineComponent({
 
     // Tabs: «Productos relacionados» (y los demás dropdown) no se seleccionan; la activa al cargar es la marcada en el Figma
     const defs = computed(() => ficha.value.tabs)
-    const tab = ref(defs.value.findIndex((t) => t.active))
+    const tab = ref(Math.max(0, defs.value.findIndex((t) => t.slug && t.slug === location.hash.slice(1))) || defs.value.findIndex((t) => t.active))
+    let porFlecha = false // las flechas del teclado mueven la selección: en los tabs que navegan (go) no deben sacarte de la página
+    const onTabKey = (e) => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { porFlecha = true; setTimeout(() => { porFlecha = false }) } }
+    const onChange = (i) => {
+      const t = defs.value[i]
+      if (t.go) { if (!porFlecha) location.href = urlDe(t.go); return }
+      tab.value = i
+      history.replaceState(null, '', location.pathname + location.search + (t.slug ? '#' + t.slug : ''))
+    }
     const popover = ref(null) // { i, top, left } del popover (desktop), relativo a la barra de tabs
     const sheet = ref(null) // índice del dropdown abierto en bottom sheet (< 1024)
     const abierto = computed(() => (popover.value ? popover.value.i : sheet.value))
@@ -157,16 +159,16 @@ export default defineComponent({
       for (const [k, v] of Object.entries(extra)) { if (v === DEFECTO[k]) q.delete(k); else q.set(k, v) }
       return location.pathname + (q.toString() ? '?' + q : '')
     }
-    const irA = (tipo, e, extra) => { e.preventDefault(); location.href = urlDe(tipo, extra) }
+    const irA = (tipo, e, extra, hash) => { e.preventDefault(); location.href = urlDe(tipo, extra) + (hash ? '#' + hash : '') }
     // Items de cada menú: los relacionados son todos menos la familia de esta ficha; el resto, las opciones del Figma
     const itemsDe = (i) => {
       const k = defs.value[i] && defs.value[i].menu
-      if (k === 'relacionados') return RELACIONADOS.filter((r) => r.fam !== ficha.value.familia).map((r) => ({ title: r.label, tipo: r.tipo, showLine: false, linkHref: urlDe(r.tipo) }))
+      if (k === 'relacionados') return RELACIONADOS.filter((r) => r.fam !== ficha.value.familia).map((r) => ({ title: r.label, tipo: r.tipo, hash: r.hash, showLine: false, linkHref: urlDe(r.tipo) + (r.hash ? '#' + r.hash : '') }))
       return (menusDe(caso.value)[k] || []).map((m) => ({ title: m.t, nav: m.nav, showLine: false, linkHref: m.nav ? urlDe(caso.value.tipo, m.nav) : '#' }))
     }
     const itemsAbierto = computed(() => (abierto.value === null || abierto.value === undefined ? [] : itemsDe(abierto.value)))
     const tituloAbierto = computed(() => (abierto.value === null || abierto.value === undefined ? '' : defs.value[abierto.value].label))
-    const elegir = (it, e) => { if (it.tipo) irA(it.tipo, e); else if (it.nav) irA(caso.value.tipo, e, it.nav); else { e.preventDefault(); cerrar() } }
+    const elegir = (it, e) => { if (it.tipo) irA(it.tipo, e, undefined, it.hash); else if (it.nav) irA(caso.value.tipo, e, it.nav); else { e.preventDefault(); cerrar() } }
     const cerrar = () => { popover.value = null; sheet.value = null }
     const onDropdown = async ({ index, expanded }) => {
       if (!expanded) { cerrar(); return }
@@ -186,7 +188,7 @@ export default defineComponent({
     onMounted(() => { document.addEventListener('click', onDocClick); document.addEventListener('keydown', onKey) })
     onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); document.removeEventListener('keydown', onKey) })
 
-    return { caso, FACILITADOR, ficha, producto, titulo, conPrecio, conAcciones, titleVisible, contratacionOpen, contratar, actionsSheetOpen, actionItems, tab, tabs, popover, sheet, itemsAbierto, tituloAbierto, elegir, cerrar, onDropdown, urlDe, irA, FILAS_OPCIONES, img }
+    return { LISTADOS, onChange, onTabKey, caso, FACILITADOR, ficha, producto, titulo, conPrecio, conAcciones, titleVisible, contratacionOpen, contratar, actionsSheetOpen, actionItems, tab, tabs, popover, sheet, itemsAbierto, tituloAbierto, elegir, cerrar, onDropdown, urlDe, irA, FILAS_OPCIONES, img }
   },
   template: `
     <TemplateDetail header-sticky="main" surface="default">
@@ -206,8 +208,8 @@ export default defineComponent({
       </R4Banda>
 
       <R4Banda layout="12" class="ficha__w2">
-        <div class="hib__tabs">
-          <R4Tabs :tabs="tabs" :active-tab="tab" type="divider" layout="scrollable" aria-label="Secciones del producto" @change="tab = $event" @dropdown="onDropdown" />
+        <div class="hib__tabs" @keydown.capture="onTabKey">
+          <R4Tabs :tabs="tabs" :active-tab="tab" type="divider" layout="scrollable" aria-label="Secciones del producto" @change="onChange" @dropdown="onDropdown" />
           <div v-if="popover" class="hib__popover" role="dialog" :aria-label="tituloAbierto" :style="{ top: popover.top + 'px', left: popover.left + 'px' }">
             <R4Popover width="default">
               <R4NavigationItems size="medium" density="narrow" :icon-is-boxed="false" :items="itemsAbierto" :aria-label="tituloAbierto" @select="elegir" />
@@ -217,21 +219,19 @@ export default defineComponent({
       </R4Banda>
 
       <R4Banda id="hib-panel" layout="12" class="ficha__w3" role="tabpanel" :aria-labelledby="'hib-tab-' + tab">
-        <template v-if="ficha.tabs[tab].active">
-          <div v-if="ficha.listado" class="hib__listado">
-            <img :src="img(ficha.imagen)" :alt="ficha.alt" />
-            <ul v-if="caso.tipo === 'listado-opciones'" class="hib__filas" aria-label="Opciones de IBERDROLA">
-              <li v-for="f in FILAS_OPCIONES" :key="f"><a :href="urlDe('opcion')" :aria-label="f" @click="irA('opcion', $event)"></a></li>
-            </ul>
+        <div v-if="ficha.tabs[tab].panel" class="hib__listado">
+          <img :src="img(LISTADOS[ficha.tabs[tab].panel].img)" :alt="LISTADOS[ficha.tabs[tab].panel].alt" />
+          <ul v-if="ficha.tabs[tab].panel === 'opciones'" class="hib__filas" aria-label="Opciones de IBERDROLA">
+            <li v-for="f in FILAS_OPCIONES" :key="f"><a :href="urlDe('opcion')" :aria-label="f" @click="irA('opcion', $event)"></a></li>
+          </ul>
+        </div>
+        <div v-else-if="ficha.tabs[tab].active" class="hib__actual" :class="'hib__actual--' + ficha.cols">
+          <img class="hib__captura" :src="img(ficha.izq)" alt="Ficha actual de r4.com: gráfico y datos de cotización (captura de ejemplo)" />
+          <div class="hib__right">
+            <RiskBox v-if="ficha.riesgo && ficha.riesgoTipo === 'caja'" class="ficha__riskbox-inline hib__riesgo" v-bind="ficha.riesgo" /><R4RiskBox v-else-if="ficha.riesgo" class="ficha__riskbox-inline hib__riesgo" v-bind="ficha.riesgo" />
+            <img class="hib__captura" :src="img(ficha.der)" alt="Ficha actual de r4.com: rentabilidades y otros datos (captura de ejemplo)" />
           </div>
-          <div v-else class="hib__actual" :class="'hib__actual--' + ficha.cols">
-            <img class="hib__captura" :src="img(ficha.izq)" alt="Ficha actual de r4.com: gráfico y datos de cotización (captura de ejemplo)" />
-            <div class="hib__right">
-              <RiskBox v-if="ficha.riesgo && ficha.riesgoTipo === 'caja'" class="ficha__riskbox-inline hib__riesgo" v-bind="ficha.riesgo" /><R4RiskBox v-else-if="ficha.riesgo" class="ficha__riskbox-inline hib__riesgo" v-bind="ficha.riesgo" />
-              <img class="hib__captura" :src="img(ficha.der)" alt="Ficha actual de r4.com: rentabilidades y otros datos (captura de ejemplo)" />
-            </div>
-          </div>
-        </template>
+        </div>
         <p v-else class="ficha__placeholder">Contenido de «{{ tabs[tab].label }}» no incluido en el prototipo.</p>
       </R4Banda>
 
