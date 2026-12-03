@@ -3,7 +3,7 @@
 // popover de productos relacionados popoverRelatedProducts (3898:18862). No hay diseño de mobile ni de tablet: se deriva de la Ficha de acción - B (mismo reparto de bandas, caja de riesgo sobre el título en ≤ 1023).
 // Composición (como FichaAccion con titleDesign="b"): TemplateDetail header-sticky="main" surface="default", R4Banda [riesgo, solo ≤ 1023] · [R4PageTitleProduct] · [R4Tabs] · [captura de la ficha actual].
 // Captura: dos imágenes ya recortadas en Figma (`left 1` 3936:30608, 660×993, y `right 1` 3936:30610, 660×953; Jon, 2026-12-03), una por columna, a ancho completo de la columna. Encima de la derecha va la _RiskBox real (6 / 6, a 16 px del borde izquierdo y 20 px de la captura).
-// R4Tabs (Figma: Resumen, Fundamentales, Comparador, Análisis R4, Análisis Técnico, Gráfico, Gráfico avanzado + tabItemDropdown «Productos relacionados»): el dropdown no se selecciona; abre un R4Popover (≥ 1024; Figma: width default, R4NavigationItems
+// R4Tabs (Figma: Resumen, Fundamentales, Comparador, Análisis R4, Análisis Técnico, Gráfico, Gráfico avanzado + tabItemDropdown «Productos relacionados», que Jon pasa a la PRIMERA posición el 2026-12-03): el dropdown no se selecciona; abre un R4Popover (≥ 1024; Figma: width default, R4NavigationItems
 // solo con título y flecha) o un R4Sheet bottom (< 1024). Muestra TODOS los productos relacionados salvo el de la ficha en la que estás; al elegir uno se navega a su ficha (misma pantalla con ?tipo=…; la acción es el valor por defecto).
 // Datos de ejemplo: los de FichaAccion (src/data/ficha-accion.js y ficha-tipos.js). El warrant no está en Figma: su cabecera es una derivada (inventada) de la opción.
 import { defineComponent, ref, computed, watchEffect, nextTick, onMounted, onBeforeUnmount } from '../../vendor/vue.esm-browser.prod.js'
@@ -76,12 +76,12 @@ export default defineComponent({
     const contratar = () => { contratacionOpen.value = true }
     const actionItems = computed(() => producto.value.secondaryActions.map((a) => ({ title: a.label, icon: a.icon, showLink: a.showLink, showLine: false, linkHref: '#' })))
 
-    // Tabs: la única seleccionable con contenido es «Resumen»
-    const tab = ref(0)
+    // Tabs (Jon, 2026-12-03): el tabItemDropdown «Productos relacionados» va el PRIMERO; «Resumen» (índice 1) es la tab activa y la única con contenido
+    const tab = ref(1)
     const popover = ref(null) // { top, left } del popover (desktop), relativo a la barra de tabs
     const sheetOpen = ref(false)
     const relacionadosOpen = computed(() => !!popover.value || sheetOpen.value)
-    const tabs = computed(() => [...TABS.map((label, i) => ({ id: `hib-tab-${i}`, panelId: 'hib-panel', label })), { id: `hib-tab-${TABS.length}`, ...DROPDOWN, expanded: relacionadosOpen.value }])
+    const tabs = computed(() => [{ id: 'hib-tab-0', ...DROPDOWN, expanded: relacionadosOpen.value }, ...TABS.map((label, i) => ({ id: `hib-tab-${i + 1}`, panelId: 'hib-panel', label }))])
 
     // Productos relacionados: todos menos el de esta ficha. Al elegir uno se navega a su ficha, conservando el resto de parámetros de la URL (el Facilitador, ?f=0…); la acción es la ficha por defecto
     const urlDe = (id) => {
@@ -95,7 +95,7 @@ export default defineComponent({
     const onDropdown = async ({ expanded }) => {
       if (!expanded) { cerrar(); return }
       const tabsEl = document.querySelector('.hib__tabs')
-      const btn = document.getElementById(`hib-tab-${TABS.length}`)
+      const btn = document.getElementById('hib-tab-0')
       if (tabsEl && btn) { const b = btn.getBoundingClientRect(); const s = tabsEl.getBoundingClientRect(); popover.value = { top: b.bottom - s.top + 8, left: Math.max(0, Math.min(b.left - s.left, s.width - 240)) } }
       sheetOpen.value = true
       await nextTick()
@@ -140,8 +140,8 @@ export default defineComponent({
         </div>
       </R4Banda>
 
-      <R4Banda id="hib-panel" layout="12" class="ficha__w3" role="tabpanel" aria-labelledby="hib-tab-0">
-        <div v-if="tab === 0" class="hib__actual">
+      <R4Banda id="hib-panel" layout="12" class="ficha__w3" role="tabpanel" :aria-labelledby="'hib-tab-' + tab">
+        <div v-if="tab === 1" class="hib__actual">
           <div class="hib__captura hib__captura--left" role="img" aria-label="Ficha actual de r4.com: gráfico, rangos y datos de cotización (captura de ejemplo)"><img :src="CAPTURA_IZQ" alt="" /></div>
           <div class="hib__right">
             <RiskBox v-if="riesgo && esAccion" class="ficha__riskbox-inline hib__riesgo" v-bind="riesgo" /><R4RiskBox v-else-if="riesgo" class="ficha__riskbox-inline hib__riesgo" v-bind="riesgo" />
