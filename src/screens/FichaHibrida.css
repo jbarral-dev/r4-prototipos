@@ -1,0 +1,29 @@
+/*
+ * Ficha híbrida — ajustes por contenedor (`r4page`). Reutiliza FichaAccion.css (caja de riesgo ≤ 1023 sobre el título, `ficha__w0`, hojas, placeholder).
+ * Captura de la ficha actual: el Figma recorta una misma imagen en dos mitades; aquí se recortan igual y en proporción (752 : 760 en desktop; apiladas en ≤ 1023).
+ */
+.hib__tabs { position: relative; width: 100%; }
+
+/* Popover de «Productos relacionados» (R4Popover default, 240) anclado bajo el tabItemDropdown: solo ≥ 1024; por debajo, bottom sheet */
+.hib__popover { position: absolute; z-index: 200; display: none; }
+@container r4page (min-width: 1024px) {
+  .hib__popover { display: block; }
+  .hib__sheet--related { display: none; }
+}
+
+/* Captura: dos recortes de la misma imagen (valores del Figma: left 752×1013, right 760×959) */
+.hib__actual { display: grid; grid-template-columns: 752fr 760fr; width: 100%; }
+.hib__captura { position: relative; overflow: hidden; pointer-events: none; }
+.hib__captura img { position: absolute; max-width: none; }
+.hib__captura--left { aspect-ratio: 752 / 1013; }
+.hib__captura--left img { height: 247.51%; width: 207.83%; left: -4.13%; top: -53.63%; }
+.hib__captura--right { aspect-ratio: 760 / 959; }
+.hib__captura--right img { height: 261.45%; width: 205.64%; left: -103.04%; top: -56.65%; }
+
+/* Columna derecha: _RiskBox (a 16 px del borde y de 648 en 760, Figma) a 20 px de la captura */
+.hib__right { display: flex; flex-direction: column; gap: var(--spacing-5); min-width: 0; }
+.hib__right .hib__riesgo { margin-inline: 2.1% 12.63%; width: auto; }
+
+@container r4page (max-width: 1023px) {
+  .hib__actual { grid-template-columns: 1fr; }
+}
