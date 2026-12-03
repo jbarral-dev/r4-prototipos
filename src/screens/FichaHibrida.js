@@ -9,7 +9,7 @@
 // R4Tabs: el primer tab es siempre el tabItemDropdown «Productos relacionados» (icono ic-list-ul): no se selecciona; abre un R4Popover (≥ 1024; width default, R4NavigationItems solo con título y flecha) o un R4Sheet bottom (< 1024)
 //   con TODOS los productos relacionados salvo el de la ficha en la que estás. Navegación (Jon, 2026-12-03): Acción → ficha de la acción · CFDs → la única ficha de CFD del subyacente · Futuros → una ficha de futuro (comportamiento
 //   inconsistente de producción, se respeta) · Opciones → listado de opciones y, al elegir una, su ficha · Warrants → listado de warrants (sus enlaces abren en producción un proceso de contratación de BNP: NO se construye).
-//   Navegar = cargar la misma pantalla con ?tipo=… (la acción es el valor por defecto). Los demás tabItemDropdown (Estilo, Vencimientos, Tipo de contrato) abren su popover con las opciones del Figma; elegir una solo cierra el menú (su navegación no está definida).
+//   Navegar = cargar la misma pantalla con ?tipo=… (la acción es el valor por defecto). Los demás tabItemDropdown abren su popover; en la ficha de opción Estilo, Tipo y Strike navegan a la variante elegida (ver menusDe); Vencimientos y el Tipo de contrato del futuro solo cierran el menú (navegación no definida).
 // Datos de ejemplo: los de FichaAccion (src/data/ficha-accion.js); el resto, de los textos del Figma (el «CFD IBERDOLA» del Figma se ha escrito IBERDROLA).
 import { defineComponent, ref, computed, watchEffect, nextTick, onMounted, onBeforeUnmount } from '../../vendor/vue.esm-browser.prod.js'
 import TemplateDetail from '../templates/TemplateDetail.js'
@@ -48,11 +48,17 @@ const RELACIONADOS = [
 ]
 // Tabs del Figma: { label, active? (la seleccionada al cargar), menu? (tabItemDropdown: clave de MENUS) }; el primero es siempre «Productos relacionados»
 const REL = { label: 'Productos relacionados', menu: 'relacionados', icon: 'ic-list-ul' }
-const MENUS = {
-  vencimientos: ['15/01/2027', '19/02/2027', '19/03/2027', '18/06/2027', '17/09/2027', '18/12/2027'], // popoverVencimiento (3909:29909)
-  contrato: ['Diferencias'], // popoverContract (3909:29862)
-  estilo: ['Americano', 'Europeo'], // (inferido: no hay popover de «Estilo» en el Figma; son los valores del selector de la web actual)
-}
+const VENCIMIENTOS = ['15/01/2027', '19/02/2027', '19/03/2027', '18/06/2027', '17/09/2027', '18/12/2027'] // popoverVencimiento (3909:29909)
+const STRIKES = ['19', '20', '21', '22', '23'] // precios de ejercicio de ejemplo (Jon, 2026-12-03); 21 es el de la ficha por defecto
+// Ficha de opción (Jon, 2026-12-03): cada combo ofrece SOLO lo que no es la ficha actual y al elegir se navega a esa variante (?estilo=…&contrato=…&strike=…): Estilo → el otro estilo de ejercicio ·
+// «Tipo» (antes «Tipo de contrato») → el otro tipo (Call ↔ Put) · Strike → otro precio de ejercicio. Vencimientos queda como estaba (solo cierra el menú). Mismas capturas para todas las variantes (datos de ejemplo).
+const menusDe = (c) => ({
+  vencimientos: VENCIMIENTOS.map((t) => ({ t })),
+  contrato: [{ t: 'Diferencias' }], // futuro: popoverContract (3909:29862)
+  estilo: [{ t: c.estilo === 'europeo' ? 'Americano' : 'Europeo', nav: { estilo: c.estilo === 'europeo' ? 'americano' : 'europeo' } }],
+  tipo: [{ t: c.contrato === 'put' ? 'Call' : 'Put', nav: { contrato: c.contrato === 'put' ? 'call' : 'put' } }],
+  strike: STRIKES.filter((k) => k !== c.strike).map((k) => ({ t: k + '€', nav: { strike: k } })),
+})
 const FICHAS = {
   accion: {
     label: 'Acción', familia: 'accion', riesgo: accion.riesgo, riesgoTipo: 'caja',
@@ -81,7 +87,7 @@ const FICHAS = {
   opcion: {
     label: 'Ficha de opción', familia: 'opciones', riesgo: R7,
     header: { ...base, productName: 'Call IBERDROLA', meta1: '21€', meta2: 'Mar 2028', market: { name: 'MEFF' }, price: '1,61', variation: 0, breadcrumbs: [BOLSAS, DERIVADOS, { label: 'Opciones', href: '#' }, { label: 'Call IBERDROLA' }] },
-    tabs: [REL, { label: 'Estilo', menu: 'estilo' }, { label: 'Vencimientos', menu: 'vencimientos' }, { label: 'Tipo de contrato', menu: 'contrato' }, { label: 'Resumen', active: true }, { label: 'Contratos' }],
+    tabs: [REL, { label: 'Estilo', menu: 'estilo' }, { label: 'Vencimientos', menu: 'vencimientos' }, { label: 'Tipo', menu: 'tipo' }, { label: 'Strike', menu: 'strike' }, { label: 'Resumen', active: true }, { label: 'Contratos' }],
     cols: 'opcion', izq: 'opcion-izq.webp', der: 'opcion-der.webp',
   },
   'listado-warrants': {
@@ -97,6 +103,11 @@ const FILAS_OPCIONES = ['16', '16,5', '17', '17,5', '18', '18,5', '19', '19,5', 
 const FACILITADOR = [
   { label: 'Tipo de usuario', controls: [{ id: 'usuario', type: 'radio', options: [{ value: 'logado', label: 'Cliente logado', default: true }, { value: 'potencial', label: 'Potencial' }, { value: 'sinLogar', label: 'Cliente sin logar' }] }] },
   { label: 'Mercado', controls: [{ id: 'mercado', type: 'radio', options: [{ value: 'open', label: 'Mercado abierto', default: true }, { value: 'closed', label: 'Mercado cerrado' }, { value: 'noMarket', label: 'Sin mercado' }] }] },
+  { label: 'Opción (solo en la ficha de opción)', controls: [
+    { id: 'estilo', type: 'radio', options: [{ value: 'americano', label: 'Americano', default: true }, { value: 'europeo', label: 'Europeo' }] },
+    { id: 'contrato', type: 'radio', options: [{ value: 'call', label: 'Call', default: true }, { value: 'put', label: 'Put' }] },
+    { id: 'strike', type: 'select', label: 'Strike', options: STRIKES.map((k) => ({ value: k, label: k + '€', default: k === '21' })) },
+  ] },
   { label: 'Ficha (pantalla)', controls: [{ id: 'tipo', type: 'select', label: 'Ficha', options: Object.entries(FICHAS).map(([id, f]) => ({ value: id, label: f.label, default: id === 'accion' })) }] },
 ]
 
@@ -109,7 +120,12 @@ export default defineComponent({
   setup() {
     const caso = ref(valoresPorDefecto(FACILITADOR))
     const ficha = computed(() => FICHAS[caso.value.tipo] || FICHAS.accion)
-    const producto = computed(() => ficha.value.header)
+    const producto = computed(() => {
+      const h = ficha.value.header
+      if (caso.value.tipo !== 'opcion') return h
+      const nombre = `${caso.value.contrato === 'put' ? 'Put' : 'Call'} IBERDROLA`
+      return { ...h, productName: nombre, meta1: caso.value.strike + '€', breadcrumbs: [...h.breadcrumbs.slice(0, -1), { label: nombre }] }
+    })
     const conPrecio = computed(() => producto.value.price !== undefined)
     const conAcciones = computed(() => producto.value.showActions !== false)
     const titulo = computed(() => {
@@ -134,21 +150,23 @@ export default defineComponent({
     const tabs = computed(() => defs.value.map((t, i) => ({ id: `hib-tab-${i}`, panelId: 'hib-panel', label: t.label, icon: t.icon, ...(t.menu ? { dropdown: true, expanded: abierto.value === i } : {}) })))
 
     // Navegar = cargar la misma pantalla con ?tipo=…, conservando el resto de parámetros (Facilitador, ?f=0…); la acción es la ficha por defecto
-    const urlDe = (tipo) => {
+    const DEFECTO = { estilo: 'americano', contrato: 'call', strike: '21' }
+    const urlDe = (tipo, extra = {}) => {
       const q = new URLSearchParams(location.search)
       if (tipo === 'accion') q.delete('tipo'); else q.set('tipo', tipo)
+      for (const [k, v] of Object.entries(extra)) { if (v === DEFECTO[k]) q.delete(k); else q.set(k, v) }
       return location.pathname + (q.toString() ? '?' + q : '')
     }
-    const irA = (tipo, e) => { e.preventDefault(); location.href = urlDe(tipo) }
+    const irA = (tipo, e, extra) => { e.preventDefault(); location.href = urlDe(tipo, extra) }
     // Items de cada menú: los relacionados son todos menos la familia de esta ficha; el resto, las opciones del Figma
     const itemsDe = (i) => {
       const k = defs.value[i] && defs.value[i].menu
       if (k === 'relacionados') return RELACIONADOS.filter((r) => r.fam !== ficha.value.familia).map((r) => ({ title: r.label, tipo: r.tipo, showLine: false, linkHref: urlDe(r.tipo) }))
-      return (MENUS[k] || []).map((t) => ({ title: t, showLine: false, linkHref: '#' }))
+      return (menusDe(caso.value)[k] || []).map((m) => ({ title: m.t, nav: m.nav, showLine: false, linkHref: m.nav ? urlDe(caso.value.tipo, m.nav) : '#' }))
     }
     const itemsAbierto = computed(() => (abierto.value === null || abierto.value === undefined ? [] : itemsDe(abierto.value)))
     const tituloAbierto = computed(() => (abierto.value === null || abierto.value === undefined ? '' : defs.value[abierto.value].label))
-    const elegir = (it, e) => { if (it.tipo) irA(it.tipo, e); else { e.preventDefault(); cerrar() } }
+    const elegir = (it, e) => { if (it.tipo) irA(it.tipo, e); else if (it.nav) irA(caso.value.tipo, e, it.nav); else { e.preventDefault(); cerrar() } }
     const cerrar = () => { popover.value = null; sheet.value = null }
     const onDropdown = async ({ index, expanded }) => {
       if (!expanded) { cerrar(); return }
