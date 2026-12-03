@@ -15,6 +15,7 @@
 //     va en la línea de «Actualizado» (desktop: tras un separador de 1 px; mobile: en su propia fila, a 16) como icono ic-bullseye-arrow · «Precio objetivo R4» · importe Bold + R4Tag small con la palabra (Comprar verde · Mantener neutralDark · Vender rojo). Provisional: si el jefe lo aprueba, sustituye al diseño 'a'.
 //   NUEVO (Figma): meta1 (p. ej. ticker, «Garantía: 20%»), meta2 (p. ej. ISIN, «Mar 2027»), rating (1-5 estrellas Morningstar; 3 de 5 = 3 llenas y 2 en contorno), showTagSeleccion50 (R4Tag ámbar «Selección 50»),
 //   showActions (por defecto true: Figma `showActions`; con false no se pinta la capa de acciones: IBEX 35).
+//   showFavourite (por defecto true; 2026-12-03, listados de opciones y warrants de Figma): con false no se pinta la estrella. Sin `price` y con showActions=false desaparece también la capa de precio y acciones (título «Opciones IBERDROLA»).
 //   SUSTITUYE a `ctaText`: las acciones ya no son «Contratar» sino menú + «Vender» + «Comprar» (_ProductButton).
 // Eventos: favourite · cta ({ action: 'buy' | 'sell' }) · action (elemento del menú) · visible-change (el bloque entra/sale del viewport: lo usa la Template para mostrar FixedProductTitle en mobile).
 // NO reconstruido: R4Link oculto de _priceR4 y la variante `analysis` más allá de comprar/mantener/vender; riskLevel, combo de derivados y secondary action de la doc antigua.
@@ -67,6 +68,7 @@ export default defineComponent({
     rating: { type: Number, default: 0 },
     showTagSeleccion50: { type: Boolean, default: false },
     showActions: { type: Boolean, default: true },
+    showFavourite: { type: Boolean, default: true }, // NUEVO (Figma, listados de opciones y warrants, 2026-12-03): el título sin estrella de favoritos
     marketState: { type: String, default: undefined, validator: (v) => ['open', 'closed', 'noMarket'].includes(v) }, // _marketInfo (diseños A y B)
     meta3: { type: String, default: undefined },
     design: { type: String, default: 'a', validator: (v) => ['a', 'b'].includes(v) },
@@ -122,7 +124,7 @@ export default defineComponent({
           <div class="r4-pagetitleproduct__info">
             <div class="r4-pagetitleproduct__name">
               <h1 class="r4-pagetitleproduct__heading">{{ productName }}</h1>
-              <button type="button" class="r4-pagetitleproduct__fav" :class="{ 'is-added': isFav }" :aria-pressed="isFav ? 'true' : 'false'" :aria-label="isFav ? 'Quitar de favoritos' : 'Añadir a favoritos'" @click="toggleFav">
+              <button v-if="showFavourite" type="button" class="r4-pagetitleproduct__fav" :class="{ 'is-added': isFav }" :aria-pressed="isFav ? 'true' : 'false'" :aria-label="isFav ? 'Quitar de favoritos' : 'Añadir a favoritos'" @click="toggleFav">
                 <Icon :name="isFav ? 'ic-star-24--solid' : 'ic-star-24'" />
               </button>
             </div>
@@ -135,7 +137,7 @@ export default defineComponent({
           </div>
         </div>
 
-        <div class="r4-pagetitleproduct__price-actions">
+        <div v-if="price !== undefined || showActions" class="r4-pagetitleproduct__price-actions"><!-- sin precio ni acciones (listados de opciones y warrants, Figma): solo logo y nombre -->
           <div class="r4-pagetitleproduct__left">
             <div class="r4-pagetitleproduct__price">
               <div class="r4-pagetitleproduct__amount-row">

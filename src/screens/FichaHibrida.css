@@ -1,24 +1,37 @@
 /*
  * Ficha híbrida — ajustes por contenedor (`r4page`). Reutiliza FichaAccion.css (caja de riesgo ≤ 1023 sobre el título, `ficha__w0`, hojas, placeholder).
- * Captura de la ficha actual: dos imágenes ya recortadas en Figma (660 × 993 y 660 × 953), una por columna; apiladas en ≤ 1023.
+ * Contenido de la ficha actual = imágenes ya recortadas en Figma, una por columna (o una sola, en los listados); apiladas en ≤ 1023.
+ * Reparto de columnas y separaciones de cada ficha, tal cual el Figma (1320 de Grid): acción 660 | 660 · CFD 652 + 16 + 652 · futuro 648 + 24 + 648 · opción 674 + 24 + 622.
  */
 .hib__tabs { position: relative; width: 100%; }
 
-/* Popover de «Productos relacionados» (R4Popover default, 240) anclado bajo el tabItemDropdown: solo ≥ 1024; por debajo, bottom sheet */
+/* Popover de los tabItemDropdown (R4Popover default, 240) anclado bajo el tab: solo ≥ 1024; por debajo, bottom sheet */
 .hib__popover { position: absolute; z-index: 200; display: none; }
 @container r4page (min-width: 1024px) {
   .hib__popover { display: block; }
   .hib__sheet--related { display: none; }
 }
 
-.hib__actual { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-.hib__captura { pointer-events: none; }
-.hib__captura img { display: block; width: 100%; height: auto; }
+.hib__captura { display: block; width: 100%; height: auto; pointer-events: none; }
+.hib__actual { display: grid; width: 100%; column-gap: var(--spacing-4); align-items: start; }
+.hib__actual--accion { grid-template-columns: 660fr 660fr; column-gap: 0; }
+.hib__actual--cfd { grid-template-columns: 652fr 652fr; }
+.hib__actual--futuro { grid-template-columns: 648fr 648fr; column-gap: var(--spacing-6); }
+.hib__actual--opcion { grid-template-columns: 674fr 622fr; column-gap: var(--spacing-6); }
 
-/* Columna derecha: _RiskBox (a 16 px del borde izquierdo, Figma) a 20 px de la captura */
-.hib__right { display: flex; flex-direction: column; gap: var(--spacing-5); min-width: 0; }
-.hib__right .hib__riesgo { margin-inline-start: var(--spacing-4); width: auto; }
+/* Columna derecha: la caja de riesgo (componente) sobre la captura. Acción: _RiskBox a 16 px del borde y a 20 de la captura · derivados: R4RiskBox a ancho completo, a 16 (CFD, futuro) o 24 (opción) */
+.hib__right { display: flex; flex-direction: column; gap: var(--spacing-4); min-width: 0; }
+.hib__actual--accion .hib__right { gap: var(--spacing-5); }
+.hib__actual--opcion .hib__right { gap: var(--spacing-6); }
+.hib__actual--accion .hib__riesgo { margin-inline-start: var(--spacing-4); width: auto; }
+
+/* Listados: una sola imagen a ancho completo. En el de opciones, cada fila es un enlace transparente a la ficha (filas de la imagen: 20 desde el 19,2 % de su alto, 3,43 % cada una) */
+.hib__listado { position: relative; width: 100%; }
+.hib__listado img { display: block; width: 100%; height: auto; }
+.hib__filas { position: absolute; inset: 19.2% 0 auto 0; margin: 0; padding: 0; list-style: none; }
+.hib__filas li { height: calc(938 * 0.0343 * 1px); }
+.hib__filas a { display: block; width: 16.5%; height: 100%; margin-inline-start: 0.8%; }
 
 @container r4page (max-width: 1023px) {
-  .hib__actual { grid-template-columns: 1fr; }
+  .hib__actual { grid-template-columns: 1fr; row-gap: var(--spacing-4); }
 }
