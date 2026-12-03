@@ -2,7 +2,7 @@
 // sino que se muestra como captura (src/assets/ficha-actual-accion.webp, la misma imagen que usa el Figma). Figma «Proyectos - Fichas de Productos» (anbsZ1mpaxogwUM7dzbcPn): desktop cl-ficha-accion--dk (3898:18112),
 // popover de productos relacionados popoverRelatedProducts (3898:18862). No hay diseño de mobile ni de tablet: se deriva de la Ficha de acción - B (mismo reparto de bandas, caja de riesgo sobre el título en ≤ 1023).
 // Composición (como FichaAccion con titleDesign="b"): TemplateDetail header-sticky="main" surface="default", R4Banda [riesgo, solo ≤ 1023] · [R4PageTitleProduct] · [R4Tabs] · [captura de la ficha actual].
-// Captura: el Figma recorta la misma imagen en dos mitades (`left` 752×1013 y `right` 760×959) y pone encima de la derecha la _RiskBox real (6 / 6, a 16 px del borde izquierdo y 20 px de la captura): aquí se recortan igual, en proporción.
+// Captura: dos imágenes ya recortadas en Figma (`left 1` 3936:30608, 660×993, y `right 1` 3936:30610, 660×953; Jon, 2026-12-03), una por columna, a ancho completo de la columna. Encima de la derecha va la _RiskBox real (6 / 6, a 16 px del borde izquierdo y 20 px de la captura).
 // R4Tabs (Figma: Resumen, Fundamentales, Comparador, Análisis R4, Análisis Técnico, Gráfico, Gráfico avanzado + tabItemDropdown «Productos relacionados»): el dropdown no se selecciona; abre un R4Popover (≥ 1024; Figma: width default, R4NavigationItems
 // solo con título y flecha) o un R4Sheet bottom (< 1024). Muestra TODOS los productos relacionados salvo el de la ficha en la que estás; al elegir uno se navega a su ficha (misma pantalla con ?tipo=…; la acción es el valor por defecto).
 // Datos de ejemplo: los de FichaAccion (src/data/ficha-accion.js y ficha-tipos.js). El warrant no está en Figma: su cabecera es una derivada (inventada) de la opción.
@@ -26,7 +26,8 @@ import { TIPOS_PRODUCTO, tipoPorId } from '../data/ficha-tipos.js'
 import VentanaContratacion from '../components/prototipo/VentanaContratacion.js'
 import Facilitador, { valoresPorDefecto } from '../components/prototipo/Facilitador.js'
 
-const CAPTURA = new URL('../assets/ficha-actual-accion.webp', import.meta.url).href
+const CAPTURA_IZQ = new URL('../assets/ficha-actual-accion-izq.webp', import.meta.url).href
+const CAPTURA_DER = new URL('../assets/ficha-actual-accion-der.webp', import.meta.url).href
 
 // Productos relacionados con la acción (los que salen en el popover): { id del tipo, nombre en plural para el menú }. La acción lleva su nombre en singular.
 const RELACIONADOS = [
@@ -109,7 +110,7 @@ export default defineComponent({
     onMounted(() => { document.addEventListener('click', onDocClick); document.addEventListener('keydown', onKey) })
     onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); document.removeEventListener('keydown', onKey) })
 
-    return { caso, FACILITADOR, producto, titulo, riesgo, esAccion, titleVisible, contratacionOpen, contratar, actionsSheetOpen, actionItems, tab, tabs, popover, sheetOpen, relacionados, irAProducto, onDropdown, cerrar, CAPTURA }
+    return { caso, FACILITADOR, producto, titulo, riesgo, esAccion, titleVisible, contratacionOpen, contratar, actionsSheetOpen, actionItems, tab, tabs, popover, sheetOpen, relacionados, irAProducto, onDropdown, cerrar, CAPTURA_IZQ, CAPTURA_DER }
   },
   template: `
     <TemplateDetail header-sticky="main" surface="default">
@@ -141,10 +142,10 @@ export default defineComponent({
 
       <R4Banda id="hib-panel" layout="12" class="ficha__w3" role="tabpanel" aria-labelledby="hib-tab-0">
         <div v-if="tab === 0" class="hib__actual">
-          <div class="hib__captura hib__captura--left" role="img" aria-label="Ficha actual de r4.com: gráfico, rangos y datos de cotización (captura de ejemplo)"><img :src="CAPTURA" alt="" /></div>
+          <div class="hib__captura hib__captura--left" role="img" aria-label="Ficha actual de r4.com: gráfico, rangos y datos de cotización (captura de ejemplo)"><img :src="CAPTURA_IZQ" alt="" /></div>
           <div class="hib__right">
             <RiskBox v-if="riesgo && esAccion" class="ficha__riskbox-inline hib__riesgo" v-bind="riesgo" /><R4RiskBox v-else-if="riesgo" class="ficha__riskbox-inline hib__riesgo" v-bind="riesgo" />
-            <div class="hib__captura hib__captura--right" role="img" aria-label="Ficha actual de r4.com: rentabilidades, recomendaciones y dividendos (captura de ejemplo)"><img :src="CAPTURA" alt="" /></div>
+            <div class="hib__captura hib__captura--right" role="img" aria-label="Ficha actual de r4.com: rentabilidades, recomendaciones y dividendos (captura de ejemplo)"><img :src="CAPTURA_DER" alt="" /></div>
           </div>
         </div>
         <p v-else class="ficha__placeholder">Contenido de «{{ tabs[tab].label }}» no incluido en el prototipo.</p>
@@ -162,7 +163,7 @@ export default defineComponent({
         <VentanaContratacion :open="contratacionOpen" @close="contratacionOpen = false" />
         <Facilitador v-model:values="caso" :groups="FACILITADOR" />
         <R4Sheet class="ficha__sheet hib__sheet--related" position="bottom" title="Productos relacionados" :open="sheetOpen" @close="sheetOpen = false">
-          <R4NavigationItems size="medium" density="narrow" :icon-is-boxed="false" :items="relacionados.map((r) => ({ ...r, showLine: true }))" aria-label="Productos relacionados" @select="irAProducto" />
+          <R4NavigationItems size="medium" density="narrow" :icon-is-boxed="false" :items="relacionados" aria-label="Productos relacionados" @select="irAProducto" />
         </R4Sheet>
         <R4Sheet class="ficha__sheet ficha__sheet--actions" position="bottom" title="Más acciones" :open="actionsSheetOpen" @close="actionsSheetOpen = false">
           <R4NavigationItems size="medium" density="narrow" :icon-is-boxed="false" :items="actionItems" aria-label="Más acciones" @select="actionsSheetOpen = false" />
