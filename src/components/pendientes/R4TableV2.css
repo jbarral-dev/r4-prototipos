@@ -121,8 +121,6 @@
 
 
 /* Decisiones del equipo (2026-11-26) */
-/* Chip seleccionado: fondo secondary/light (solo en este prototipo; el R4Chip del sistema usa surface/page) */
-.r4-table-v2 .r4-chip.is-selected, .r4-table-v2 .r4-chip.is-selected:active { background: var(--secondary-light); }
 /* La tabla no va en ningún contenedor: sin caja ni padding propio */
 .r4-table-v2__box { width: 100%; }
 /* Primera celda de cada fila (cabecera incluida): padding-left 0 · última celda: padding-right 0. La columna del chevron (filas expandibles) también pega el botón al borde izquierdo */
@@ -158,8 +156,6 @@
 .r4-table-v2__empty-icon { flex: none; width: var(--spacing-7); height: var(--spacing-7); color: var(--component-icon-plain-neutraldark); }
 .r4-table-v2__empty-texts { display: flex; flex-direction: column; gap: var(--spacing-2); }
 
-/* «Filtros seleccionados» (R4Sheet, teleportado fuera de .r4-table-v2): los chips, activos y descartables, con fondo secondary/light */
-.r4-table-v2__applied .r4-chip, .r4-table-v2__applied .r4-chip:hover:not([aria-disabled='true']), .r4-table-v2__applied .r4-chip:active:not([aria-disabled='true']) { background: var(--secondary-light); }
 
 /* Selector de rango: «Aplicar» y «Reiniciar» (R4Button large, a ancho completo) bajo el calendario */
 .r4-daterange__actions { display: flex; flex-direction: column; gap: var(--spacing-2); }

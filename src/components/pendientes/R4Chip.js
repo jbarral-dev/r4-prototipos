@@ -7,7 +7,7 @@
 //   Como abre un panel, usa aria-expanded en lugar de aria-pressed (la propia doc lo señala como pendiente: «aria-pressed donde debería ser aria-expanded»); aria-haspopup / aria-controls
 //   los pasa quien lo usa (atributos).
 // `dismissable` (en Figma la variante se llama type=dismissible, leída en R4Chip 12719:162; NO está en la Confluence): chip eliminable con icono ic-times-circle a la derecha (20 en medium · 14 en small), siempre con el aspecto de seleccionada
-// (fondo surface/subtle, trazo de 2 px border/inverse; pressed: surface/muted; disabled como el resto), padding 16 · 12 y gap 8 · 4; pulsar el chip emite `dismiss` (un solo elemento interactivo, sin aria-pressed). Extra: y `hideChevron`
+// (fondo surface/muted, trazo de 2 px border/inverse; pressed: surface/muted; disabled como el resto), padding 16 · 12 y gap 8 · 4; pulsar el chip emite `dismiss` (un solo elemento interactivo, sin aria-pressed). Extra: y `hideChevron`
 // (type=dropdown sin chevron: así está la chip «Todos los filtros» en el Figma de las tablas, con icono + texto + badge).
 // type=ghost (Figma 12719:162, 2026-12-01): un dropdown sin borde ni fondo; se usa siempre con dropdown (chevron). Solo existe sin seleccionar (`selected` no cambia su aspecto): hover surface/subtle, pressed surface/muted, focused con fondo surface/default y anillo de foco, disabled sin fondo.
 // Reconstruido: type simple, dropdown y ghost, size small y medium, icono opcional (a la izquierda; 16 en medium y 14 en small, gap 8 y 4, color icon/subdued), chevron y badge.
