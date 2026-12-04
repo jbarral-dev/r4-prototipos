@@ -216,7 +216,7 @@ export default defineComponent({
           <R4Tabs :tabs="tabs" :active-tab="tab" type="divider" layout="scrollable" aria-label="Secciones del producto" @change="onChange" @dropdown="onDropdown" />
           <div v-if="popover" class="hib__popover" role="dialog" :aria-label="tituloAbierto" :style="{ top: popover.top + 'px', left: popover.left + 'px' }">
             <R4Popover width="default">
-              <R4NavigationItems size="medium" density="narrow" :icon-is-boxed="false" :items="itemsAbierto" :aria-label="tituloAbierto" @select="elegir" />
+              <R4NavigationItems size="small" density="narrow" :icon-is-boxed="false" :items="itemsAbierto" :aria-label="tituloAbierto" @select="elegir" />
             </R4Popover>
           </div>
         </div>
