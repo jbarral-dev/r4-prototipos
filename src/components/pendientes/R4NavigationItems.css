@@ -1,6 +1,6 @@
 /*
  * ACTUALIZADO (Jon, 2026-12-04; Figma Primitivos 1.2, NavigationItem 15279:397 → sección 15279:271): nuevo size=small (36 de alto: padding vertical 8, gap 8, icono plain de 16, título body/s SemiBold, chevron de 16, sin descripción)
- * y nuevo efecto hover/pressed/focused (hasCardContainer=no): una «Surface» redondeada (radio 8) que sobresale 8 px por cada lado del ítem (416 sobre 400; el ítem ya no lleva padding horizontal) y
+ * y nuevo efecto hover/pressed/focused (hasCardContainer=no): una «Surface» redondeada (radio xs, 4; Figma: sm, 8) que sobresale 8 px por cada lado del ítem (416 sobre 400; el ítem ya no lleva padding horizontal) y
  * se pinta tras el contenido; la línea inferior mantiene el ancho del ítem. hover → Surface surface/subtle · pressed → Surface surface/subtle + línea surface/inverse · focused → Surface surface/default + CardFocusOutline.
  * Valores leídos de Figma (NavigationItem size=medium, hasCardContainer=no): padding 16 vertical / 0 horizontal (antes 8), gap 16, icono de 40 en caja
  * (component/icon/boxed), título body/m SemiBold (text/default), descripción body/s Regular (text/muted), chevron ic-angle-right (icon/subdued) y línea inferior de 1 px
@@ -50,7 +50,7 @@
   position: absolute;
   z-index: -1;
   inset: 0 calc(-1 * var(--spacing-2));
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs); /* Jon, 2026-12-04: radius/xs (4); en Figma está enlazado a radius/sm (8) */
   background: transparent;
 }
 .r4-navitems__item:hover:not(.is-disabled)::before { background: var(--surface-subtle); }
