@@ -1,5 +1,5 @@
 // Pantalla (Flujo B, sin diseño en Figma): alta de cuenta · Datos de contacto. Página de proceso genérica (con formulario).
-// Composición: TemplateProcess (gris, Menu Process con R4ProgressBar fijo, sin Footer) → R4Wrapper (primero) → Grid →
+// Composición: TemplateProcess (gris, Menu Process con R4ProgressBar fijo, sin Footer) → R4Banda (primero) → Grid →
 //   R4PageTitleProcess (sin descripción) · formulario (R4InputEmail, R4InputPhone, R4InputCheckbox legal) · R4Button "Continuar".
 // Contenido de las columnas según "Páginas de Procesos": 6 de 12 · 6 de 8 · 4 de 4 (todo por CSS, container query `r4page`).
 // Comportamiento: "Continuar" desactivado hasta aceptar el check legal. Los campos se validan al perder el foco (decisión INFERIDA: la única doc que lo decía estaba en la carpeta "Borrar", que se ignora; sin fuente vigente).
@@ -7,7 +7,7 @@
 import { defineComponent, reactive, ref, computed } from '../../vendor/vue.esm-browser.prod.js'
 import TemplateProcess from '../templates/TemplateProcess.js'
 import Menu from '../components/pendientes/Menu.js'
-import R4Wrapper from '../components/pendientes/R4Wrapper.js'
+import R4Banda from '../components/pendientes/R4Banda.js'
 import R4PageTitleProcess from '../components/pendientes/R4PageTitleProcess.js'
 import R4InputEmail from '../components/pendientes/R4InputEmail.js'
 import R4InputPhone from '../components/pendientes/R4InputPhone.js'
@@ -27,7 +27,7 @@ const validators = {
 
 const Content = defineComponent({
   name: 'AltaCuentaDatosContactoContent',
-  components: { R4Wrapper, R4PageTitleProcess, R4InputEmail, R4InputPhone, R4InputCheckbox, R4Button },
+  components: { R4Banda, R4PageTitleProcess, R4InputEmail, R4InputPhone, R4InputCheckbox, R4Button },
   setup() {
     const form = reactive({ email: '', phone: '', legal: [] })
     const errors = reactive({ email: '', phone: '' })
@@ -43,7 +43,7 @@ const Content = defineComponent({
   },
   // Orden del DOM = orden de lectura = orden de foco: título → email → teléfono → check legal → Continuar.
   template: `
-    <R4Wrapper layout="6">
+    <R4Banda layout="6">
       <div class="alta__col"><R4PageTitleProcess title="Datos de contacto" /></div>
       <form class="alta__col alta__form" novalidate @submit.prevent="continuar">
         <R4InputEmail v-model="form.email" required :status="errors.email ? 'Error' : 'Default'" :caption="errors.email || undefined" @blur="validate('email')" />
@@ -51,7 +51,7 @@ const Content = defineComponent({
         <R4InputCheckbox v-model="form.legal" :options="legalOptions" required />
       </form>
       <div class="alta__col"><R4Button text="Continuar" width="full-width" :disabled="!aceptado" @click="continuar" /></div>
-    </R4Wrapper>
+    </R4Banda>
   `,
 })
 

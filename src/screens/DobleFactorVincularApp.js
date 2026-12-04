@@ -7,7 +7,7 @@
 import { defineComponent, ref, h } from '../../vendor/vue.esm-browser.prod.js'
 import TemplateProcess from '../templates/TemplateProcess.js'
 import Menu from '../components/pendientes/Menu.js'
-import R4Wrapper from '../components/pendientes/R4Wrapper.js'
+import R4Banda from '../components/pendientes/R4Banda.js'
 import R4PageTitleProcess from '../components/pendientes/R4PageTitleProcess.js'
 import R4Section from '../components/pendientes/R4Section.js'
 import R4Steps from '../components/pendientes/R4Steps.js'
@@ -22,7 +22,7 @@ const queEsLink = () => h(R4Link, { href: '#', size: 'small', type: 'standalone'
 
 const Content = defineComponent({
   name: 'DobleFactorVincularAppContent',
-  components: { R4Wrapper, R4PageTitleProcess, R4Section, R4Steps, R4Notification, R4Button, R4InputText, QrPlaceholder: _QrPlaceholder },
+  components: { R4Banda, R4PageTitleProcess, R4Section, R4Steps, R4Notification, R4Button, R4InputText, QrPlaceholder: _QrPlaceholder },
   setup() {
     const copiado = ref(false)
     const copiar = async () => {
@@ -41,7 +41,7 @@ const Content = defineComponent({
   },
   // Orden del DOM = orden de lectura (título → contenido → acción); la rejilla coloca cada bloque en sus columnas.
   template: `
-    <R4Wrapper layout="6">
+    <R4Banda layout="6">
         <div class="screen-2fa__col">
           <div class="screen-2fa__only-wide"><R4PageTitleProcess title="Asocia Renta 4 a un autenticador" /></div>
           <div class="screen-2fa__only-narrow"><R4PageTitleProcess title="Asocia Renta 4 a tu autenticador" /></div>
@@ -69,7 +69,7 @@ const Content = defineComponent({
         </div>
 
         <div class="screen-2fa__col"><R4Button text="Continuar" width="full-width" /></div>
-    </R4Wrapper>
+    </R4Banda>
   `,
 })
 

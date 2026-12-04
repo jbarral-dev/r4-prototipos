@@ -1,13 +1,13 @@
 // Pantalla: prototipo «R4Table (v2)». Visual: Figma «Proyectos - Tablas» (sfu1WbUrgAfeaoJxPYylWy), frame r4table-v2-muchos-filtros--dk (668:23386; solo hay diseño desktop; tablet y mobile se adaptan con las guías).
 // Contenido: tabla «Acciones · Mercado continuo» de r4.com (pantallazo de Jon, 2026-11-19) y logos de «Resources - Logos» (Figma).
-// Composición (TemplateDetail, superficie gris, sin Footer como en el frame): Header (Menu type=default, Cliente=Logado) · Main: [R4Wrapper compact: R4PageTitleSection «Acciones», sin botones de acción]
-// · [R4Wrapper compact: R4TableV2]. El R4TableV2 lleva «Filters and Views» + R4Section con la tabla (R4Table de Storybook). Interacción de filtros y vistas: ver la cabecera de R4TableV2.js.
+// Composición (TemplateDetail, superficie gris, sin Footer como en el frame): Header (Menu type=default, Cliente=Logado) · Main: [R4Banda compact: R4PageTitleSection «Acciones», sin botones de acción]
+// · [R4Banda compact: R4TableV2]. El R4TableV2 lleva «Filters and Views» + R4Section con la tabla (R4Table de Storybook). Interacción de filtros y vistas: ver la cabecera de R4TableV2.js.
 // Facilitador: bloque «Escenarios» (Acciones · Movimientos · Fondos; parámetro de URL ?escenario=movimientos). Los datos de «Movimientos» son inventados.
 // Los enlaces de cada fila y el botón de compra no navegan (prototipo).
 import { defineComponent, ref, computed } from '../../vendor/vue.esm-browser.prod.js'
 import TemplateDetail from '../templates/TemplateDetail.js'
 import Menu from '../components/pendientes/Menu.js'
-import R4Wrapper from '../components/pendientes/R4Wrapper.js'
+import R4Banda from '../components/pendientes/R4Banda.js'
 import R4PageTitleSection from '../components/pendientes/R4PageTitleSection.js'
 import R4TableV2 from '../components/pendientes/R4TableV2.js'
 import R4Text from '../components/pendientes/R4Text.js'
@@ -47,7 +47,7 @@ const tono = (v) => (v > 0 ? 'success' : v < 0 ? 'error' : 'normal')
 export default defineComponent({
   name: 'R4TableV2Prototipo',
   props: { calendarioRango: { type: String, default: 'propio' } }, // 'estandar' = variante «calendario actual» (ver R4TableV2)
-  components: { TemplateDetail, Menu, R4Wrapper, R4PageTitleSection, R4TableV2, R4Text, R4Button, R4Tag, ProductDefaultLogo, Facilitador, R4Variation, R4Rating },
+  components: { TemplateDetail, Menu, R4Banda, R4PageTitleSection, R4TableV2, R4Text, R4Button, R4Tag, ProductDefaultLogo, Facilitador, R4Variation, R4Rating },
   setup(props) {
     document.title = props.calendarioRango === 'estandar' ? 'R4Table (v2) - calendario actual · Prototipo R4' : 'R4Table (v2) · Prototipo R4'
     const caso = ref(valoresPorDefecto(FACILITADOR))
@@ -59,9 +59,9 @@ export default defineComponent({
     <TemplateDetail>
       <template #header><Menu type="default" client="logado" :nav-items="navItems" :sub-nav-items="[]" /></template>
 
-      <R4Wrapper density="compact" layout="12"><R4PageTitleSection :title="esc.titulo" :breadcrumb="esc.breadcrumb" /></R4Wrapper>
+      <R4Banda layout="12"><R4PageTitleSection :title="esc.titulo" :breadcrumb="esc.breadcrumb" /></R4Banda>
 
-      <R4Wrapper density="compact" layout="12">
+      <R4Banda layout="12">
         <R4TableV2 :key="caso.escenario" layout="stacked" :calendario-rango="calendarioRango" :views="esc.views" :data="esc.data" data-key="id" :aria-label="esc.aria" :footnote="esc.footnote">
           <template #body-name="{ data }">
             <span class="r4tv2__nombre"><img v-if="data.logoURL" class="r4tv2__logo" :src="data.logoURL" alt="" /><ProductDefaultLogo v-else :name="data.name" size="extraSmall" /><a class="r4tv2__link" href="#" @click.prevent>{{ data.name }}</a></span>
@@ -96,7 +96,7 @@ export default defineComponent({
           <template #body-rating="{ value }"><R4Rating :rating="value" /></template>
           <template #body-accion="{ data }"><R4Button type="text" size="medium" icon="ic-shopping-cart" :aria-label="'Comprar ' + data.name" /></template>
         </R4TableV2>
-      </R4Wrapper>
+      </R4Banda>
       <template #overlay><Facilitador v-model:values="caso" :groups="FACILITADOR" /></template>
     </TemplateDetail>
   `,

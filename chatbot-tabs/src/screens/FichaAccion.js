@@ -2,15 +2,15 @@
 //   desktop cl-ficha-accion--dk (2463:42378; variantes con Derivados = Opciones: 2478:41029 y 2481:36427) · mobile ficha-accion--mb (2448:15016; con Opciones: 2454:15572;
 //   con el sheet «En otros mercados» sheetOtherMarkets 2454:15486 y la caja fija FixedProductTitle del frame «Efecto Scroll» 2612:141963).
 //   Tablet: no hay diseño (nunca se diseña tablet): se apila como mobile con los tokens de modo Tablet y la rejilla de 8 columnas.
-// Composición (TemplateDetail con headerSticky="main": solo la barra del Menu queda fija; superficie gris, sin Footer): 4 R4Wrapper density=compact con la prop `layout` (presets ya documentados en Confluence R4Wrapper v1.2).
+// Composición (TemplateDetail con headerSticky="main": solo la barra del Menu queda fija; superficie gris, sin Footer): 4 R4Banda density=compact con la prop `layout` (presets ya documentados en Confluence R4Banda v1.2).
 //   [layout 12: R4PageTitleProduct] · [layout 12: R4Tabs] · [layout 8-4 (tabpanel): R4ChartLine | R4Stack gap=lg (_RiskBox + Resumen)] · [layout 8-4: Productos relacionados | Datos de cotización].
-//   _RiskBox (caja de riesgo «6 / 6») va encima del Resumen, a 24 px (R4Stack gap=lg), como en el Figma desktop. En mobile y tablet (≤ 1023; mobile Figma 2816:102389, tablet extrapolado por decisión de Jon, 2026-11-11) sube a un PRIMER R4Wrapper (`ficha__w0`, antes del título):
+//   _RiskBox (caja de riesgo «6 / 6») va encima del Resumen, a 24 px (R4Stack gap=lg), como en el Figma desktop. En mobile y tablet (≤ 1023; mobile Figma 2816:102389, tablet extrapolado por decisión de Jon, 2026-11-11) sube a un PRIMER R4Banda (`ficha__w0`, antes del título):
 //   se renderiza dos veces y el CSS muestra solo una (la oculta con display:none no se anuncia). Con `ficha__w0` oculto, el título (`ficha__w1`) recupera
 //   el padding-top del primer Wrapper (token) porque `main > :first-child` lo seguiría siendo el oculto.
 //   (El título del bloque Derivados es «Productos relacionados» por decisión de Jon, 2026-11-07; el Figma aún dice «Derivados».)
 //   Un Wrapper = una fila-patrón, así que las tabs ya no comparten Wrapper con el gráfico (en el Figma sí): entre ambos queda el espacio natural de dos Wrappers (2 × density), sin corregir.
 //   Mobile: el Figma parte los wrappers de otra manera ([título + tabs + gráfico] · [resumen + derivados + datos de cotización]); como el DOM es único se mantiene el reparto de desktop y el
-//   espaciado vertical es solo el de los R4Wrapper (paddings y gap de la density compact), sin márgenes verticales en la pantalla.
+//   espaciado vertical es solo el de los R4Banda (paddings y gap de la density compact), sin márgenes verticales en la pantalla.
 // Controles del gráfico (Figma «Acciones Gráfico», desktop 2813:74279 y mobile 2816:98718; estado y reglas en _graficoEstado.js): R4Chip «Comparar» y «Configurar» (type=multiple, con badge) + selector de tipo
 //   Líneas | Velas (R4SegmentedControls; en mobile, R4Button de icono). Comparar: R4Popover (≥ 1024) o R4Sheet bottom con buscador y resultados; al elegir un valor se añade su serie (eje en %), se deshabilitan
 //   Configurar y el tipo de gráfico y salen los chips de series (_ChartComparativeChip); su aspa sale del modo. Configurar: R4Popover o R4Sheet con indicadores; al aplicarlos salta un R4Spinner y se pintan.
@@ -22,7 +22,7 @@ import { defineComponent, ref, reactive, computed, nextTick, onMounted, onBefore
 import TemplateDetail from '../templates/TemplateDetail.js'
 import Menu from '../components/pendientes/Menu.js'
 import FixedProductTitle from '../components/pendientes/FixedProductTitle.js'
-import R4Wrapper from '../components/pendientes/R4Wrapper.js'
+import R4Banda from '../components/pendientes/R4Banda.js'
 import R4Stack from '../components/pendientes/R4Stack.js'
 import _RiskBox from '../components/pendientes/_RiskBox.js'
 import R4Section from '../components/pendientes/R4Section.js'
@@ -57,6 +57,8 @@ import _AppHeader from '../components/pendientes/_AppHeader.js'
 // Use cases reproducibles con el panel Facilitador (herramienta del prototipo): variable «Tipo de usuario» (el use case; determina la cabecera que se pinta) (Figma, Menu del archivo Templates).
 const FACILITADOR = [
   { label: 'Tipo de usuario', controls: [{ id: 'usuario', type: 'radio', options: [{ value: 'logado', label: 'Cliente logado', default: true }, { value: 'potencial', label: 'Potencial' }, { value: 'sinLogar', label: 'Cliente sin logar' }] }] },
+  // Bloque «Mercado» (Jon, 2026-12-02): estados open / closed / noMarket del _marketInfo de la cabecera
+  { label: 'Mercado', controls: [{ id: 'mercado', type: 'radio', options: [{ value: 'open', label: 'Mercado abierto', default: true }, { value: 'closed', label: 'Mercado cerrado' }, { value: 'noMarket', label: 'Sin mercado' }] }] },
   { label: 'Tab Resumen', controls: [{ id: 'precios', type: 'switch', label: 'Mostrar precios en productos relacionados', default: true }] },
   { label: 'Tab productos', controls: [{ id: 'tabProductos', param: 'tab-productos', type: 'radio', options: [{ value: 'listado', label: 'Listado', default: true }, { value: 'tabla', label: 'Tabla' }] }] },
 ]
@@ -74,13 +76,15 @@ export default defineComponent({
   components: {
     Facilitador, VentanaContratacion, AppHeader: _AppHeader,
     R4Title, R4Table,
-    TemplateDetail, Menu, FixedProductTitle, R4Wrapper, R4Stack, RiskBox: _RiskBox, R4Section, R4PageTitleProduct, R4Tabs, R4ChartLine, R4ListDetail, R4Chip, R4Tag, R4Button, R4Link,
+    TemplateDetail, Menu, FixedProductTitle, R4Banda, R4Stack, RiskBox: _RiskBox, R4Section, R4PageTitleProduct, R4Tabs, R4ChartLine, R4ListDetail, R4Chip, R4Tag, R4Button, R4Link,
     R4Sheet, R4Popover, R4NavigationItems, R4ButtonDock, ProductActionsMenu: _ProductActionsMenu, R4ProductList,
     R4SegmentedControls, ChartComparativeChip: _ChartComparativeChip, ChartConfigPanel: _ChartConfigPanel, ChartComparePanel: _ChartComparePanel,
   },
   setup(props) {
     const d = props.data
     const caso = ref(valoresPorDefecto(FACILITADOR)) // estado del Facilitador (use cases)
+    // Cabecera: «abierto» = automático del componente (hora → open); cerrado y sin mercado enseñan una fecha (de ejemplo, Figma: 27 ene 2026)
+    const titulo = computed(() => { const e = caso.value.mercado && caso.value.mercado !== 'open' ? caso.value.mercado : undefined; return { ...d.producto, ...(e ? { marketState: e, updatedDate: d.producto.updatedDate || '27 ene 2026' } : {}) } })
     document.title = `${d.producto.productName} · Acciones · Renta 4`
     // Pestaña activa en la URL, en el hash: #productos-relacionados (el resumen es la de por defecto y no lleva hash). Con ?tab-productos=… y sin hash, se abre la pestaña de productos relacionados.
     const slug = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -204,7 +208,7 @@ export default defineComponent({
       ? `Comparación de la variación porcentual de ${d.producto.productName} con ${gr.compared.map((c) => c.name).join(", ")} ${periodoTexto.value}`
       : `${gr.visualization === 'candle' ? 'Velas' : 'Evolución'} del precio de ${d.producto.productName} ${periodoTexto.value}`))
 
-    return { contratacionOpen, contratar, onTitleAction, variacionTabla, cambiarTab, TABLA_FILAS, tablaColumnas, tablaFilas, signoVariacion, tabTexto, tabTipo, tabVisibles, PASO, chipsTab, tabLista, tabItems, tabResumen, elegirTipoTab, conPrecio, FACILITADOR, caso, resumen, popover, caifePopover, caifeSheet, onResumenInfo, IcExternal, actionsSheetOpen, actionItems, d, tab, period, categoria, sheetOpen, titleVisible, derivados, verTodos, tabIds, onResumenAction, IcArrowRight, gc, gr, vizItems, chartLabel }
+    return { titulo, contratacionOpen, contratar, onTitleAction, variacionTabla, cambiarTab, TABLA_FILAS, tablaColumnas, tablaFilas, signoVariacion, tabTexto, tabTipo, tabVisibles, PASO, chipsTab, tabLista, tabItems, tabResumen, elegirTipoTab, conPrecio, FACILITADOR, caso, resumen, popover, caifePopover, caifeSheet, onResumenInfo, IcExternal, actionsSheetOpen, actionItems, d, tab, period, categoria, sheetOpen, titleVisible, derivados, verTodos, tabIds, onResumenAction, IcArrowRight, gc, gr, vizItems, chartLabel }
   },
   template: `
     <TemplateDetail header-sticky="main">
@@ -216,19 +220,19 @@ export default defineComponent({
         <FixedProductTitle :visible="!titleVisible" :product-name="d.producto.productName" :logo-u-r-l="d.producto.logoURL" :price="d.producto.price" :currency="d.producto.currency" :variation="d.producto.variation" :market="d.capaFija.market" :cta-text="d.producto.ctaText" @cta="contratar" />
       </template>
 
-      <R4Wrapper density="compact" layout="12" class="ficha__w0">
+      <R4Banda layout="12" class="ficha__w0">
         <RiskBox v-bind="d.riesgo" />
-      </R4Wrapper>
+      </R4Banda>
 
-      <R4Wrapper density="compact" layout="12" class="ficha__w1">
-        <R4PageTitleProduct v-bind="d.producto" @visible-change="titleVisible = $event" @action="onTitleAction" @cta="contratar" />
-      </R4Wrapper>
+      <R4Banda layout="12" class="ficha__w1">
+        <R4PageTitleProduct v-bind="titulo" @visible-change="titleVisible = $event" @action="onTitleAction" @cta="contratar" />
+      </R4Banda>
 
-      <R4Wrapper density="compact" layout="12" class="ficha__w2">
+      <R4Banda layout="12" class="ficha__w2">
         <R4Tabs :tabs="tabIds" :active-tab="tab" type="title" layout="scrollable" aria-label="Secciones del producto" @change="cambiarTab($event)" />
-      </R4Wrapper>
+      </R4Banda>
 
-      <R4Wrapper id="ficha-panel" density="compact" :layout="tab === 0 ? '8-4' : '12'" class="ficha__w3" role="tabpanel" :aria-labelledby="'ficha-tab-' + tab">
+      <R4Banda id="ficha-panel" :layout="tab === 0 ? '8-4' : '12'" class="ficha__w3" role="tabpanel" :aria-labelledby="'ficha-tab-' + tab">
         <template v-if="tab === 0">
           <div class="ficha__chart">
             <R4ChartLine timeline="today" :points="gr.chart.points" :domain="gr.chart.domain" :progress="gr.progress" :y-labels="gr.chart.yLabels" :x-labels="gr.xLabels"
@@ -318,9 +322,9 @@ export default defineComponent({
           </R4Section>
         </R4Stack>
         <p v-else class="ficha__placeholder">Contenido de «{{ d.tabs[tab].label }}» no incluido en el prototipo.</p>
-      </R4Wrapper>
+      </R4Banda>
 
-      <R4Wrapper v-if="tab === 0" density="compact" layout="8-4" class="ficha__w4">
+      <R4Banda v-if="tab === 0" layout="8-4" class="ficha__w4">
         <R4Section class="ficha__derivados" appearance="boxed" background-color="white" title="Productos relacionados">
           <div v-drag-scroll class="ficha__filters" role="group" aria-label="Tipo de derivado">
             <R4Chip v-for="c in d.derivados.categorias" :key="c.id" size="small" :label="c.label" :selected="categoria === c.id" @click="categoria = c.id" />
@@ -335,7 +339,7 @@ export default defineComponent({
         <R4Section class="ficha__cotizacion" appearance="boxed" background-color="white" title="Datos de cotización">
           <R4ListDetail size="medium" :items="d.cotizacion" />
         </R4Section>
-      </R4Wrapper>
+      </R4Banda>
 
       <template #dock>
         <R4ButtonDock>

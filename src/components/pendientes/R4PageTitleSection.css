@@ -1,14 +1,14 @@
 /*
  * R4PageTitleSection — valores leídos de las variantes desktop y mobile de Figma. Sin padding ni fondo propios (los pone el Wrapper).
- * desktop/tablet: gap breadcrumb → título 32 (wrapper/paddingCompact, que ya cambia por modo), headlines gap 12, título con 40 de padding derecho, descripción body/l 18/26.
- * mobile: gap 24 (mismo token en modo mobile), headlines gap 8, sin padding derecho, descripción body/m 16/24.
+ * gap breadcrumb → título 32 (banda/paddingBanda, el mismo token que el padding de la Banda: 24; Jon, 2026-12-02. Antes: wrapper/paddingCompact 32 · 28 · 24, variable que Figma eliminó), headlines gap 12, título con 40 de padding derecho, descripción body/l 18/26.
+ * mobile: headlines gap 8, sin padding derecho, descripción body/m 16/24.
  * El tamaño del título lo gobierna el token por modo size/heading/l (40 · 36 · 32). Tablet no tiene diseño en Figma: usa el de desktop con los tokens del modo Tablet.
  */
 .r4-page-title-section {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--wrapper-paddingcompact);
+  gap: var(--banda-paddingbanda);
   width: 100%;
 }
 

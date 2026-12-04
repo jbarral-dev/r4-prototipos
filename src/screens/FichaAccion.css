@@ -1,11 +1,11 @@
 /*
  * Ficha de acción — ajustes por contenedor (`r4page`). Todo el responsive lo resuelve el CSS.
- * La colocación en la rejilla la hace la prop `layout` de R4Wrapper (12 · 12 · 8-4 · 8-4): desktop (≥ 1024, 12 columnas) título 12 · tabs 12 · gráfico 8 + resumen 4 · productos
+ * La colocación en la rejilla la hace la prop `layout` de R4Banda (12 · 12 · 8-4 · 8-4): desktop (≥ 1024, 12 columnas) título 12 · tabs 12 · gráfico 8 + resumen 4 · productos
  * relacionados 8 + datos de cotización 4 (antes Recomendación Renta 4); tablet (8 columnas, sin diseño) y mobile (4): todo a ancho completo, apilado.
  */
 .ficha__placeholder { margin: 0; color: var(--text-muted); }
 
-/* Sin márgenes verticales: todo el espaciado vertical sale de los paddings y el gap de los R4Wrapper (density compact). */
+/* Sin márgenes verticales: todo el espaciado vertical sale de los paddings y el gap de los R4Banda (un solo padding, banda/paddingBanda). */
 
 /* Caja de riesgo: mobile y tablet (≤ 1023) en su propio primer Wrapper sobre el título; desde 1024 (desktop) va sobre el Resumen y ese Wrapper se oculta */
 @container r4page (max-width: 1023px) {
@@ -13,7 +13,6 @@
 }
 @container r4page (min-width: 1024px) {
   .ficha__w0 { display: none; }
-  .ficha__w1 { padding-top: var(--wrapper-paddingtopfirstwrapper); }
 }
 
 /* Mobile: el Resumen no muestra título (Figma showHeader=false); se mantiene el h2 solo para lectores de pantalla */

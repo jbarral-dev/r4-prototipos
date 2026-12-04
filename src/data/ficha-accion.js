@@ -12,12 +12,12 @@ export const accion = {
     price: 23.35,
     currency: 'EUR',
     variation: 0.65,
+    meta2: 'ES0144580Y14', // ISIN (Jon, 2026-12-01: acciones, planes, ETFs y renta fija llevan el ISIN como metadato; el mismo de la fila «ISIN» del Resumen)
     updated: '17:19h',
     market: { name: 'BME', flag: 'flag-spain' },
     priceTarget: { label: 'Precio objetivo R4', value: '20,10 €', recommendation: 'Mantener' },
     breadcrumbs: [
       { label: 'Bolsas y derivados', href: '#' },
-      { label: 'Bolsas', href: '#' },
       { label: 'Bolsa Nacional', href: '#' },
       { label: 'IBERDROLA' }, // sin href = página actual
     ],

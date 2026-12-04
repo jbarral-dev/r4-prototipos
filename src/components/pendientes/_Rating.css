@@ -4,3 +4,6 @@
 /* outline (Figma Específicos 1.0 _Rating, 10232:7430): 5 estrellas de 12 px y gap 1 (la mitad del gap 2 de la escala) */
 .r4-rating--outline { gap: calc(var(--spacing-05) / 2); }
 .r4-rating--outline .r4-icon { width: var(--spacing-3); height: var(--spacing-3); }
+
+/* size=medium (Figma _Rating size=medium, Resumen de fondos y planes): 5 estrellas de 16 px, gap 1 */
+.r4-rating--outline.r4-rating--medium .r4-icon { width: var(--spacing-4); height: var(--spacing-4); }
