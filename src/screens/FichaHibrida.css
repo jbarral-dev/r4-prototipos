@@ -25,12 +25,15 @@
 .hib__actual--opcion .hib__right { gap: var(--spacing-6); }
 .hib__actual--accion .hib__riesgo { margin-inline-start: var(--spacing-4); width: auto; }
 
-/* Listados: una sola imagen a ancho completo. En el de opciones, cada fila es un enlace transparente a la ficha (filas de la imagen: 20 desde el 19,2 % de su alto, 3,43 % cada una) */
+/* Listados: una sola imagen a ancho completo. En el de opciones, cada fila es un enlace transparente a la ficha (filas de la imagen: 20 desde el 19,2 % de su alto, 3,43 % cada una; en %, así que valen a cualquier ancho) */
 .hib__listado { position: relative; width: 100%; }
 .hib__listado img { display: block; width: 100%; height: auto; }
-.hib__filas { position: absolute; inset: 19.2% 0 auto 0; margin: 0; padding: 0; list-style: none; }
-.hib__filas li { height: calc(938 * 0.0343 * 1px); }
+.hib__filas { position: absolute; inset: 19.2% 0 auto 0; height: 68.6%; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.hib__filas li { flex: 1; }
 .hib__filas a { display: block; width: 16.5%; height: 100%; margin-inline-start: 0.8%; }
+/* Listado de futuros (14 filas desde el 13,2 % del alto de la imagen, 6,19 % cada una; columna Nombre ≈ 8 % del ancho) */
+.hib__filas--futuros { top: 13.2%; height: 86.7%; }
+.hib__filas--futuros a { width: 8%; margin-inline-start: 0.3%; }
 
 @container r4page (max-width: 1023px) {
   .hib__actual { grid-template-columns: 1fr; row-gap: var(--spacing-4); }

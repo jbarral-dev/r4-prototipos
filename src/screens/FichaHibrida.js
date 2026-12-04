@@ -43,7 +43,7 @@ const base = { logoURL: logo, currency: 'EUR', updated: '11:39h' }
 const RELACIONADOS = [
   { fam: 'accion', label: 'Acción', tipo: 'accion' },
   { fam: 'cfd', label: 'CFDs', tipo: 'cfd' },
-  { fam: 'futuro', label: 'Futuros', tipo: 'futuro' },
+  { fam: 'futuro', label: 'Futuros', tipo: 'accion', hash: 'futuros' },
   { fam: 'opciones', label: 'Opciones', tipo: 'accion', hash: 'opciones' }, // en la ficha de la acción, con la pestaña «Opciones» activa
   { fam: 'warrants', label: 'Warrants', tipo: 'accion', hash: 'warrants' },
 ]
@@ -64,8 +64,8 @@ const FICHAS = {
   accion: {
     label: 'Acción', familia: 'accion', riesgo: accion.riesgo, riesgoTipo: 'caja',
     header: { ...accion.producto, ctaText: undefined, breadcrumbs: [BOLSAS, { label: 'Bolsa Nacional', href: '#' }, { label: 'IBERDROLA' }] },
-    // (Jon, 2026-12-03, a petición de dirección) sin «Productos relacionados»: los derivados son tabs normales tras «Resumen». CFDs y Futuros navegan a su ficha; Opciones y Warrants cargan su listado bajo las tabs sin salir de la acción (`panel`; hash #opciones / #warrants)
-    tabs: [{ label: 'Resumen', active: true }, { label: 'CFDs', go: 'cfd' }, { label: 'Futuros', go: 'futuro' }, { label: 'Opciones', panel: 'opciones', slug: 'opciones' }, { label: 'Warrants', panel: 'warrants', slug: 'warrants' }, { label: 'Fundamentales' }, { label: 'Comparador' }, { label: 'Análisis R4' }, { label: 'Análisis Técnico' }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
+    // (Jon, 2026-12-03, a petición de dirección) sin «Productos relacionados»: los derivados son tabs normales tras «Resumen». CFDs navega a su ficha; Futuros, Opciones y Warrants cargan su listado bajo las tabs sin salir de la acción (`panel`; hash #futuros / #opciones / #warrants); «Resumen» (la activa al cargar) va tras ellos (Jon, 2026-12-04; Figma 3976:38729)
+    tabs: [{ label: 'CFDs', go: 'cfd' }, { label: 'Futuros', panel: 'futuros', slug: 'futuros' }, { label: 'Opciones', panel: 'opciones', slug: 'opciones' }, { label: 'Warrants', panel: 'warrants', slug: 'warrants' }, { label: 'Resumen', active: true }, { label: 'Fundamentales' }, { label: 'Comparador' }, { label: 'Análisis R4' }, { label: 'Análisis Técnico' }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
     cols: 'accion', izq: 'accion-izq.webp', der: 'accion-der.webp',
   },
   cfd: {
@@ -88,9 +88,12 @@ const FICHAS = {
   },
 }
 const LISTADOS = {
+  futuros: { img: 'listado-futuros.webp', alt: 'Ficha actual de r4.com: listado de futuros de IBERDROLA (captura de ejemplo)' },
   opciones: { img: 'listado-opciones.webp', alt: 'Ficha actual de r4.com: listado de opciones de IBERDROLA (captura de ejemplo)' },
   warrants: { img: 'listado-warrants.webp', alt: 'Ficha actual de r4.com: cotización de warrants de IBERDROLA (captura de ejemplo; en producción cada warrant abre un proceso de contratación de BNP Paribas, no incluido)' },
 }
+// Filas del listado de futuros (Figma 3976:38729): al elegir uno se va a la ficha de futuro (solo hay una: todas llevan a ella)
+const FILAS_FUTUROS = ['18/12/26', '18/12/26', '15/01/27', '15/01/27', '19/02/27', '19/02/27', '19/03/27', '19/03/27', '18/06/27', '18/06/27', '17/09/27', '17/09/27', '17/12/27', '17/12/27'].map((v, i) => `IBERDROLA futuro ${v} (${i + 1})`)
 // Filas del listado de opciones (Figma 3949:32673): al elegir una se va a su ficha. Solo hay una ficha de opción (Call IBERDROLA): todas llevan a ella.
 const FILAS_OPCIONES = ['16', '16,5', '17', '17,5', '18', '18,5', '19', '19,5', '20', '20,5', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30'].map((k) => `CALL IBERDROLA 12/2026 ${k}`)
 
@@ -188,7 +191,7 @@ export default defineComponent({
     onMounted(() => { document.addEventListener('click', onDocClick); document.addEventListener('keydown', onKey) })
     onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); document.removeEventListener('keydown', onKey) })
 
-    return { LISTADOS, onChange, onTabKey, caso, FACILITADOR, ficha, producto, titulo, conPrecio, conAcciones, titleVisible, contratacionOpen, contratar, actionsSheetOpen, actionItems, tab, tabs, popover, sheet, itemsAbierto, tituloAbierto, elegir, cerrar, onDropdown, urlDe, irA, FILAS_OPCIONES, img }
+    return { FILAS_FUTUROS, LISTADOS, onChange, onTabKey, caso, FACILITADOR, ficha, producto, titulo, conPrecio, conAcciones, titleVisible, contratacionOpen, contratar, actionsSheetOpen, actionItems, tab, tabs, popover, sheet, itemsAbierto, tituloAbierto, elegir, cerrar, onDropdown, urlDe, irA, FILAS_OPCIONES, img }
   },
   template: `
     <TemplateDetail header-sticky="main" surface="default">
@@ -221,7 +224,10 @@ export default defineComponent({
       <R4Banda id="hib-panel" layout="12" class="ficha__w3" role="tabpanel" :aria-labelledby="'hib-tab-' + tab">
         <div v-if="ficha.tabs[tab].panel" class="hib__listado">
           <img :src="img(LISTADOS[ficha.tabs[tab].panel].img)" :alt="LISTADOS[ficha.tabs[tab].panel].alt" />
-          <ul v-if="ficha.tabs[tab].panel === 'opciones'" class="hib__filas" aria-label="Opciones de IBERDROLA">
+          <ul v-if="ficha.tabs[tab].panel === 'futuros'" class="hib__filas hib__filas--futuros" aria-label="Futuros de IBERDROLA">
+            <li v-for="f in FILAS_FUTUROS" :key="f"><a :href="urlDe('futuro')" :aria-label="f" @click="irA('futuro', $event)"></a></li>
+          </ul>
+          <ul v-else-if="ficha.tabs[tab].panel === 'opciones'" class="hib__filas" aria-label="Opciones de IBERDROLA">
             <li v-for="f in FILAS_OPCIONES" :key="f"><a :href="urlDe('opcion')" :aria-label="f" @click="irA('opcion', $event)"></a></li>
           </ul>
         </div>
