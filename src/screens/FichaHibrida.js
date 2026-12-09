@@ -67,7 +67,7 @@ const FICHAS = {
     label: 'Acción', familia: 'accion', riesgo: accion.riesgo, riesgoTipo: 'caja',
     header: { ...accion.producto, ctaText: undefined, breadcrumbs: [BOLSAS, { label: 'Bolsa Nacional', href: '#' }, { label: 'IBERDROLA' }] },
     // (Jon, 2026-12-03, a petición de dirección) sin «Productos relacionados»: los derivados son tabs normales tras «Resumen». CFDs navega a su ficha; Futuros, Opciones y Warrants cargan su listado bajo las tabs sin salir de la acción (`panel`; hash #futuros / #opciones / #warrants); «Resumen» (la activa al cargar) va tras ellos (Jon, 2026-12-04; Figma 3976:38729)
-    tabs: [{ label: 'CFDs', go: 'cfd' }, { label: 'Futuros', panel: 'futuros', slug: 'futuros' }, { label: 'Opciones', panel: 'opciones', slug: 'opciones' }, { label: 'Warrants', panel: 'warrants', slug: 'warrants' }, { label: 'Resumen', active: true }, { label: 'Fundamentales' }, { label: 'Comparador' }, { label: 'Análisis R4' }, { label: 'Análisis Técnico' }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
+    tabs: [{ label: 'CFDs', go: 'cfd' }, { label: 'Futuros', panel: 'futuros', slug: 'futuros' }, { label: 'Opciones', panel: 'opciones', slug: 'opciones' }, { label: 'Warrants', panel: 'warrants', slug: 'warrants' }, { label: 'Resumen', active: true }, { label: 'Fundamentales' }, { label: 'Análisis R4' }, { label: 'Técnico' }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
     cols: 'accion', izq: 'accion-izq.webp', der: 'accion-der.webp',
   },
   cfd: {
