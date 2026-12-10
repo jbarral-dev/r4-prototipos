@@ -31,7 +31,7 @@ import R4InputRadio from './R4InputRadio.js'
 import R4Button from './R4Button.js'
 import Icon, { iconComponent } from '../../icons/_Icon.js'
 const IcEdit = iconComponent('ic-edit')
-import R4ListDetail from './R4ListDetail.js'
+import R4InputSwitch from './R4InputSwitch.js'
 import R4Link from './R4Link.js'
 import R4InputText from './R4InputText.js'
 import { leerFecha } from './_DatePickerMenu.js'
@@ -50,7 +50,7 @@ const pluralResultados = (n) => (n === 1 ? 'Ver 1 resultado' : `Ver ${n} resulta
 // Contenido de una categoría de filtro (popover y sheet de categoría): título R4Text large strong + checkboxes o radios (+ botones en el popover)
 const _TableFilterPanel = defineComponent({
   name: '_TableFilterPanel',
-  components: { R4Text, R4InputCheckbox, R4InputRadio, R4Button, R4InputText, R4ListDetail, R4Popover, R4Link, DateRangePanel },
+  components: { R4Text, R4InputCheckbox, R4InputRadio, R4Button, R4InputText, R4Popover, R4Link, DateRangePanel },
   props: { filter: { type: Object, required: true }, modelValue: { type: Array, required: true }, initial: { type: Array, default: () => [] }, navigate: { type: Boolean, default: false }, enLinea: { type: Boolean, default: false },  validate: { type: Boolean, default: false }, intento: { type: Number, default: 0 }, buttonSize: { type: String, default: 'large' }, showTitle: { type: Boolean, default: true }, showActions: { type: Boolean, default: true } },
   emits: ['update:modelValue', 'apply', 'reset', 'calendar'],
   setup(props, { emit }) {
@@ -102,61 +102,21 @@ const _TableFilterPanel = defineComponent({
   `,
 })
 
-// Filtro booleano (type: 'boolean'; Confluence apartado 2 «Booleanos»): una fila de R4ListDetail con el concepto (+ botón de información) y un toggle como valor. Solo en «Todos los filtros» (acordeón).
-// Marcado = [valor de la única opción]; sin marcar = []. El botón de información abre un popover en ≥ 1024 px y un R4Sheet bottom por debajo (patrón Progressive disclosure › «Icono de info (ayuda breve)»).
-// `filter.ayuda` = { label (nombre accesible del botón), title, intro, introStrong, description, linkText, linkHref }.
+// Filtro booleano (type: 'boolean'; Confluence apartado 2 «Booleanos»): un R4InputSwitch con solo el label (nombre del filtro); marcado = [valor de la única opción], sin marcar = []. Sin descripción, caption ni ayuda (Jon, 2026-12-10).
+// `filter.ayuda` (datos de la ayuda) se conserva en los datos pero el filtro ya no la muestra.
 const _TableFilterBoolean = defineComponent({
   name: '_TableFilterBoolean',
-  components: { R4ListDetail, R4Popover, R4Sheet, R4Link },
-  props: { filter: { type: Object, required: true }, modelValue: { type: Array, required: true }, target: { default: null } },
+  components: { R4InputSwitch },
+  props: { filter: { type: Object, required: true }, modelValue: { type: Array, required: true } },
   emits: ['update:modelValue'],
+  // Filtro booleano (Jon, 2026-12-10): un R4InputSwitch solo con el label (sin descripción ni caption). La ayuda del filtro (botón de información) ya no se muestra: R4InputSwitch no la tiene.
   setup(props, { emit }) {
-    const popover = ref(null) // { top, left } relativos a la fila (≥ 1024 px)
-    const popoverEl = ref(null)
-    const sheet = ref(false) // < 1024 px
-    const open = computed(() => !!popover.value || sheet.value)
-    const cerrar = () => { popover.value = null; sheet.value = false }
-    const items = computed(() => [{ concept: props.filter.options[0].label, info: { label: props.filter.ayuda.label, haspopup: true, pressed: open.value }, switch: { checked: props.modelValue.length > 0 } }])
-    const onSwitch = (it, checked) => emit('update:modelValue', checked ? [props.filter.options[0].value] : [])
-    const onInfo = async (it, e) => {
-      if (open.value) { cerrar(); return }
-      const btn = e && e.currentTarget
-      const box = btn && btn.closest('.r4-table-v2__bool')
-      if (!box) return
-      const b = btn.getBoundingClientRect(); const r = box.getBoundingClientRect()
-      const width = 320
-      popover.value = { top: b.bottom - r.top + 8, left: Math.max(0, Math.min(b.left - r.left, r.width - width)) }
-      await nextTick()
-      // El CSS decide cuál se ve (popover en ≥ 1024, bottom sheet por debajo): si el popover queda oculto se abre el sheet
-      if (popoverEl.value && getComputedStyle(popoverEl.value).display === 'none') { popover.value = null; sheet.value = true }
-    }
-    const onDocClick = (e) => { if (popover.value && !dentroDe(e, '.r4-table-v2__help-popover, .r4-table-v2__bool .r4-listdetail__info')) cerrar() }
-    // Escape cierra primero el aviso (popover o sheet de ayuda) sin cerrar el sheet «Todos los filtros» que tiene debajo
-    const onKey = (e) => { if (e.key === 'Escape' && open.value) { e.stopPropagation(); cerrar() } }
-    onMounted(() => { document.addEventListener('click', onDocClick); document.addEventListener('keydown', onKey, true) })
-    onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); document.removeEventListener('keydown', onKey, true) })
-    return { popover, popoverEl, sheet, items, onSwitch, onInfo, cerrar }
+    const onChange = (checked) => emit('update:modelValue', checked ? [props.filter.options[0].value] : [])
+    return { onChange }
   },
   template: `
     <div class="r4-table-v2__bool">
-      <R4ListDetail size="medium" :aria-label="filter.label" :items="items" @info="onInfo" @switch="onSwitch" />
-      <div v-if="popover" ref="popoverEl" class="r4-table-v2__help-popover" role="dialog" :aria-label="filter.ayuda.title" :style="{ top: popover.top + 'px', left: popover.left + 'px' }">
-        <R4Popover width="wide">
-          <div class="r4-table-v2__help">
-            <p class="r4-table-v2__help-title">{{ filter.ayuda.title }}</p>
-            <div class="r4-table-v2__help-text"><p>{{ filter.ayuda.intro }}<strong>{{ filter.ayuda.introStrong }}</strong>.</p><p>{{ filter.ayuda.description }}</p></div>
-            <R4Link type="standalone" size="medium" :href="filter.ayuda.linkHref">{{ filter.ayuda.linkText }}</R4Link>
-          </div>
-        </R4Popover>
-      </div>
-      <Teleport v-if="target" :to="target">
-        <R4Sheet class="r4-table-v2__sheet r4-table-v2__sheet--help" position="bottom" :title="filter.ayuda.title" :open="sheet" @close="sheet = false">
-          <div class="r4-table-v2__help">
-            <div class="r4-table-v2__help-text"><p>{{ filter.ayuda.intro }}<strong>{{ filter.ayuda.introStrong }}</strong>.</p><p>{{ filter.ayuda.description }}</p></div>
-            <R4Link type="standalone" size="medium" :href="filter.ayuda.linkHref">{{ filter.ayuda.linkText }}</R4Link>
-          </div>
-        </R4Sheet>
-      </Teleport>
+      <R4InputSwitch :label="filter.options[0].label" :checked="modelValue.length > 0" @update:checked="onChange" />
     </div>
   `,
 })
@@ -462,7 +422,7 @@ export default defineComponent({
                 <R4Chip v-for="c in chipsFijos" :key="c.filtro + c.value" size="small" :icon="c.icon" :label="c.label" selected />
                 <R4Chip v-for="c in chipsDraft" :key="c.filtro + c.value" size="small" :label="c.label" dismissable @dismiss="quitarChip(c)" />
               </div>
-              <TableFilterBoolean v-else-if="item.filter.type === 'boolean'" :filter="item.filter" :target="target" :model-value="draft[item.filter.id] || []" @update:model-value="draft[item.filter.id] = $event" />
+              <TableFilterBoolean v-else-if="item.filter.type === 'boolean'" :filter="item.filter" :model-value="draft[item.filter.id] || []" @update:model-value="draft[item.filter.id] = $event" />
                <TableFilterPanel v-else :en-linea="calendarioRango === 'estandar'" :filter="opcionesSheet(item.filter)" :navigate="true" :validate="intentoSheet" :intento="intentoSheetN" @calendar="abrirCalendario(item.filter)" :show-title="false" :show-actions="false" :model-value="draft[item.filter.id] || []" @update:model-value="draft[item.filter.id] = $event" />
             </template>
           </R4Accordion>

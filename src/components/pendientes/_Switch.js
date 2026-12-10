@@ -13,11 +13,13 @@ export default defineComponent({
     showText: { type: Boolean, default: false },
     ariaLabel: { type: String, default: undefined },
     ariaLabelledby: { type: String, default: undefined },
+    ariaDescribedby: { type: String, default: undefined }, // extra: descripción y caption de R4InputSwitch
+    inputId: { type: String, default: undefined }, // extra: id del <input> para que R4InputSwitch asocie su label (for/id)
   },
   emits: ['update:checked'],
   template: `
     <span class="r4-switch" :class="{ 'is-checked': checked, 'is-disabled': disabled, 'r4-switch--text': showText }">
-      <input class="r4-switch__input" type="checkbox" role="switch" :checked="checked" :disabled="disabled" :aria-checked="checked ? 'true' : 'false'" :aria-label="ariaLabel" :aria-labelledby="ariaLabelledby"
+      <input class="r4-switch__input" type="checkbox" role="switch" :checked="checked" :id="inputId" :disabled="disabled" :aria-describedby="ariaDescribedby" :aria-checked="checked ? 'true' : 'false'" :aria-label="ariaLabel" :aria-labelledby="ariaLabelledby"
              @change="$emit('update:checked', $event.target.checked)" />
       <span class="r4-switch__track" aria-hidden="true">
         <span v-if="showText" class="r4-switch__text">{{ checked ? 'Sí' : 'No' }}</span>

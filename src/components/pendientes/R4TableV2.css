@@ -88,16 +88,8 @@
 /* Cabeceras de columna: nunca ocupan 2 líneas de alto; si no caben se truncan en una línea con puntos suspensivos (Jon, 2026-11-26; antes se partían en varias líneas) */
 .r4-table-v2 .r4-table__th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Filtro booleano (R4ListDetail con toggle): popover de ayuda en ≥ 1024 px y R4Sheet bottom por debajo; el CSS decide cuál se ve (el componente abre el sheet si el popover queda oculto) */
+/* Filtro booleano (R4InputSwitch) */
 .r4-table-v2__bool { position: relative; }
-.r4-table-v2__help-popover { position: absolute; z-index: 200; }
-.r4-table-v2__help { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-5); width: 100%; }
-.r4-table-v2__help-title { margin: 0; color: var(--text-default); font-size: var(--size-body-l); line-height: var(--line-height-body-l); font-weight: var(--font-weight-bold); }
-.r4-table-v2__help-text { display: flex; flex-direction: column; gap: var(--spacing-3); color: var(--text-subdued); font-size: var(--size-body-m); line-height: var(--line-height-body-m); }
-.r4-table-v2__help-text p { margin: 0; }
-.r4-table-v2__help-text strong { font-weight: var(--font-weight-semibold); }
-@container r4page (max-width: 1023px) { .r4-table-v2__help-popover { display: none; } }
-@container r4page (min-width: 1024px) { .r4-table-v2__sheet--help { display: none; } }
 
 /* Intervalos (R4InputText number o datepicker): dos campos en dos columnas en el sheet y apilados en el popover (240 px) */
 .r4-table-v2__range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-4); align-items: start; }
