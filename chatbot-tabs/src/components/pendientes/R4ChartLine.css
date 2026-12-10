@@ -1,7 +1,7 @@
 /*
  * R4ChartLine — valores leídos de Figma. Desktop: separación gráfico/selector 32 (marginxl), columna de importes ↔ gráfico 24, plot de 336 de alto, etiquetas
  * del eje X con padding-top 8 (alto 24), texto body/xs en chart/axis. Mobile (≤ 599): separación 24, gap 16, plot de 216 de alto, selector medium (40).
- * Serie: línea 2 px chart/series/1/solid con relleno degradado (chart/series/1/area → superficie, opacidad .8 del Figma); indicador = línea vertical
+ * Serie: línea 2 px chart/series/1/solid con relleno de PUNTOS (estilo Coinbase, Jon 2026-12-10: trama de puntos del color de la serie que se desvanece de arriba abajo; antes degradado chart/series/1/area → superficie); indicador = línea vertical
  * (chart/baseline, 1 px) + punto de 16 px con borde blanco 2 px y sombra (Figma: 0 8 8 @8 %).
  */
 .r4-chartline {
@@ -35,9 +35,24 @@
 .r4-chartline__plot { position: relative; height: var(--r4-chart-plot-height); }
 .r4-chartline__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 
-.r4-chartline__stop-top { stop-color: var(--chart-series-1-area); }
-.r4-chartline__stop-bottom { stop-color: var(--surface-default); }
-.r4-chartline__area { opacity: 0.8; }
+/* Relleno de puntos, réplica de Coinbase (Jon, 2026-12-10, inspeccionado con Claude Chrome): tres capas → (1) degradado lineal vertical de OPACIDAD del color de la serie (1 arriba, 0 abajo, sobre todo el alto del plot), (2) trama de puntos 4×4 con círculo de
+   radio 1 en el centro, (3) máscara: el área bajo la curva (--r4-dots-shape, SVG 0–100 estirado) intersecada con el degradado, de modo que el color solo se ve donde hay punto. Capa HTML para que los puntos no se deformen con el estiramiento del SVG.
+   El color solo es nuestro (chart/series/1/solid): el degradado no cambia el color, solo la opacidad. */
+.r4-chartline__dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle at center, var(--chart-series-1-solid) calc(var(--spacing-05) / 2), transparent calc(var(--spacing-05) / 2 + var(--r4-line-width) / 2));
+  background-size: var(--spacing-1) var(--spacing-1);
+  -webkit-mask-image: var(--r4-dots-shape), linear-gradient(to bottom, black, transparent);
+  mask-image: var(--r4-dots-shape), linear-gradient(to bottom, black, transparent);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
 .r4-chartline__line { stroke: var(--r4-series, var(--chart-series-1-solid)); stroke-width: var(--spacing-05); stroke-linecap: square; stroke-linejoin: bevel; vector-effect: non-scaling-stroke; }
 
 .r4-chartline__x {
@@ -150,12 +165,10 @@
  */
 .r4-chartline__plot { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .r4-chartline__plot.is-hovering .r4-chartline__indicator { visibility: hidden; }
-.r4-chartline__plot.is-hovering .r4-chartline__reveal {
-  -webkit-mask-image: linear-gradient(to right, black var(--r4-hx), rgb(0 0 0 / 0.5) var(--r4-hx));
-  mask-image: linear-gradient(to right, black var(--r4-hx), rgb(0 0 0 / 0.5) var(--r4-hx));
-}
-.r4-chartline__hover { position: absolute; top: 0; bottom: 0; width: 0; pointer-events: none; }
-.r4-chartline__hover::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: var(--r4-line-width); background: var(--chart-baseline); }
+/* Atenuado de la parte derecha (réplica de Coinbase): un velo del color de fondo al 80 % de opacidad, anclado al cursor (--r4-hx) y hasta el borde derecho, POR ENCIMA de la línea y del relleno (que no se tocan); queda bajo la línea del cursor, la bolita y el popover */
+.r4-chartline__plot.is-hovering::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--r4-hx); right: 0; z-index: 1; background: var(--surface-default); opacity: 0.8; pointer-events: none; }
+.r4-chartline__hover { position: absolute; top: 0; bottom: 0; width: 0; z-index: 2; pointer-events: none; }
+.r4-chartline__hover::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: var(--r4-line-width); background: repeating-linear-gradient(to bottom, var(--chart-baseline) 0 var(--spacing-05), transparent var(--spacing-05) var(--spacing-1)); } /* punteada (Coinbase: stroke-dasharray; el valor exacto no se pudo leer: 2 + 2) */
 /* El R4Popover se ajusta al contenido (no usa los anchos fijos narrow/default/wide/wider): ocupa lo mínimo y deja ver el gráfico, sobre todo en mobile */
 .r4-chartline__tip .r4-popover { width: max-content; }
 /* Encima de la bolita del punto, a 12 px de ella (radio de la bolita 8 + 12): top lo pone el componente (y de la bolita más alta) */
