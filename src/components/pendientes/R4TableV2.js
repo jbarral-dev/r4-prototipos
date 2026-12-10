@@ -102,21 +102,21 @@ const _TableFilterPanel = defineComponent({
   `,
 })
 
-// Filtro booleano (type: 'boolean'; Confluence apartado 2 «Booleanos»): un R4InputSwitch con solo el label (nombre del filtro); marcado = [valor de la única opción], sin marcar = []. Sin descripción, caption ni ayuda (Jon, 2026-12-10).
+// Filtro booleano (type: 'boolean'; Confluence apartado 2 «Booleanos»): un R4InputSwitch con solo el R4Text (descripción lateral, junto al switch: el nombre del filtro), sin label ni caption; marcado = [valor de la única opción], sin marcar = []. Sin descripción, caption ni ayuda (Jon, 2026-12-10).
 // `filter.ayuda` (datos de la ayuda) se conserva en los datos pero el filtro ya no la muestra.
 const _TableFilterBoolean = defineComponent({
   name: '_TableFilterBoolean',
   components: { R4InputSwitch },
   props: { filter: { type: Object, required: true }, modelValue: { type: Array, required: true } },
   emits: ['update:modelValue'],
-  // Filtro booleano (Jon, 2026-12-10): un R4InputSwitch solo con el label (sin descripción ni caption). La ayuda del filtro (botón de información) ya no se muestra: R4InputSwitch no la tiene.
+  // Filtro booleano (Jon, 2026-12-10): un R4InputSwitch solo con el R4Text (descripción lateral; sin label ni caption). La ayuda del filtro (botón de información) ya no se muestra: R4InputSwitch no la tiene.
   setup(props, { emit }) {
     const onChange = (checked) => emit('update:modelValue', checked ? [props.filter.options[0].value] : [])
     return { onChange }
   },
   template: `
     <div class="r4-table-v2__bool">
-      <R4InputSwitch :label="filter.options[0].label" :checked="modelValue.length > 0" @update:checked="onChange" />
+      <R4InputSwitch :description="filter.options[0].label" :checked="modelValue.length > 0" @update:checked="onChange" />
     </div>
   `,
 })
