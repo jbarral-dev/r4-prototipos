@@ -35,22 +35,21 @@
 .r4-chartline__plot { position: relative; height: var(--r4-chart-plot-height); }
 .r4-chartline__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 
-/* Relleno de puntos: capa HTML (los puntos no se deforman con el estiramiento del SVG) enmascarada con la forma del área (--r4-dots-shape, SVG 0–100 estirado) e intersecada con un desvanecido vertical.
-   Trama: paso 4 (spacing/1), punto de 1,5 de diámetro (spacing/05 × 0,75 de radio), color chart/series/1/solid. El desvanecido va de .9 arriba a 0 abajo. */
+/* Relleno de puntos (estilo Coinbase): capa HTML (los puntos no se deforman con el estiramiento del SVG) enmascarada con la forma del área (--r4-dots-shape: SVG 0–100 estirado). El DESVANECIDO sigue la línea y va
+   dentro de esa máscara (filtro SVG, ver R4ChartLine.js): color pleno de la serie pegado a la línea → transparente a ~40 % del alto del plot por debajo de ella.
+   Trama: paso 4 (spacing/1), punto de 2 de diámetro (radio spacing/05 ÷ 2), color chart/series/1/solid. */
 .r4-chartline__dots {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(circle at center, var(--chart-series-1-solid) calc(var(--spacing-05) * 0.375), transparent calc(var(--spacing-05) * 0.375 + var(--r4-line-width) / 2));
+  background-image: radial-gradient(circle at center, var(--chart-series-1-solid) calc(var(--spacing-05) / 2), transparent calc(var(--spacing-05) / 2 + var(--r4-line-width) / 2));
   background-size: var(--spacing-1) var(--spacing-1);
-  -webkit-mask-image: var(--r4-dots-shape), linear-gradient(to bottom, rgb(0 0 0 / 0.9), transparent);
-  mask-image: var(--r4-dots-shape), linear-gradient(to bottom, rgb(0 0 0 / 0.9), transparent);
+  -webkit-mask-image: var(--r4-dots-shape);
+  mask-image: var(--r4-dots-shape);
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
 }
 .r4-chartline__line { stroke: var(--r4-series, var(--chart-series-1-solid)); stroke-width: var(--spacing-05); stroke-linecap: square; stroke-linejoin: bevel; vector-effect: non-scaling-stroke; }
 
