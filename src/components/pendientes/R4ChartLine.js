@@ -57,7 +57,6 @@ export default defineComponent({
   },
   emits: ['period'],
   setup(props, { slots }) {
-    const gradientId = `r4-chartline-area-${++uid}`
     const tween = ref(null) // valores intermedios del morph al cambiar de periodo: { main, compare, domain, labels }
     const series = computed(() => [{ id: 'main', points: tween.value ? tween.value.main : props.points, color: 1 }, ...props.compareSeries.map((s, i) => ({ ...s, points: tween.value && tween.value.compare[s.id] ? tween.value.compare[s.id] : s.points, color: s.color || i + 2 }))])
     const yView = computed(() => (tween.value ? tween.value.labels : props.yLabels))
@@ -79,6 +78,8 @@ export default defineComponent({
     }))
     const main = computed(() => geometry.value[0])
     const showArea = computed(() => props.compareSeries.length === 0)
+    // Relleno de puntos (estilo Coinbase, pedido por Jon 2026-12-10): la forma del área (el mismo path 0–100 del trazo, cerrado por abajo) viaja como máscara SVG de una capa con trama de puntos (CSS)
+    const dotsShape = computed(() => { const g = geometry.value[0]; if (!g) return 'none'; return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='${g.area}'/></svg>`)}")` })
 
     // Velas: una cada (progress / n) del ancho, centradas en su ranura.
     const candleBoxes = computed(() => {
@@ -231,7 +232,7 @@ export default defineComponent({
     const liveText = computed(() => (hover.value ? `${hover.value.rows.map((r) => (r.name ? r.name + ' ' : '') + r.value).join(', ')}, ${hover.value.label.date}${hover.value.label.time ? ', ' + hover.value.label.time : ''}` : ''))
     watch(() => [props.points, props.visualization, props.loading], () => { hoverIndex.value = null })
     const hasToolbar = computed(() => !!(slots.filters || slots.visualization))
-    return { yView, plotEl, tipEl, hover, tipLeft, tipTop, onDown, onMove, onEnd, onKeydown, liveText, gradientId, geometry, showArea, candleBoxes, ovGeometry, headX, heads, lineTop, revealStyle, hasToolbar }
+    return { dotsShape, yView, plotEl, tipEl, hover, tipLeft, tipTop, onDown, onMove, onEnd, onKeydown, liveText, geometry, showArea, candleBoxes, ovGeometry, headX, heads, lineTop, revealStyle, hasToolbar }
   },
   template: `
     <div class="r4-chartline">
@@ -247,14 +248,8 @@ export default defineComponent({
         <div class="r4-chartline__plot-col">
           <div ref="plotEl" class="r4-chartline__plot" :class="{ 'is-hovering': hover }" :style="hover ? { '--r4-hx': hover.x + '%' } : undefined" aria-hidden="true" @pointerdown="onDown" @pointermove="onMove" @pointerup="onEnd" @pointercancel="onEnd" @pointerleave="onEnd">
             <div class="r4-chartline__reveal" :style="revealStyle">
+              <div v-if="visualization === 'line' && showArea" class="r4-chartline__dots" :style="{ '--r4-dots-shape': dotsShape }" aria-hidden="true"></div>
               <svg class="r4-chartline__svg" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
-                <defs>
-                  <linearGradient :id="gradientId" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" class="r4-chartline__stop-top" />
-                    <stop offset="1" class="r4-chartline__stop-bottom" />
-                  </linearGradient>
-                </defs>
-                <path v-if="visualization === 'line' && showArea" class="r4-chartline__area" :d="geometry[0].area" :fill="'url(#' + gradientId + ')'" />
                 <template v-for="o in ovGeometry" :key="o.k">
                   <g v-if="o.type === 'band'" :class="'r4-chartline__ov r4-chartline__ov--' + o.tone">
                     <path class="r4-chartline__ov-area" :d="o.dArea" /><path class="r4-chartline__ov-line r4-chartline__ov-line--dashed" :d="o.dUpper" /><path class="r4-chartline__ov-line r4-chartline__ov-line--dashed" :d="o.dLower" />
