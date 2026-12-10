@@ -78,12 +78,9 @@ export default defineComponent({
     }))
     const main = computed(() => geometry.value[0])
     const showArea = computed(() => props.compareSeries.length === 0)
-    // Relleno de puntos (estilo Coinbase, pedido por Jon 2026-12-10): la forma del área (el mismo path 0–100 del trazo, cerrado por abajo) viaja como máscara SVG de una capa con trama de puntos (CSS)
-    // El desvanecido sigue la LÍNEA (Jon, 2026-12-10): bajo la línea el punto tiene el color pleno de la serie y se apaga con la profundidad. Se calcula en el propio SVG de la máscara con un filtro: la suma de N copias del área
-    // desplazadas hacia abajo (S) da, por píxel, cuántas capas quedan por encima; alfa = área × (1 − S) → 1 pegado a la línea y 0 a DOTS_DEPTH unidades (% del alto del plot) por debajo; DOTS_TAIL deja una cola tenue.
-    const DOTS_STEPS = 20, DOTS_DEPTH = 40, DOTS_TAIL = 0.06
-    const dotsFilter = (() => { const st = DOTS_DEPTH / DOTS_STEPS; let f = `<filter id='f' x='0' y='0' width='100' height='100' filterUnits='userSpaceOnUse' color-interpolation-filters='sRGB'><feOffset in='SourceAlpha' dy='${st}' result='o1'/><feComposite in='o1' in2='o1' operator='arithmetic' k2='${(1 / DOTS_STEPS).toFixed(4)}' result='s1'/>`; for (let k = 2; k <= DOTS_STEPS; k++) f += `<feOffset in='SourceAlpha' dy='${(st * k).toFixed(2)}' result='o${k}'/><feComposite in='o${k}' in2='s${k - 1}' operator='arithmetic' k2='${(1 / DOTS_STEPS).toFixed(4)}' k3='1' result='s${k}'/>`; f += `<feComponentTransfer in='s${DOTS_STEPS}' result='inv'><feFuncA type='linear' slope='${-(1 - DOTS_TAIL)}' intercept='1'/></feComponentTransfer><feComposite in='inv' in2='SourceAlpha' operator='in'/></filter>`; return f })()
-    const dotsShape = computed(() => { const g = geometry.value[0]; if (!g) return 'none'; return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><defs>${dotsFilter}</defs><path filter='url(#f)' d='${g.area}'/></svg>`)}")` })
+    // Relleno de puntos, réplica de Coinbase (inspección de Jon con Claude Chrome, 2026-12-10): degradado vertical de OPACIDAD (1 arriba → 0 abajo, sobre todo el alto del plot) del color de la serie, visible solo donde hay un punto de una trama 4×4 (radio 1),
+    // y solo bajo la curva: la forma del área (el mismo path 0–100 del trazo, cerrado por abajo) viaja como máscara SVG de una capa con la trama (CSS)
+    const dotsShape = computed(() => { const g = geometry.value[0]; if (!g) return 'none'; return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='${g.area}'/></svg>`)}")` })
 
     // Velas: una cada (progress / n) del ancho, centradas en su ranura.
     const candleBoxes = computed(() => {
