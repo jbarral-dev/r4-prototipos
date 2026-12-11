@@ -1,0 +1,42 @@
+/*
+ * R4Result — valores leídos de Figma (423:364): columna centrada con gap spacing/6 (24) y padding superior spacing/6; icono de 64; título heading/m Bold (Exo 2, text/default) centrado;
+ * texto body/l (desktop) o body/m (mobile) en text/subdued centrado. Acciones: ancho completo, gap spacing/6 (el CTA de Figma es un R4Button a todo el ancho).
+ * Color del icono: feedback/<status>/icon.
+ */
+.r4-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-6);
+  width: 100%;
+  padding-top: var(--spacing-6);
+  text-align: center;
+}
+.r4-result__icon { flex: none; width: var(--spacing-16); height: var(--spacing-16); }
+.r4-result--success .r4-result__icon { color: var(--feedback-success-icon); }
+.r4-result--info .r4-result__icon { color: var(--feedback-info-icon); }
+.r4-result--warning .r4-result__icon { color: var(--feedback-warning-icon); }
+.r4-result--error .r4-result__icon { color: var(--feedback-error-icon); }
+
+.r4-result__texts { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-6); width: 100%; }
+.r4-result__title {
+  margin: 0;
+  font-family: var(--font-family-headings);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--size-heading-m);
+  line-height: var(--line-height-heading-m);
+  color: var(--text-default);
+}
+.r4-result__text {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--size-body-l);
+  line-height: var(--line-height-body-l);
+  color: var(--text-subdued);
+}
+@container r4page (max-width: 599px) {
+  .r4-result__text { font-size: var(--size-body-m); line-height: var(--line-height-body-m); }
+}
+
+.r4-result__actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-6); width: 100%; }

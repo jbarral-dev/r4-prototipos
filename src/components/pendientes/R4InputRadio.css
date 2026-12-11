@@ -94,3 +94,40 @@
 .r4-input-radio--type-default .r4-input-radio__input:checked::after { content: ''; position: absolute; inset: var(--spacing-1); border-radius: var(--radius-full); background: var(--component-input-border-focused); }
 .r4-input-radio--type-default .r4-input-radio__input:disabled { background: var(--component-input-bg-disabled); }
 .r4-input-radio--type-default .r4-input-radio__input:disabled:checked::after { background: var(--icon-disabled); }
+
+/*
+ * type=buttonWithDescription (Figma 10132:3615 / _Radio Button With Description 10104:6006): misma placa que type=button. Contenido: IconBlock opcional (32, círculo, feedback/info/bg; disabled: surface/subtle, 12 de gap hasta el texto) +
+ * título body/m Bold y descripción body/m text/subdued (gap 4) · seleccionada: check de 16 centrado a la derecha · disabled: textos text/disabled.
+ * `reason` (extra): bajo la tarjeta, gap 8, body/s en feedback/error/text con icono de 12 (R4CardAccount disabled).
+ */
+.r4-input-radio__item { display: flex; flex-direction: column; gap: var(--spacing-2); }
+.r4-input-radio--type-buttonWithDescription .r4-input-radio__option { align-items: flex-start; gap: var(--spacing-3); }
+.r4-input-radio--type-buttonWithDescription .r4-input-radio__check { align-self: center; }
+.r4-input-radio__icon-block {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-8);
+  height: var(--spacing-8);
+  border-radius: var(--radius-md);
+  background: var(--feedback-info-bg);
+  pointer-events: none;
+}
+.r4-input-radio__icon-block .r4-icon { width: var(--spacing-4); height: var(--spacing-4); }
+.r4-input-radio__option--disabled .r4-input-radio__icon-block { background: var(--surface-subtle); }
+.r4-input-radio__content { position: relative; display: flex; flex: 1 1 0; flex-direction: column; gap: var(--spacing-1); min-width: 0; pointer-events: none; }
+.r4-input-radio__title { font-weight: var(--font-weight-bold); color: var(--text-default); }
+.r4-input-radio__description { color: var(--text-subdued); white-space: pre-line; }
+.r4-input-radio__option--disabled .r4-input-radio__title,
+.r4-input-radio__option--disabled .r4-input-radio__description { color: var(--text-disabled); }
+.r4-input-radio__reason {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin: 0;
+  font: var(--font-weight-regular) var(--size-body-s) / var(--line-height-body-s) var(--font-family-body);
+  color: var(--feedback-error-text);
+}
+.r4-input-radio__reason .r4-icon { flex: none; width: var(--spacing-3); height: var(--spacing-3); }

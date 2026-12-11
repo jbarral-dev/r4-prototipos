@@ -39,6 +39,7 @@ export default defineComponent({
     currentStep: { type: Number, default: 1 },
     totalSteps: { type: Number, default: 3 },
     showClose: { type: Boolean, default: true },
+    showBack: { type: Boolean, default: true }, // type=process: false en la pantalla final del proceso (ver R4ProgressBar)
     // type=default
     client: { type: String, default: 'logado', validator: (v) => ['logado', 'sinLogar', 'potencial'].includes(v) }, // Cliente de Figma: Logado | Sin logar | Potencial (ver cabecera)
     navItems: { type: Array, default: undefined }, // { label, href?, current? }; por defecto, los de cada `client` (NAV_ITEMS)
@@ -77,7 +78,7 @@ export default defineComponent({
             </a>
           </div>
         </div>
-        <R4ProgressBar :title="processTitle" :current-step="currentStep" :total-steps="totalSteps" :show-close="showClose" @back="$emit('back')" @close="$emit('close')" />
+        <R4ProgressBar :title="processTitle" :current-step="currentStep" :total-steps="totalSteps" :show-close="showClose" :show-back="showBack" @back="$emit('back')" @close="$emit('close')" />
       </template>
 
       <template v-else>

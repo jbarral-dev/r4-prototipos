@@ -10,6 +10,7 @@ import './icons.idiomas.js' // registra los iconos del menú con idiomas y sites
 import './icons.tabla.js' // registra los iconos de la tabla R4Table v2 (filtros y orden de columna)
 import './icons.app.js' // registra los iconos de la TabBar de la App
 import './icons.grafico.js' // registra los iconos de los controles del gráfico (comparar, configurar, líneas, velas)
+import './icons.proceso.js' // registra los iconos del R4Result (check-circle, info-circle-64, exclamation-triangle, xmark-circle)
 
 const Icon = defineComponent({
   name: '_Icon',
