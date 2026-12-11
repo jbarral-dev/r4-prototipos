@@ -1,0 +1,61 @@
+/*
+ * Prototipo «Validación en la app». Layout propio (no del sistema de diseño).
+ * Marco de móvil: en pantallas anchas se muestra un teléfono centrado; por debajo (móvil real) ocupa toda la pantalla.
+ * El teléfono es el contenedor `r4page` (container query), así que Typography/Layout resuelven el modo Mobile por su ancho.
+ *
+ * SIMULACIÓN DEL SISTEMA OPERATIVO (bloqueo, push y diálogo biométrico, clases .appv-so / .appv-bio): NO es Design System.
+ * Usa colores neutros de Foundations y medidas derivadas de la escala de spacing; no sustituir por tokens semánticos.
+ */
+.appv { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--surface-muted); padding: var(--spacing-6); box-sizing: border-box; }
+.appv__telefono {
+  container-type: inline-size;
+  container-name: r4page;
+  position: relative;
+  overflow: hidden;
+  width: calc(var(--spacing-16) * 6 + var(--spacing-3) * 2 + var(--spacing-1) * 2);
+  height: calc(var(--spacing-16) * 13 + var(--spacing-4));
+  max-height: calc(100vh - var(--spacing-12));
+  border-radius: var(--radius-xl);
+  border: var(--spacing-2) solid var(--color-neutral-gray-900);
+  background: var(--surface-page);
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 480px) {
+  .appv { padding: 0; align-items: stretch; }
+  .appv__telefono { width: 100%; height: auto; min-height: 100vh; max-height: none; border: 0; border-radius: 0; }
+}
+
+/* ── SO simulado: bloqueo + push ── */
+.appv-so { flex: 1; display: flex; flex-direction: column; align-items: center; padding: calc(var(--spacing-16) * 2) var(--spacing-4) var(--spacing-4); background: linear-gradient(var(--color-neutral-gray-800), var(--color-neutral-black)); color: var(--color-neutral-white); font-family: var(--font-family-body); }
+.appv-so__fecha { margin: 0; font-size: var(--size-body-l); }
+.appv-so__hora { margin: 0; font-size: calc(var(--spacing-16) * 1.5); line-height: 1.1; font-weight: var(--font-weight-bold); }
+.appv-so__push { margin-top: calc(var(--spacing-16) * 2); width: 100%; display: flex; align-items: center; gap: var(--spacing-3); padding: var(--spacing-3); border: 0; border-radius: var(--radius-xl); background: color-mix(in srgb, var(--color-neutral-white) 88%, transparent); color: var(--color-neutral-gray-900); text-align: left; font-family: inherit; cursor: pointer; }
+.appv-so__push-icono { flex: none; width: var(--spacing-10); height: var(--spacing-10); border-radius: var(--radius-md); background: var(--color-neutral-white); display: flex; align-items: center; justify-content: center; }
+.appv-so__push-icono svg { width: var(--spacing-6); height: var(--spacing-6); }
+.appv-so__push-textos { display: flex; flex-direction: column; gap: var(--spacing-05); min-width: 0; }
+.appv-so__push-app { font-size: var(--size-body-s); color: var(--color-neutral-gray-600); }
+.appv-so__push-titulo { font-size: var(--size-body-m); font-weight: var(--font-weight-bold); }
+.appv-push-enter-active { transition: transform .4s ease, opacity .4s ease; }
+.appv-push-enter-from { transform: translateY(calc(var(--spacing-8) * -1)); opacity: 0; }
+
+/* ── App ── */
+.appv-app { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.appv-app__header { flex: none; display: flex; align-items: center; justify-content: center; height: var(--spacing-14); background: var(--surface-default); border-bottom: var(--spacing-05) solid var(--border-subtle); }
+.appv-app__logo { display: flex; }
+.appv-app__logo svg { height: var(--spacing-6); width: auto; }
+.appv-app__main { flex: 1; }
+.appv__resumen .r4-listdetail__value { white-space: pre-line; }
+
+/* ── SO simulado: diálogo biométrico ── */
+.appv-bio { position: absolute; inset: 0; display: flex; align-items: flex-end; background: color-mix(in srgb, var(--color-neutral-black) 50%, transparent); font-family: var(--font-family-body); }
+.appv-bio__hoja { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; padding: var(--spacing-6) var(--spacing-4) var(--spacing-4); border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--color-neutral-white); color: var(--color-neutral-gray-900); text-align: center; }
+.appv-bio__titulo { margin: 0; font-size: var(--size-heading-xs); font-weight: var(--font-weight-bold); }
+.appv-bio__sub { margin: var(--spacing-1) 0 0; font-size: var(--size-body-m); }
+.appv-bio__desc { margin: var(--spacing-1) 0 0; font-size: var(--size-body-m); color: var(--color-neutral-gray-600); }
+.appv-bio__sensor { margin-top: var(--spacing-6); width: var(--spacing-16); height: var(--spacing-16); border: 0; border-radius: var(--radius-full); background: var(--color-neutral-gray-100); color: var(--color-neutral-gray-900); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.appv-bio__sensor svg { width: var(--spacing-10); height: var(--spacing-10); }
+.appv-bio__sensor--ok { background: var(--feedback-success-icon); color: var(--color-neutral-white); }
+.appv-bio__estado { margin: var(--spacing-3) 0 0; font-size: var(--size-body-m); color: var(--color-neutral-gray-600); }
+.appv-bio__cancelar { margin-top: var(--spacing-4); padding: var(--spacing-2) var(--spacing-4); border: 0; background: none; font: inherit; font-size: var(--size-body-m); font-weight: var(--font-weight-bold); color: var(--color-neutral-gray-900); cursor: pointer; }
+.appv-bio__sensor:focus-visible, .appv-bio__cancelar:focus-visible, .appv-so__push:focus-visible { outline: var(--spacing-05) solid var(--color-neutral-gray-900); outline-offset: var(--spacing-05); }
