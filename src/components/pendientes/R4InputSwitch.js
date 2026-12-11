@@ -31,7 +31,7 @@ export default defineComponent({
       <label v-if="label" class="r4-input-switch__label" :for="id">{{ label }}</label>
       <div class="r4-input-switch__row">
         <R4Switch :input-id="id" :checked="checked" :disabled="disabled" :show-text="showText" :aria-describedby="describedby" @update:checked="$emit('update:checked', $event)" />
-        <label v-if="description" :id="id + '-desc'" class="r4-input-switch__description" :for="id"><R4Text size="large" :text="description" /></label>
+        <label v-if="description" :id="id + '-desc'" class="r4-input-switch__description" :for="id"><R4Text size="medium" :text="description" /></label>
       </div>
       <p v-if="caption" :id="id + '-caption'" class="r4-input-switch__caption">{{ caption }}</p>
     </div>
