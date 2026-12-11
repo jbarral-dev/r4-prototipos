@@ -6,15 +6,16 @@
  * SIMULACIÓN DEL SISTEMA OPERATIVO (bloqueo, push y diálogo biométrico, clases .appv-so / .appv-bio): NO es Design System.
  * Usa colores neutros de Foundations y medidas derivadas de la escala de spacing; no sustituir por tokens semánticos.
  */
-.appv { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--surface-muted); padding: var(--spacing-6); box-sizing: border-box; }
+.appv { --appv-ancho: 390px; --appv-alto: 844px; /* medida fija del mockup (dispositivo simulado, no del DS) */ min-height: 100vh; display: flex; align-items: safe center; justify-content: center; background: var(--surface-muted); padding: var(--spacing-6); box-sizing: border-box; }
 .appv__telefono {
   container-type: inline-size;
   container-name: r4page;
   position: relative;
   overflow: hidden;
-  width: calc(var(--spacing-16) * 6 + var(--spacing-3) * 2 + var(--spacing-1) * 2);
-  height: calc(var(--spacing-16) * 13 + var(--spacing-4));
-  max-height: calc(100vh - var(--spacing-12));
+  box-sizing: border-box;
+  flex: none;
+  width: var(--appv-ancho);
+  height: var(--appv-alto);
   border-radius: var(--radius-xl);
   border: var(--spacing-2) solid var(--color-neutral-gray-900);
   background: var(--surface-page);
