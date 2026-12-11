@@ -100,7 +100,7 @@ export default defineComponent({
                 <R4Notification type="info" :dismissible="false" title="Comprueba que la operación es tuya" text="Renta 4 nunca te pedirá que valides una operación que no hayas iniciado tú. Si no la reconoces, cancela." />
                 <R4ListDetail size="medium" orientation="vertical" aria-label="Resumen de la operación" :items="items" class="appv__resumen" />
                 <R4Stack direction="vertical" gap="sm">
-                  <R4Button icon="ic-fingerprint" text="Firmar con huella" width="full-width" @click="firmar" />
+                  <R4Button icon="ic-fingerprint" text="Firma con biometría" width="full-width" @click="firmar" />
                   <R4Button type="secondary" text="Cancelar" width="full-width" @click="cancelarOperacion" />
                 </R4Stack>
               </R4Stack>
