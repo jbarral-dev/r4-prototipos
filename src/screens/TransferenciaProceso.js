@@ -150,7 +150,7 @@ const Content = defineComponent({
       <div class="transf__col">
         <R4Stack direction="vertical" gap="md">
           <R4Steps size="medium" :steps="pasosValidacion" />
-          <R4Accordion size="medium" :items="ayuda" />
+          <R4Accordion size="small" :items="ayuda" />
         </R4Stack>
       </div>
     </R4Banda>
