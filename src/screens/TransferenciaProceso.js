@@ -2,6 +2,7 @@
 // Pasos: 1 Elegir cuenta de origen · 2 Destinatario · 3 Confirmar transferencia · 4 Validación (en el móvil) · 5 Resultado.
 // Anatomía: «Estructura de Procesos» (Confluence 3497656350): TemplateProcess (gris, Menu type=process con R4ProgressBar fijo, sin Footer) → R4Banda layout="6" → R4PageTitleProcess + contenido (plantilla por tipo de dato) + acciones.
 //   Plantillas: «Elegir cuenta» (sin Continuar: al elegir se avanza) · «IBAN» · «Resumen» (R4ListDetail) · «Resultado» (R4Result; sin «volver atrás»).
+// Elegir cuenta: «Continuar» solo aparece si ya hay una cuenta elegida (al volver atrás desde un paso posterior; Jon, 2026-12-11); la primera vez no hay botón y al elegir se avanza.
 // Elegir cuenta: por decisión de Jon (2026-12-11) NO es R4CardAccount sino R4InputRadio type=buttonWithDescription (Figma 10132:3615), con las cuentas no operativas deshabilitadas y su motivo.
 // Validación: el proceso se detiene hasta que el usuario valide la operación en la APP del dispositivo vinculado (segundo prototipo, aún sin construir). Contrato con ese prototipo (mismo origen):
 //   · Al entrar en «Validación», esta pantalla guarda la operación pendiente en localStorage (`r4-transferencia-pendiente`) y la anuncia por BroadcastChannel (`r4-transferencia`, { tipo: 'pendiente', operacion }).
@@ -113,6 +114,7 @@ const Content = defineComponent({
       <div class="transf__col">
         <R4InputRadio type="buttonWithDescription" aria-label="Cuenta de origen" :options="OPCIONES_CUENTA" :selected-value="estado.cuenta" @change="elegirCuenta" />
       </div>
+      <div v-if="estado.cuenta" class="transf__col"><R4Button text="Continuar" width="full-width" @click="$emit('avanzar', 'destinatario')" /></div>
     </R4Banda>
 
     <R4Banda v-else-if="paso === 'destinatario'" layout="6">
