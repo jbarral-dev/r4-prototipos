@@ -3,7 +3,7 @@
 // ESTA VERSIÓN SIGUE SOLO A FIGMA: Jon pidió ignorar Confluence (R4PageTitleProduct 3876028437 aún sin actualizar). Cuando se actualice, contrastar la API.
 // Figma trae `mediaQuery` y la visibilidad con booleanos (showLogo, showMetadata, showMeta1…): en código NO existen (decisión de Jon: sin mediaQuery, lo resuelve el CSS por el ancho del contenedor `r4page`; lo opcional se deduce de los datos).
 // Anatomía (desktop): R4Breadcrumb · [logo 80 | nombre + favorito + metadatos (meta1 · meta2 · mercado · rating Morningstar · tagSeleccion50 · tagCaife)] · [precio + rentabilidad / «Actualizado …» · _priceR4 (precio objetivo)] + acciones (menú · Vender · Comprar).
-// Mobile: el R4Breadcrumb pasa a enlace de retroceso, el logo es de 56 y las acciones se van al R4ButtonDock (aquí quedan ocultas por CSS por debajo de 600 px; la Template monta el dock).
+// Mobile: el R4Breadcrumb pasa a enlace de retroceso, el logo es de 64 y las acciones se van al R4ButtonDock (aquí quedan ocultas por CSS por debajo de 600 px; la Template monta el dock).
 // Props (mismos nombres que la API anterior; lo nuevo, marcado):
 //   productName (obligatorio), price (número o texto ya formateado), currency ('EUR' → €; otro símbolo se pinta tal cual: '%' en renta fija), logoURL (sin logo: _ProductDefaultLogo de Figma), breadcrumbs ({ label, href }[]),
 //   favourite, secondaryActions (menú de elipsis), variation (número con signo; 0 = neutro, sin signo y en text/muted) + variationUnit ('%'; 'pbs' en Letras del Tesoro),
