@@ -2,7 +2,7 @@
 // Reconstrucción desde Figma de `fixedProductTitleLayer` (componente local del archivo "Proyectos - Fichas de Productos", 2756:76562; variantes mediaQuery = mobile | desktop; sin página de
 // Confluence ni entrada en el catálogo). Es la capa que, al hacer scroll y salir R4PageTitleProduct del viewport, queda fija justo debajo de la cabecera.
 //   · mobile (< 600): logo 24 + nombre del producto (Exo 2 Regular 16/24, truncado) a la izquierda; variación (Exo 2 Medium 12/16, SIN paréntesis) y precio (Exo 2 SemiBold 16/24) a la derecha, alineados abajo.
-//   · desktop y tablet (≥ 600; tablet no tiene diseño): logo 32, nombre en body/l, separador y mercado (bandera 16 + nombre del índice/mercado), variación (Exo 2 Medium 14/20, sin paréntesis), precio (20) y botones Vender y Comprar medium.
+//   · desktop y tablet (≥ 600; tablet no tiene diseño): logo 24 (antes 32), nombre en body/l, separador y mercado (bandera 16 + nombre del índice/mercado), variación (Exo 2 Medium 14/20, sin paréntesis), precio (20) y botones Vender y Comprar medium.
 //     (Releído el 2026-11-09 tras los ajustes de Jon en Figma: alto 56, antes 72.)
 // mediaQuery NO es una prop (decisión de Jon): lo resuelve el CSS por el ancho del contenedor `r4page`; se renderizan los elementos de ambas variantes y el CSS oculta los que no tocan.
 // Asociada a R4PageTitleProduct (Jon): la pantalla la muestra cuando el título emite `visible-change = false`; va en la cabecera sticky, debajo del Menu. Aparece y desaparece con fundido

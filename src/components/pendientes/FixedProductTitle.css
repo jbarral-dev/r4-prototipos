@@ -3,7 +3,7 @@
  * horizontal grid/containerPadding (12 mobile · 24 desktop). Todos los textos son Exo 2 (font/family/headings) con el recorte vertical «cap height to baseline» (`text-box: trim-both cap alphabetic`). Precio y variación con `font-variant-numeric: tabular-nums` y letter-spacing -0,04em (Jon, 2026-11-30; en Figma la variación no lleva letter-spacing).
  * Mobile: padding vertical 12 (alto 48); izquierda gap 8 con padding derecho 24: logo 24 + nombre body/m Regular 16/24 (elipsis); derecha gap 4 y alineada ABAJO: variación Medium 12/16 (body/xs) en
  *   chart/negative|positive, sin paréntesis (signo · cifra · unidad, sin separación) y precio SemiBold 16/24 en text/default.
- * Desktop/tablet (≥ 600): padding vertical 12 y alto 56 (el botón de 32 manda); izquierda gap 16: logo 32, nombre body/l Regular (18/26), separador de 1 × 12 (surface/muted) y mercado (gap 16 con el separador;
+ * Desktop/tablet (≥ 600): padding vertical 12 y alto 56 (el botón de 32 manda); izquierda gap 16: logo 24 (Jon, 2026-12-14; antes 32), nombre body/l Regular (18/26), separador de 1 × 12 (surface/muted) y mercado (gap 16 con el separador;
  *   bandera 16 + nombre body/m 16/24 en text/subdued, gap 4); derecha gap 24: variación Medium 14/20 (body/s) y precio SemiBold heading/xs (20/24) alineados abajo (gap 8) + _productButton
  *   medium (32; Vender 90 y Comprar 103) con gap 8.
  */
@@ -51,7 +51,7 @@
 /* Desktop y tablet */
 @container r4page (min-width: 600px) {
   .r4-fixedproducttitle__left { gap: var(--spacing-4); }
-  .r4-fixedproducttitle__logo { width: var(--spacing-8); height: var(--spacing-8); }
+  .r4-fixedproducttitle__logo { width: var(--spacing-6); height: var(--spacing-6); }   /* 24, como en mobile */
   .r4-fixedproducttitle__name { flex: none; max-width: 100%; font-size: var(--size-body-l); line-height: var(--line-height-body-l); }
   .r4-fixedproducttitle__market { display: flex; align-self: stretch; align-items: center; gap: var(--spacing-4); min-width: 0; color: var(--text-subdued); font-family: var(--font-family-headings); font-size: var(--size-body-m); line-height: var(--line-height-body-m); white-space: nowrap; }
   .r4-fixedproducttitle__market::before { content: ''; flex: none; width: var(--r4-line-width); height: calc(var(--spacing-2) + var(--spacing-1)); background: var(--surface-muted); } /* separador de 1 × 12 (Figma) */
