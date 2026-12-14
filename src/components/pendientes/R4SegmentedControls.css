@@ -56,3 +56,8 @@
   .r4-segmented__long:not(:only-child) { display: none; }
   .r4-segmented__short { display: inline; }
 }
+
+/* layout=auto (Changelog SM-26275; sin leer en Figma): el componente y cada segmento miden lo suyo en lugar de repartirse el ancho */
+.r4-segmented--layout-auto { display: inline-flex; width: auto; max-width: 100%; }
+.r4-segmented--layout-auto .r4-segmented__slot { flex: 0 1 auto; }
+.r4-segmented--layout-auto .r4-segmented__item { flex: 0 0 auto; }

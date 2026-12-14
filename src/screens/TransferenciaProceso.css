@@ -1,0 +1,22 @@
+/*
+ * Layout propio de la pantalla (no del sistema de diseño). Todo el responsive es CSS (container query `r4page` de la Template).
+ * Contenido: 6 de 12 columnas (desktop) · 6 de 8 (tablet) · 4 de 4 (mobile) — las pone R4Banda con layout="6" (tabla de "Estructura de Procesos").
+ */
+.transf__col { min-width: 0; }
+
+/* Paso «Destinatario»: los dos R4SegmentedControls (tipo de destinatario · con/sin IBAN) en una fila que salta de línea */
+.transf__segmentados { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-3); }
+
+/* Paso «Confirmar»: R4ListDetail grande desde 1024 y mediano por debajo (Estructura de Procesos); los saltos de línea de `value` se respetan */
+.transf__resumen .r4-listdetail__value { white-space: pre-line; }
+.transf__resumen--large { display: block; }
+.transf__resumen--medium { display: none; }
+@container r4page (max-width: 1023px) {
+  .transf__resumen--large { display: none; }
+  .transf__resumen--medium { display: block; }
+}
+
+/* Paso «Validación» y espera: el R4Spinner ocupa el centro de la Banda */
+.transf__espera { display: flex; align-items: center; justify-content: center; min-height: calc(var(--spacing-16) * 4); }
+
+.transf__resultado-link { display: flex; justify-content: center; }

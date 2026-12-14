@@ -14,12 +14,14 @@ export default defineComponent({
     currentStep: { type: Number, default: 1 },
     totalSteps: { type: Number, default: 3 },
     showClose: { type: Boolean, default: true },
+    showBack: { type: Boolean, default: true }, // extra (Páginas de Procesos: en la pantalla final «desaparece la opción de volver atrás»; sin tabla de API en Confluence que lo recoja). false deja el hueco para que el título siga centrado
   },
   emits: ['back', 'close'],
   template: `
     <div class="r4-progress-bar">
       <div class="r4-progress-bar__process">
-        <button class="r4-progress-bar__action" type="button" aria-label="Volver al paso anterior" @click="$emit('back')"><Icon name="chevron-left" /></button>
+        <button v-if="showBack" class="r4-progress-bar__action" type="button" aria-label="Volver al paso anterior" @click="$emit('back')"><Icon name="chevron-left" /></button>
+        <span v-else class="r4-progress-bar__action r4-progress-bar__action--empty"></span>
         <span class="r4-progress-bar__title">{{ title }}</span>
         <button v-if="showClose" class="r4-progress-bar__action" type="button" aria-label="Cerrar proceso" @click="$emit('close')"><Icon name="close" /></button>
         <span v-else class="r4-progress-bar__action r4-progress-bar__action--empty"></span>

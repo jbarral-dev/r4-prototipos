@@ -2,6 +2,7 @@
 // Reconstrucción desde Figma (era VUE en el catálogo; Changelog SM-23914: paleta neutra en el estado activo, iconos, tamaños, slot).
 // API = "API componente" de Confluence (R4SegmentedControls, 3122004026): items ({ label, value, icon?, disabled? }[]), selectedValue, size
 // (small | medium | large; por defecto small), type (text | icon | iconAndText; por defecto text), ariaLabel. Evento `select` (value).
+// layout (Changelog SM-26275, añadido el 2026-12-11 sin leer Figma): fill | auto.
 // Extra del prototipo: cada item admite `shortLabel` (etiqueta abreviada, p. ej. "1D" en lugar de "1 día"): el CSS muestra una u otra según el ancho
 // del contenedor, porque el diseño cambia la etiqueta entre desktop y mobile (R4ChartLine); el nombre accesible es siempre `label`.
 // Accesibilidad según la doc: role=tablist con aria-label · cada segmento role=tab + aria-selected · roving tabindex (←/→, Home/End), selección automática.
@@ -19,6 +20,7 @@ export default defineComponent({
     size: { type: String, default: 'small', validator: (v) => ['small', 'medium', 'large'].includes(v) },
     type: { type: String, default: 'text', validator: (v) => ['text', 'icon', 'iconAndText'].includes(v) },
     ariaLabel: { type: String, default: undefined },
+    layout: { type: String, default: 'fill', validator: (v) => ['fill', 'auto'].includes(v) }, // Changelog SM-26275: fill (por defecto, los segmentos se reparten el ancho) | auto (el componente y cada segmento miden lo suyo)
   },
   emits: ['select'],
   setup(props, { emit }) {
@@ -40,7 +42,7 @@ export default defineComponent({
     return { list, choose, onKeydown }
   },
   template: `
-    <div class="r4-segmented" :class="['r4-segmented--' + size, 'r4-segmented--' + type]">
+    <div class="r4-segmented" :class="['r4-segmented--' + size, 'r4-segmented--' + type, 'r4-segmented--layout-' + layout]">
       <div ref="list" class="r4-segmented__slot" role="tablist" :aria-label="ariaLabel" @keydown="onKeydown">
         <button v-for="(it, i) in items" :key="it.value" type="button" role="tab" class="r4-segmented__item"
                 :class="{ 'is-selected': it.value === selectedValue }" :aria-selected="it.value === selectedValue ? 'true' : 'false'"
