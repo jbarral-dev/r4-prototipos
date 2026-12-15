@@ -42,7 +42,7 @@ export const TIPOS_PRODUCTO = [
   {
     id: 'xrolling', label: 'xRolling',
     resumen: [{ concept: 'Tipo de producto', value: 'xRolling' }, { concept: 'Subyacente', value: 'USDJPY' }, { concept: 'Garantía', value: '8 %' }] /* (inferido) sin Resumen en Figma: solo lo que dice la cabecera */,
-    producto: base({ productName: 'USDJPY', logoURL: logo('logo-bme.svg'), meta1: 'Garantía: 8%', currency: 'USD', price: '158,31859', variation: 0, ...T17,
+    producto: base({ productName: 'USDJPY', logoURL: logo('logo-xrolling-dollar.svg') /* currenciesLogos type=dollar (Figma Específicos 11177:445) */, meta1: 'Garantía: 8%', currency: 'USD', price: '158,31859', variation: 0, ...T17,
       breadcrumbs: [INVERTIR, { label: 'Derivados', href: '#' }, { label: 'xRolling', href: '#' }, { label: 'USDJPY' }] }),
   },
   {
