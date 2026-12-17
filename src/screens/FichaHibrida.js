@@ -6,7 +6,7 @@
 // Composición (como FichaAccion con titleDesign="b"): TemplateDetail header-sticky="main" surface="default", R4Banda [riesgo, solo ≤ 1023] · [R4PageTitleProduct] · [R4Tabs] · [imágenes de la ficha actual].
 // Cada ficha es una entrada de FICHAS (cabecera, tabs, imágenes y caja de riesgo). La caja de riesgo es SIEMPRE un componente (nunca parte de la imagen): _RiskBox «6 / 6» en la acción y R4RiskBox (escala 1-7, 7 / 7) en los derivados;
 //   los listados de opciones y warrants (paneles de la acción) no llevan una propia (su escala pequeña va dentro de la imagen, como en Figma).
-// R4Tabs. ACCIÓN (Jon, 2026-12-03, petición de dirección; Jon no está de acuerdo): sin «Productos relacionados»; tras «Resumen» van los derivados como tabs normales: CFDs → ficha de CFD · Futuros → ficha de un futuro ·
+// R4Tabs. ACCIÓN (Jon, 2026-12-03, petición de dirección; Jon no está de acuerdo): sin «Productos relacionados»; antes de «Resumen» van los derivados como tabs normales (en mobile, dentro del dropdown «Derivados»; Jon, 2026-12-17): CFD → ficha de CFD · Futuros → ficha de un futuro ·
 //   Opciones / Warrants → su listado se carga bajo las tabs SIN salir de la ficha de la acción (hash #opciones / #warrants); al elegir una opción se va a la ficha de opción; los warrants abren en producción un proceso de BNP Paribas (NO se construye).
 // DERIVADOS (CFD, futuro, opción; Jon, 2026-12-04): sin dropdown «Productos relacionados»; primero tabs «Acción» y los demás derivados (salvo el de la ficha), luego los tabItemDropdown de variantes y el resto de tabs de la ficha.
 //   Navegar = cargar la misma pantalla con ?tipo=… (la acción es el valor por defecto). Los demás tabItemDropdown abren su popover; en la ficha de opción Estilo, Tipo y Strike navegan a la variante elegida (ver menusDe); Vencimientos y el Tipo de contrato del futuro solo cierran el menú (navegación no definida).
@@ -39,18 +39,9 @@ const MENU = accion.producto.secondaryActions // elipsis: solo la acción y el C
 const R7 = { riskLevel: 7, maxRisk: 7 }
 const base = { logoURL: logo, currency: 'EUR', updated: '11:39h' }
 
-// Familias de productos relacionados (el popover muestra todas menos la de la ficha actual) y a qué ficha lleva cada una
-const RELACIONADOS = [
-  { fam: 'accion', label: 'Acción', tipo: 'accion' },
-  { fam: 'cfd', label: 'CFDs', tipo: 'cfd' },
-  { fam: 'futuro', label: 'Futuros', tipo: 'accion', hash: 'futuros' },
-  { fam: 'opciones', label: 'Opciones', tipo: 'accion', hash: 'opciones' }, // en la ficha de la acción, con la pestaña «Opciones» activa
-  { fam: 'warrants', label: 'Warrants', tipo: 'accion', hash: 'warrants' },
-]
-// Tabs del Figma: { label, active? (la seleccionada al cargar), menu? (tabItemDropdown: clave de menusDe), go? (navega a otra ficha), panel? (listado) }
-// Tabs de producto de las fichas de derivados (Jon, 2026-12-04; sustituyen al dropdown «Productos relacionados»): primero «Acción» y los demás derivados, salvo el de la ficha actual; luego los dropdown de variantes y el resto.
-// Acción y CFDs van a su ficha; Futuros, Opciones y Warrants, a la ficha de la acción con su listado cargado (#futuros…).
-const relTabs = (fam) => RELACIONADOS.filter((r) => r.fam !== fam).map((r) => ({ label: r.label, go: r.tipo, hash: r.hash }))
+// Tabs de producto de las fichas de derivados (CFD, futuro, opción; Jon, 2026-12-17): solo «Subyacente» (→ ficha de la acción); sin los hermanos (CFD, Futuros, Opciones, Warrants).
+// Tabs del Figma: { label, active? (la seleccionada al cargar), menu? (tabItemDropdown: clave de menusDe), go? (navega a otra ficha), panel? (listado), grupo? (derivado de la acción: en mobile va dentro del dropdown «Derivados») }
+const SUBYACENTE = [{ label: 'Subyacente', go: 'accion' }]
 const VENCIMIENTOS = ['15/01/2027', '19/02/2027', '19/03/2027', '18/06/2027', '17/09/2027', '18/12/2027'] // popoverVencimiento (3909:29909)
 const STRIKES = ['19', '20', '21', '22', '23'] // precios de ejercicio de ejemplo (Jon, 2026-12-03); 21 es el de la ficha por defecto
 // Ficha de opción (Jon, 2026-12-03): cada combo ofrece SOLO lo que no es la ficha actual y al elegir se navega a esa variante (?estilo=…&contrato=…&strike=…): Estilo → el otro estilo de ejercicio ·
@@ -67,25 +58,25 @@ const FICHAS = {
     label: 'Acción', familia: 'accion', riesgo: accion.riesgo, riesgoTipo: 'caja',
     header: { ...accion.producto, ctaText: undefined, breadcrumbs: [BOLSAS, { label: 'Bolsa Nacional', href: '#' }, { label: 'IBERDROLA' }] },
     // (Jon, 2026-12-03, a petición de dirección) sin «Productos relacionados»: los derivados son tabs normales tras «Resumen». CFDs navega a su ficha; Futuros, Opciones y Warrants cargan su listado bajo las tabs sin salir de la acción (`panel`; hash #futuros / #opciones / #warrants); «Resumen» (la activa al cargar) va tras ellos (Jon, 2026-12-04; Figma 3976:38729)
-    tabs: [{ label: 'CFDs', go: 'cfd' }, { label: 'Futuros', panel: 'futuros', slug: 'futuros' }, { label: 'Opciones', panel: 'opciones', slug: 'opciones' }, { label: 'Warrants', panel: 'warrants', slug: 'warrants' }, { label: 'Resumen', active: true }, { label: 'Fundamentales' }, { label: 'Análisis R4' }, { label: 'Técnico' }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
+    tabs: [{ label: 'CFD', go: 'cfd', grupo: 'derivados' }, { label: 'Futuros', panel: 'futuros', slug: 'futuros', grupo: 'derivados' }, { label: 'Opciones', panel: 'opciones', slug: 'opciones', grupo: 'derivados' }, { label: 'Warrants', panel: 'warrants', slug: 'warrants', grupo: 'derivados' }, { label: 'Resumen', active: true }, { label: 'Fundamentales' }, { label: 'Análisis R4' }, { label: 'Técnico' }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
     cols: 'accion', izq: 'accion-izq.webp', der: 'accion-der.webp',
   },
   cfd: {
     label: 'CFD', familia: 'cfd', riesgo: R7,
     header: { ...base, productName: 'CFD IBERDROLA', meta1: 'Garantía: 20%', market: { name: 'BME' }, price: '20,49', variation: 0.74, secondaryActions: MENU, breadcrumbs: [BOLSAS, DERIVADOS, { label: 'CFDs', href: '#' }, { label: 'CFD IBERDROLA' }] },
-    tabs: [...relTabs('cfd'), { label: 'Resumen', active: true }, { label: 'Calculadora' }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
+    tabs: [...SUBYACENTE, { label: 'Resumen', active: true }, { label: 'Calculadora' }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
     cols: 'cfd', izq: 'cfd-izq.webp', der: 'cfd-der.webp',
   },
   futuro: {
     label: 'Futuro', familia: 'futuro', riesgo: R7,
     header: { ...base, productName: 'Futuro IBERDROLA', meta1: 'Entregas', meta2: 'Mar 2027', market: { name: 'MEFF' }, price: '20,79', variation: 0, breadcrumbs: [BOLSAS, DERIVADOS, { label: 'Futuros', href: '#' }, { label: 'Futuro IBERDROLA' }] },
-    tabs: [...relTabs('futuro'), { label: 'Vencimientos', menu: 'vencimientos' }, { label: 'Tipo de contrato', menu: 'contrato' }, { label: 'Resumen', active: true }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
+    tabs: [...SUBYACENTE, { label: 'Vencimientos', menu: 'vencimientos' }, { label: 'Tipo de contrato', menu: 'contrato' }, { label: 'Resumen', active: true }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
     cols: 'futuro', izq: 'futuro-izq.webp', der: 'futuro-der.webp',
   },
   opcion: {
     label: 'Ficha de opción', familia: 'opciones', riesgo: R7,
     header: { ...base, productName: 'Call IBERDROLA', meta1: '21€', meta2: 'Mar 2028', market: { name: 'MEFF' }, price: '1,61', variation: 0, breadcrumbs: [BOLSAS, DERIVADOS, { label: 'Opciones', href: '#' }, { label: 'Call IBERDROLA' }] },
-    tabs: [...relTabs('opciones'), { label: 'Estilo', menu: 'estilo' }, { label: 'Vencimientos', menu: 'vencimientos' }, { label: 'Tipo', menu: 'tipo' }, { label: 'Strike', menu: 'strike' }, { label: 'Resumen', active: true }, { label: 'Contratos' }],
+    tabs: [...SUBYACENTE, { label: 'Estilo', menu: 'estilo' }, { label: 'Vencimientos', menu: 'vencimientos' }, { label: 'Tipo', menu: 'tipo' }, { label: 'Strike', menu: 'strike' }, { label: 'Resumen', active: true }, { label: 'Contratos' }],
     cols: 'opcion', izq: 'opcion-izq.webp', der: 'opcion-der.webp',
   },
 }
@@ -140,16 +131,31 @@ export default defineComponent({
     const contratar = () => { contratacionOpen.value = true }
     const actionItems = computed(() => (producto.value.secondaryActions || []).map((a) => ({ title: a.label, icon: a.icon, showLink: a.showLink, showLine: false, linkHref: '#' })))
 
-    // Tabs: Los tabItemDropdown y los tabs que navegan (go) no se seleccionan; la activa al cargar es la marcada en el Figma
-    const defs = computed(() => ficha.value.tabs)
-    const tab = ref(Math.max(0, defs.value.findIndex((t) => t.slug && t.slug === location.hash.slice(1))) || defs.value.findIndex((t) => t.active))
+    // Tabs: Los tabItemDropdown y los tabs que navegan (go) no se seleccionan; la activa al cargar es la marcada en el Figma.
+    // Mobile (< 600, ancho del contenedor r4page; Jon, 2026-12-17): en la ficha de la acción los derivados (CFD, Futuros, Opciones, Warrants) van dentro de un tabItemDropdown «Derivados».
+    // La selección se guarda por clave (slug o etiqueta), no por índice, porque el índice cambia al pasar de desktop a mobile.
+    const clave = (t) => t.slug || t.label
+    const movil = ref(false)
+    const completas = computed(() => ficha.value.tabs)
+    const defs = computed(() => {
+      if (!movil.value || !completas.value.some((t) => t.grupo)) return completas.value
+      const i = completas.value.findIndex((t) => t.grupo)
+      return [...completas.value.slice(0, i), { label: 'Derivados', menu: 'derivados' }, ...completas.value.filter((t) => !t.grupo)]
+    })
+    const claveInicial = () => { const h = location.hash.slice(1); const t = completas.value.find((x) => x.slug && x.slug === h) || completas.value.find((x) => x.active); return clave(t) }
+    const activa = ref(claveInicial())
+    const actual = computed(() => completas.value.find((t) => clave(t) === activa.value) || completas.value.find((t) => t.active)) // tab (de la lista completa) cuyo contenido se muestra
+    const tab = computed(() => defs.value.findIndex((t) => clave(t) === activa.value)) // -1 si la activa vive dentro del dropdown de mobile
     let porFlecha = false // las flechas del teclado mueven la selección: en los tabs que navegan (go) no deben sacarte de la página
     const onTabKey = (e) => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { porFlecha = true; setTimeout(() => { porFlecha = false }) } }
+    const seleccionar = (t) => {
+      activa.value = clave(t)
+      history.replaceState(null, '', location.pathname + location.search + (t.slug ? '#' + t.slug : ''))
+    }
     const onChange = (i) => {
       const t = defs.value[i]
       if (t.go) { if (!porFlecha) location.href = urlDe(t.go) + (t.hash ? '#' + t.hash : ''); return }
-      tab.value = i
-      history.replaceState(null, '', location.pathname + location.search + (t.slug ? '#' + t.slug : ''))
+      seleccionar(t)
     }
     const popover = ref(null) // { i, top, left } del popover (desktop), relativo a la barra de tabs
     const sheet = ref(null) // índice del dropdown abierto en bottom sheet (< 1024)
@@ -168,11 +174,13 @@ export default defineComponent({
     // Items de cada menú desplegable (ver menusDe)
     const itemsDe = (i) => {
       const k = defs.value[i] && defs.value[i].menu
-      return (menusDe(caso.value)[k] || []).map((m) => ({ title: m.t, nav: m.nav, showLine: false, linkHref: m.nav ? urlDe(caso.value.tipo, m.nav) : '#' }))
+      // Derivados (mobile): CFD navega a su ficha; Futuros, Opciones y Warrants cargan su listado bajo las tabs. Sin chevron (showLink false): Jon, 2026-12-17
+      if (k === 'derivados') return completas.value.filter((t) => t.grupo).map((t) => ({ title: t.label, def: t, showLink: false, showLine: false, linkHref: t.go ? urlDe(t.go) : '#' + t.slug }))
+      return (menusDe(caso.value)[k] || []).map((m) => ({ title: m.t, nav: m.nav, showLink: false, showLine: false, linkHref: m.nav ? urlDe(caso.value.tipo, m.nav) : '#' }))
     }
     const itemsAbierto = computed(() => (abierto.value === null || abierto.value === undefined ? [] : itemsDe(abierto.value)))
     const tituloAbierto = computed(() => (abierto.value === null || abierto.value === undefined ? '' : defs.value[abierto.value].label))
-    const elegir = (it, e) => { if (it.nav) irA(caso.value.tipo, e, it.nav); else { e.preventDefault(); cerrar() } }
+    const elegir = (it, e) => { if (it.def) { e.preventDefault(); cerrar(); if (it.def.go) location.href = urlDe(it.def.go); else seleccionar(it.def) } else if (it.nav) irA(caso.value.tipo, e, it.nav); else { e.preventDefault(); cerrar() } }
     const cerrar = () => { popover.value = null; sheet.value = null }
     const onDropdown = async ({ index, expanded }) => {
       if (!expanded) { cerrar(); return }
@@ -189,10 +197,15 @@ export default defineComponent({
     }
     const onDocClick = (e) => { if (popover.value && !e.target.closest('.hib__popover, .r4-tabs__item--dropdown')) popover.value = null }
     const onKey = (e) => { if (e.key === 'Escape') popover.value = null }
-    onMounted(() => { document.addEventListener('click', onDocClick); document.addEventListener('keydown', onKey) })
-    onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); document.removeEventListener('keydown', onKey) })
+    let ro = null
+    onMounted(() => {
+      document.addEventListener('click', onDocClick); document.addEventListener('keydown', onKey)
+      const cont = document.querySelector('.hib__tabs')?.closest('.r4-layout-modes') // ancho del contenedor (no del viewport); mobile < 600
+      if (cont && window.ResizeObserver) { ro = new ResizeObserver(() => { const m = cont.clientWidth < 600; if (m !== movil.value) { movil.value = m; cerrar() } }); ro.observe(cont) }
+    })
+    onBeforeUnmount(() => { if (ro) ro.disconnect(); document.removeEventListener('click', onDocClick); document.removeEventListener('keydown', onKey) })
 
-    return { FILAS_FUTUROS, LISTADOS, onChange, onTabKey, caso, FACILITADOR, ficha, producto, titulo, conPrecio, conAcciones, titleVisible, contratacionOpen, contratar, actionsSheetOpen, actionItems, tab, tabs, popover, sheet, itemsAbierto, tituloAbierto, elegir, cerrar, onDropdown, urlDe, irA, FILAS_OPCIONES, img }
+    return { FILAS_FUTUROS, LISTADOS, onChange, onTabKey, caso, FACILITADOR, ficha, producto, titulo, conPrecio, conAcciones, titleVisible, contratacionOpen, contratar, actionsSheetOpen, actionItems, tab, actual, tabs, popover, sheet, itemsAbierto, tituloAbierto, elegir, cerrar, onDropdown, urlDe, irA, FILAS_OPCIONES, img }
   },
   template: `
     <TemplateDetail header-sticky="main" surface="default">
@@ -222,24 +235,24 @@ export default defineComponent({
         </div>
       </R4Banda>
 
-      <R4Banda id="hib-panel" layout="12" class="ficha__w3" role="tabpanel" :aria-labelledby="'hib-tab-' + tab">
-        <div v-if="ficha.tabs[tab].panel" class="hib__listado">
-          <img :src="img(LISTADOS[ficha.tabs[tab].panel].img)" :alt="LISTADOS[ficha.tabs[tab].panel].alt" />
-          <ul v-if="ficha.tabs[tab].panel === 'futuros'" class="hib__filas hib__filas--futuros" aria-label="Futuros de IBERDROLA">
+      <R4Banda id="hib-panel" layout="12" class="ficha__w3" role="tabpanel" :aria-labelledby="tab >= 0 ? 'hib-tab-' + tab : undefined">
+        <div v-if="actual.panel" class="hib__listado">
+          <img :src="img(LISTADOS[actual.panel].img)" :alt="LISTADOS[actual.panel].alt" />
+          <ul v-if="actual.panel === 'futuros'" class="hib__filas hib__filas--futuros" aria-label="Futuros de IBERDROLA">
             <li v-for="f in FILAS_FUTUROS" :key="f"><a :href="urlDe('futuro')" :aria-label="f" @click="irA('futuro', $event)"></a></li>
           </ul>
-          <ul v-else-if="ficha.tabs[tab].panel === 'opciones'" class="hib__filas" aria-label="Opciones de IBERDROLA">
+          <ul v-else-if="actual.panel === 'opciones'" class="hib__filas" aria-label="Opciones de IBERDROLA">
             <li v-for="f in FILAS_OPCIONES" :key="f"><a :href="urlDe('opcion')" :aria-label="f" @click="irA('opcion', $event)"></a></li>
           </ul>
         </div>
-        <div v-else-if="ficha.tabs[tab].active" class="hib__actual" :class="'hib__actual--' + ficha.cols">
+        <div v-else-if="actual.active" class="hib__actual" :class="'hib__actual--' + ficha.cols">
           <img class="hib__captura" :src="img(ficha.izq)" alt="Ficha actual de r4.com: gráfico y datos de cotización (captura de ejemplo)" />
           <div class="hib__right">
             <RiskBox v-if="ficha.riesgo && ficha.riesgoTipo === 'caja'" class="ficha__riskbox-inline hib__riesgo" v-bind="ficha.riesgo" /><R4RiskBox v-else-if="ficha.riesgo" class="ficha__riskbox-inline hib__riesgo" v-bind="ficha.riesgo" />
             <img class="hib__captura" :src="img(ficha.der)" alt="Ficha actual de r4.com: rentabilidades y otros datos (captura de ejemplo)" />
           </div>
         </div>
-        <p v-else class="ficha__placeholder">Contenido de «{{ tabs[tab].label }}» no incluido en el prototipo.</p>
+        <p v-else class="ficha__placeholder">Contenido de «{{ actual.label }}» no incluido en el prototipo.</p>
       </R4Banda>
 
       <template #dock>

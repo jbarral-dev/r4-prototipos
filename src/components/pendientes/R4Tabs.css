@@ -1,6 +1,6 @@
 /*
  * R4Tabs — valores leídos de Figma (Primitivos 1.2, 13591:3199, actualizado 2026-12-02; subcomponente tabItem, antes _TabItem): alto 36 (padding 4 arriba / 8 abajo + texto 24; el indicador de 2 px va DENTRO del padding inferior,
- * trazo «inside»), padding horizontal 12 (Space/Padding/paddingSmall; el tabItem suelto trae 16, pero dentro de R4Tabs se fuerza a 12), gap 8, ancho mínimo 90.
+ * trazo «inside»), padding horizontal 12 (Space/Padding/paddingSmall; el tabItem suelto trae 16, pero dentro de R4Tabs se fuerza a 12), gap 8. Sin ancho mínimo (Jon, 2026-12-17; Figma lo trae a 90).
  * inactive: text/muted, SemiBold (title) o Regular (divider) · hover: text/subdued · active: text/default Bold + indicador de 2 px border/inverse · type=divider añade una línea inferior de 2 px (border/subtle) en todo el componente.
  * layout=scrollable: cada pestaña conserva su ancho y la barra desborda (scroll) · layout=fixed: se reparten el ancho a partes iguales.
  * tabItemDropdown (Figma 30271:145): mismo alto, padding y tipografía que el tabItem inactivo + chevron de 16 (gap 8, text color heredado). Cerrado: text/muted (hover/focus: text/subdued) · abierto (isExpanded): text/default, sin negrita ni indicador.
@@ -34,7 +34,6 @@
   align-items: center;
   justify-content: center;
   gap: var(--spacing-2);
-  min-width: var(--r4-tabitem-min-width);
   box-sizing: border-box;
   height: calc(var(--spacing-8) + var(--spacing-1)); /* 36: padding 4 + texto 24 + padding 8 */
   padding: var(--spacing-1) var(--spacing-3) var(--spacing-2);

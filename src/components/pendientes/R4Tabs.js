@@ -62,7 +62,7 @@ export default defineComponent({
           </button>
           <button v-else type="button" role="tab" class="r4-tabs__item" :class="{ 'is-active': i === activeTab }"
                   :id="tabId(i)" :aria-selected="i === activeTab ? 'true' : 'false'" :aria-controls="panelId(i)"
-                  :tabindex="i === activeTab ? 0 : -1" :disabled="t.disabled" @click="select(i)">
+                  :tabindex="i === (activeTab >= 0 ? activeTab : tabs.findIndex((x) => !x.dropdown)) ? 0 : -1" :disabled="t.disabled" @click="select(i)">
             <Icon v-if="t.icon" :name="t.icon" />
             <span class="r4-tabs__label">{{ t.label }}</span>
           </button>

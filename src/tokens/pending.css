@@ -16,7 +16,6 @@
   --r4-grid-maxwidth-desktop-l: 1176px;          /* grid/maxWidthDesktopL (Confluence R4Banda v1.2): ancho máximo de la Grid desde 1176; aún sin variable en Figma (layout.txt solo trae containerMaxWidth) */
   --r4-grid-maxwidth-desktop-xl: var(--grid-containermaxwidth); /* grid/maxWidthDesktopXL (antes containerMaxWidth, renombrado en la v1.2): 1368 desde 1440 */
   --grid-columns: 12;                           /* Nº de columnas de la rejilla: 12 · 8 · 4 (docs "R4Banda" y "Páginas de Procesos") */
-  --r4-tabitem-min-width: 90px;                  /* ancho mínimo de _TabItem (Figma y Confluence R4Tabs): sin variable */
 }
 
 @container r4page (max-width: 1023px) {
