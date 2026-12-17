@@ -63,7 +63,7 @@ const FICHAS = {
   },
   cfd: {
     label: 'CFD', familia: 'cfd', riesgo: R7,
-    header: { ...base, productName: 'CFD IBERDROLA', meta1: 'Garantía: 20%', market: { name: 'BME' }, price: '20,49', variation: 0.74, secondaryActions: MENU, breadcrumbs: [BOLSAS, DERIVADOS, { label: 'CFDs', href: '#' }, { label: 'CFD IBERDROLA' }] },
+    header: { ...base, productName: 'CFD IBERDROLA', meta1: 'Garantía: 20%', market: { name: 'BME' }, price: '20,49', variation: 0.74, secondaryActions: MENU, breadcrumbs: [BOLSAS, DERIVADOS, { label: 'CFD', href: '#' }, { label: 'CFD IBERDROLA' }] },
     tabs: [...SUBYACENTE, { label: 'Resumen', active: true }, { label: 'Calculadora' }, { label: 'Gráfico' }, { label: 'Gráfico avanzado' }],
     cols: 'cfd', izq: 'cfd-izq.webp', der: 'cfd-der.webp',
   },
