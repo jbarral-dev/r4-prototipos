@@ -187,7 +187,7 @@ export default defineComponent({
       cerrar()
       const tabsEl = document.querySelector('.hib__tabs')
       const btn = document.getElementById(`hib-tab-${index}`)
-      if (tabsEl && btn) { const b = btn.getBoundingClientRect(); const s = tabsEl.getBoundingClientRect(); popover.value = { i: index, top: b.bottom - s.top + 8, left: Math.max(0, Math.min(b.left - s.left, s.width - 240)) } }
+      if (tabsEl && btn) { const b = btn.getBoundingClientRect(); const s = tabsEl.getBoundingClientRect(); popover.value = { i: index, top: b.bottom - s.top + 8, left: Math.max(0, Math.min(b.left - s.left, s.width - 184)) } }
       sheet.value = index
       await nextTick()
       // El CSS decide cuál se ve (popover en ≥ 1024, bottom sheet por debajo): se descarta el que quede oculto
@@ -228,7 +228,7 @@ export default defineComponent({
         <div class="hib__tabs" @keydown.capture="onTabKey">
           <R4Tabs :tabs="tabs" :active-tab="tab" type="divider" layout="scrollable" aria-label="Secciones del producto" @change="onChange" @dropdown="onDropdown" />
           <div v-if="popover" class="hib__popover" role="dialog" :aria-label="tituloAbierto" :style="{ top: popover.top + 'px', left: popover.left + 'px' }">
-            <R4Popover width="default">
+            <R4Popover width="narrow">
               <R4NavigationItems size="small" density="narrow" :icon-is-boxed="false" :items="itemsAbierto" :aria-label="tituloAbierto" @select="elegir" />
             </R4Popover>
           </div>

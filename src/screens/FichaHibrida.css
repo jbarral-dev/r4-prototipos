@@ -5,7 +5,7 @@
  */
 .hib__tabs { position: relative; width: 100%; }
 
-/* Popover de los tabItemDropdown (R4Popover default, 240) anclado bajo el tab: solo ≥ 1024; por debajo, bottom sheet */
+/* Popover de los tabItemDropdown (R4Popover narrow, 184) anclado bajo el tab: solo ≥ 1024; por debajo, bottom sheet */
 .hib__popover { position: absolute; z-index: 200; display: none; }
 @container r4page (min-width: 1024px) {
   .hib__popover { display: block; }
