@@ -74,6 +74,7 @@ export default defineComponent({
     onBeforeUnmount(() => mq && mq.removeEventListener('change', onMq))
     const esPush = computed(() => contenedor.value === 'push' && desktop.value)
     const pushField = ref(null)
+    watch(esPush, (v) => { api.persistente = v }, { immediate: true })
     const pushTitleId = 'jusearch-push-title'
     // El panel que empuja deja la página navegable: la clase en <html> estrecha el contenedor de la Template (los container queries responden al ancho que queda)
     watch(() => [api.open, contenedor.value], ([o, c]) => document.documentElement.classList.toggle('jusearch-push-open', !!o && c === 'push'), { immediate: true })
@@ -118,7 +119,7 @@ export default defineComponent({
     const onDocClick = (e) => { if (api.open && !esPush.value && !e.composedPath().some((n) => n.matches && n.matches('.jusearch, .jusearch-desk, .r4-sheet, .menu__compact-button, .japp-header__search, .facilitador'))) api.cerrar() }
     // Los enlaces «#» de la maqueta recargarían el prototipo por el router de hash: se neutralizan
     const onDocLink = (e) => { const a = e.target.closest('a[href="#"]'); if (a) e.preventDefault() }
-    const onKey = (e) => { if (e.key === 'Escape' && api.open && (!esPush.value || e.target.closest?.('.jusearch-push'))) cerrarYDevolverFoco() } // con el panel que empuja, Escape solo cierra si el foco está dentro (la página sigue en uso)
+    const onKey = (e) => { if (e.key === 'Escape' && api.open && !esPush.value) cerrarYDevolverFoco() } // con el panel que empuja solo cierra el aspa (Jon, 2026-12-22)
     const onFocusOut = (e) => { // Tab fuera del campo y del popover (desktop): cierra
       const host = e.currentTarget
       if (api.open && e.relatedTarget && !host.contains(e.relatedTarget) && !e.relatedTarget.closest('.r4-sheet, .jusearch')) api.cerrar()
@@ -149,7 +150,7 @@ export default defineComponent({
     <FichaAccion :client="caso.usuario" :app-header="$options.components.AppHeaderJose" search-icon="ic-search-ai" :search-badge="api.hayConversacion" :facilitator="false" @search="abrirDesdeCabecera()">
       <template #search>
         <div class="jusearch">
-          <button ref="trigger" type="button" class="menu__search jusearch__trigger" aria-haspopup="dialog" :aria-expanded="api.open ? 'true' : 'false'" :aria-label="api.hayConversacion ? placeholder + ' (conversación activa)' : placeholder" :title="tituloCapa" @click="api.open ? cerrarYDevolverFoco() : api.abrir()"><Icon class="menu__search-ai" name="ic-search-ai" /><R4Badge v-if="api.hayConversacion" class="menu__badge" tone="highlight" :outline="false" decorative /></button>
+          <button ref="trigger" type="button" class="menu__search jusearch__trigger" aria-haspopup="dialog" :aria-expanded="api.open ? 'true' : 'false'" :aria-label="api.hayConversacion ? placeholder + ' (conversación activa)' : placeholder" :title="tituloCapa" @click="api.open && !esPush ? cerrarYDevolverFoco() : api.abrir()"><Icon class="menu__search-ai" name="ic-search-ai" /><R4Badge v-if="api.hayConversacion" class="menu__badge" tone="highlight" :outline="false" decorative /></button>
         </div>
       </template>
 

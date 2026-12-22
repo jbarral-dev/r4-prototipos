@@ -66,6 +66,7 @@ export function crearEstado() {
   // Conversación en marcha (se mantiene al cerrar el panel): pinta el badge en la lupa de la cabecera y, al abrir, el panel reanuda ese chat. La activa el Facilitador o el propio usuario al cerrar con un chat empezado.
   const convActiva = ref(null)
   const hayConversacion = computed(() => !!convActiva.value)
+  const persistente = ref(false) // panel que empuja la página (desktop): navegar desde un resultado o un enlace del asistente NO lo cierra; solo el aspa
   const abriendo = ref(false) // true un instante tras abrir: el panel no enfoca el prompt al reanudar un chat (la caja no recibe foco al abrir)
   const abrir = () => { if (!open.value) { open.value = true; abriendo.value = true; setTimeout(() => { abriendo.value = false }, 600); anotar('abre panel'); if (convActiva.value) abrirConversacion(convActiva.value) } }
   const cerrar = () => {
@@ -114,10 +115,10 @@ export function crearEstado() {
   const enviarPrompt = () => { const t = prompt.value.trim(); if (!t || pending.value) return; prompt.value = ''; query.value = t; enviar() }
   const preguntarLoEscrito = () => { const t = query.value.trim() || lastSent.value; if (t) preguntar(t); else irAlChat() } // el botón del acceso al chat envía lo escrito en la caja
   const preguntar = (texto) => { limpiar(); query.value = texto; anotar('elige pregunta de ejemplo', texto); enviar() }
-  const abrirResultado = (name) => { if (query.value.trim()) registrarBusqueda(query.value.trim()); anotar('abre resultado', name); avisar(`Prototipo: se abriría «${name}»`); cerrar() }
+  const abrirResultado = (name) => { if (query.value.trim()) registrarBusqueda(query.value.trim()); anotar('abre resultado', name); avisar(`Prototipo: se abriría «${name}»`); if (!persistente.value) cerrar() }
   const accion = (link) => {
     anotar('acción del asistente', link.label)
-    avisar(`Prototipo: ${link.toast}`); cerrar() // un enlace del asistente navega directamente a su URL (aquí simulado) y cierra la capa
+    avisar(`Prototipo: ${link.toast}`); if (!persistente.value) cerrar() // un enlace del asistente navega directamente a su URL (aquí simulado) y cierra la capa
   }
   const reiniciar = () => { open.value = false; toast.value = ''; log.value = []; window.__buscadorLog = []; cargarEstado(partida.value) }
   // Los dos estados de partida del prototipo: usuario que aún no ha interactuado · usuario con búsquedas y conversaciones previas
@@ -149,6 +150,6 @@ export function crearEstado() {
 
   return reactive({
     open, query, locked, thread, pending, lastSent, toast, log, opciones, prompt, chatView, legalPendiente, legalVisto, historial, populares, ejemplosPregunta, ruta, mode, auto, searchTerm, results, autocompletar, filtro,
-    abrir, cerrar, limpiar, escribir, enviar, enviarOBuscar, setMode, nuevaConversacion, volver, irAlChat, preguntarLoEscrito, barra, cargarRespuesta, vista, setHistorico, verHistorial, abriendo, hayConversacion, setConversacionActiva, usarTexto, abrirResultado, buscarTermino, abrirConversacion, preguntar, enviarPrompt, cargarEstado, accion, reiniciar, avisar, anotar,
+    persistente, abrir, cerrar, limpiar, escribir, enviar, enviarOBuscar, setMode, nuevaConversacion, volver, irAlChat, preguntarLoEscrito, barra, cargarRespuesta, vista, setHistorico, verHistorial, abriendo, hayConversacion, setConversacionActiva, usarTexto, abrirResultado, buscarTermino, abrirConversacion, preguntar, enviarPrompt, cargarEstado, accion, reiniciar, avisar, anotar,
   })
 }

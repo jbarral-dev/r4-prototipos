@@ -120,9 +120,9 @@ html.r4-teclado .jusearch-sheetbottom { --r4-sheet-bottom-maxheight: calc(var(--
 html.r4-teclado .jusearch-sheetbottom .r4-sheet--bottom { bottom: var(--r4-vv-bottom, 0); }
 
 
-/* Chatbot (Jose), prueba (Jon, 2026-12-22): PANEL QUE EMPUJA la página en desktop (≥ 1024) en vez de R4Sheet side con scrim. Ancho máx. 360 (64 × 5 + 40). Fijo a la derecha, a toda la altura, sin scrim ni bloqueo de scroll:
-   la clase `jusearch-push-open` de <html> estrecha el contenedor de la Template, así sus container queries (r4page) responden al ancho que queda (1512 − 360 = 1152, etc.). Con el panel abierto por debajo de ~1384 la página pasa a su modo tablet. */
-:root { --jusearch-push-w: calc(var(--spacing-16) * 5 + var(--spacing-10)); }
+/* Chatbot (Jose), prueba (Jon, 2026-12-22): PANEL QUE EMPUJA la página en desktop (≥ 1024) en vez de R4Sheet side con scrim. Ancho máx. 400 (64 × 6 + 16). Fijo a la derecha, a toda la altura, sin scrim ni bloqueo de scroll:
+   la clase `jusearch-push-open` de <html> estrecha el contenedor de la Template, así sus container queries (r4page) responden al ancho que queda (1512 − 400 = 1112, etc.). Con el panel abierto por debajo de ~1384 la página pasa a su modo tablet. */
+:root { --jusearch-push-w: calc(var(--spacing-16) * 6 + var(--spacing-4)); }
 .jusearch-push { display: none; }
 @media (min-width: 1024px) {
   .template-detail__container { transition: margin-right 0.28s ease; }
