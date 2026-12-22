@@ -45,6 +45,11 @@ export default defineComponent({
         { value: 'varios', label: 'Varios enlaces' },
         { value: 'resultados', label: 'Resultados' },
       ] }] },
+      { label: 'Contenedor en desktop', controls: [{ id: 'c', type: 'radio', options: [
+        { value: 'push', label: 'Panel que empuja la página (360)', default: true },
+        { value: 'sheet', label: 'R4Sheet side (520, con scrim)' },
+        { value: 'popover', label: 'R4Popover bajo el campo' },
+      ] }] },
       { label: 'Histórico', controls: [{ id: 'historico', type: 'switch', label: 'Tiene histórico de conversaciones', default: false }] },
       { label: '¿Conversación activa?', controls: [{ id: 'conversacion', type: 'switch', label: 'Sí (badge en la lupa; al abrir, se reanuda el chat)', default: false }] },
     ]
@@ -59,7 +64,20 @@ export default defineComponent({
     // Si el usuario deja una conversación a medias (cierra el panel) o empieza otra, el interruptor del Facilitador sigue al estado real
     watch(() => api.hayConversacion, (v) => { if (caso.value.conversacion !== v) { caso.value = { ...caso.value, conversacion: v }; escribirParam('conversacion', v ? 1 : 0, 0) } })
     // Contenedor del contenido en desktop (tablet y mobile mantienen siempre la capa a pantalla completa): R4Popover bajo el campo · R4Sheet side con el campo dentro. Se elige con ?c=popover (por defecto, Sheet side).
-    const contenedor = ref(new URLSearchParams(location.search).get('c') === 'popover' ? 'popover' : 'sheet')
+    // Chatbot (Jose), prueba (Jon, 2026-12-22): por defecto en desktop el chatbot es un PANEL de 360 que EMPUJA la página (la estrecha, sin scrim ni bloqueo de scroll) para poder navegar con la conversación a la vista.
+    // `?c=sheet` / `?c=popover` recuperan el R4Sheet side y el R4Popover (Facilitador «Contenedor en desktop»).
+    const contenedor = computed(() => caso.value.c || 'push')
+    const desktop = ref(true)
+    let mq = null
+    const onMq = () => { desktop.value = mq.matches }
+    onMounted(() => { mq = window.matchMedia('(min-width: 1024px)'); onMq(); mq.addEventListener('change', onMq) })
+    onBeforeUnmount(() => mq && mq.removeEventListener('change', onMq))
+    const esPush = computed(() => contenedor.value === 'push' && desktop.value)
+    const pushField = ref(null)
+    const pushTitleId = 'jusearch-push-title'
+    // El panel que empuja deja la página navegable: la clase en <html> estrecha el contenedor de la Template (los container queries responden al ancho que queda)
+    watch(() => [api.open, contenedor.value], ([o, c]) => document.documentElement.classList.toggle('jusearch-push-open', !!o && c === 'push'), { immediate: true })
+    onBeforeUnmount(() => document.documentElement.classList.remove('jusearch-push-open'))
     const desktopField = ref(null)
     const sheetField = ref(null)
     const trigger = ref(null)
@@ -90,15 +108,17 @@ export default defineComponent({
       }
       await nextTick(); await nextTick()
       const el = mobileField.value?.$el
+      const pf = pushField.value?.$el
       if (el && el.getClientRects().length) mobileField.value.focus()
+      else if (esPush.value) { if (pf && pf.getClientRects().length) pushField.value.focus(); else document.querySelector('.jusearch-push .jusearch-push__close')?.focus() } // panel no modal: el foco entra en él (campo, o aspa si se reanuda un chat)
       else if (document.activeElement === proxy.value) proxy.value.blur()
     })
     const cerrarYDevolverFoco = () => { api.cerrar(); const t = trigger.value; if (t && t.offsetParent !== null) t.focus() }
     // composedPath y no e.target: al pulsar «Borrar» el botón desaparece del DOM antes de que el clic llegue al documento y e.target.closest() no lo encontraría dentro del panel
-    const onDocClick = (e) => { if (api.open && !e.composedPath().some((n) => n.matches && n.matches('.jusearch, .jusearch-desk, .r4-sheet, .menu__compact-button, .japp-header__search, .facilitador'))) api.cerrar() }
+    const onDocClick = (e) => { if (api.open && !esPush.value && !e.composedPath().some((n) => n.matches && n.matches('.jusearch, .jusearch-desk, .r4-sheet, .menu__compact-button, .japp-header__search, .facilitador'))) api.cerrar() }
     // Los enlaces «#» de la maqueta recargarían el prototipo por el router de hash: se neutralizan
     const onDocLink = (e) => { const a = e.target.closest('a[href="#"]'); if (a) e.preventDefault() }
-    const onKey = (e) => { if (e.key === 'Escape' && api.open) cerrarYDevolverFoco() }
+    const onKey = (e) => { if (e.key === 'Escape' && api.open && (!esPush.value || e.target.closest?.('.jusearch-push'))) cerrarYDevolverFoco() } // con el panel que empuja, Escape solo cierra si el foco está dentro (la página sigue en uso)
     const onFocusOut = (e) => { // Tab fuera del campo y del popover (desktop): cierra
       const host = e.currentTarget
       if (api.open && e.relatedTarget && !host.contains(e.relatedTarget) && !e.relatedTarget.closest('.r4-sheet, .jusearch')) api.cerrar()
@@ -123,7 +143,7 @@ export default defineComponent({
     }
     watch(() => [api.open, api.chatView, api.barra, api.vista], medirAcciones, { flush: 'post' })
     onBeforeUnmount(() => ro && ro.disconnect())
-    return { api, tituloCapa, tecladoVisible, proxy, abrirDesdeCabecera, volver, hayVolver, caso, FACILITADOR, onCaso, contenedor, sheetField, desktopField, trigger, mobileField, placeholder, cerrarYDevolverFoco, onFocusOut }
+    return { esPush, pushField, pushTitleId, api, tituloCapa, tecladoVisible, proxy, abrirDesdeCabecera, volver, hayVolver, caso, FACILITADOR, onCaso, contenedor, sheetField, desktopField, trigger, mobileField, placeholder, cerrarYDevolverFoco, onFocusOut }
   },
   template: `
     <FichaAccion :client="caso.usuario" :app-header="$options.components.AppHeaderJose" search-icon="ic-search-ai" :search-badge="api.hayConversacion" :facilitator="false" @search="abrirDesdeCabecera()">
@@ -135,7 +155,7 @@ export default defineComponent({
 
       <template #overlay>
         <!-- Desktop: capa blanca sobre la franja negra del Menu; campo centrado (máx. 800) y el popover debajo, a 8 px -->
-        <div v-if="api.open" class="jusearch-scrim" aria-hidden="true"></div>
+        <div v-if="api.open && contenedor !== 'push'" class="jusearch-scrim" aria-hidden="true"></div>
         <div v-if="api.open && contenedor === 'popover'" class="jusearch-desk" role="dialog" aria-label="Buscar o preguntar" @focusout="onFocusOut">
           <div class="jusearch-desk__center">
             <div v-if="!api.chatView && api.vista !== 'historial'" class="jusearch__fieldrow">
@@ -151,6 +171,22 @@ export default defineComponent({
             </div>
           </div>
         </div>
+
+        <!-- Desktop con panel que empuja: columna fija a la derecha (máx. 360) que estrecha la página en vez de taparla; sin scrim, no modal. En tablet y mobile (< 1024) el CSS lo oculta y manda el R4Sheet bottom -->
+        <Transition name="jusearch-push">
+          <aside v-if="contenedor === 'push' && api.open" class="jusearch-push" :aria-labelledby="pushTitleId">
+            <div class="jusearch-push__header"><div class="jusearch-sheet-head"><button v-if="hayVolver()" type="button" class="jusearch-sheet-head__back" aria-label="Volver" @click="volver"><Icon name="ic-arrow-left" /></button><h2 :id="pushTitleId" class="r4-sheet__title">{{ tituloCapa }}</h2></div><button type="button" class="r4-sheet__close jusearch-push__close" aria-label="Cerrar" @click="cerrarYDevolverFoco()"><Icon name="close" /></button></div>
+            <div class="jusearch-push__body">
+              <div v-if="!api.chatView && api.vista !== 'historial'" class="jusearch__fieldrow">
+                <R4InputSearch ref="pushField" :show-erase="false" :model-value="api.query" @update:model-value="api.escribir" size="medium" placeholder="Busca un producto o pregunta al asistente" :show-close="false" aria-label="Buscar un producto o preguntar al asistente" icon="ic-search-ai"
+                               @submit="api.enviarOBuscar()">
+                </R4InputSearch>
+              </div>
+              <UnifiedSearchPanel :api="api" :with-composer="false" />
+            </div>
+            <div v-if="(api.barra && !tecladoVisible) || api.chatView" class="jusearch-push__actions"><ChatComposer v-if="api.chatView" :api="api" /><AssistantAccess v-else @ask="api.preguntarLoEscrito()" /></div>
+          </aside>
+        </Transition>
 
         <!-- Desktop con Sheet: R4Sheet side (520) con el campo arriba y el panel debajo. El CSS lo oculta en tablet y mobile, donde manda la capa a pantalla completa -->
         <div v-if="contenedor === 'sheet'" class="jusearch-sheet">
