@@ -120,14 +120,14 @@ html.r4-teclado .jusearch-sheetbottom { --r4-sheet-bottom-maxheight: calc(var(--
 html.r4-teclado .jusearch-sheetbottom .r4-sheet--bottom { bottom: var(--r4-vv-bottom, 0); }
 
 
-/* Chatbot (Jose), prueba (Jon, 2026-12-22): PANEL QUE EMPUJA la página en desktop (≥ 1024) en vez de R4Sheet side con scrim. Ancho máx. 400 (64 × 6 + 16). Fijo a la derecha, a toda la altura, sin scrim ni bloqueo de scroll:
+/* Chatbot (Jose), prueba (Jon, 2026-12-22): PANEL QUE EMPUJA la página en desktop (≥ 1024) en vez de R4Sheet side con scrim. Ancho 25 % con mínimo de 400 (64 × 6 + 16). Fijo a la derecha, a toda la altura, sin scrim ni bloqueo de scroll:
    la clase `jusearch-push-open` de <html> estrecha el contenedor de la Template, así sus container queries (r4page) responden al ancho que queda (1512 − 400 = 1112, etc.). Con el panel abierto por debajo de ~1384 la página pasa a su modo tablet. */
-:root { --jusearch-push-w: calc(var(--spacing-16) * 6 + var(--spacing-4)); }
+:root { --jusearch-push-w: max(25%, calc(var(--spacing-16) * 6 + var(--spacing-4))); /* width 25 % con min-width 400 (64 × 6 + 16); el % se resuelve igual en el panel fijo (viewport) y en el margen de la página */ }
 .jusearch-push { display: none; }
 @media (min-width: 1024px) {
   .template-detail__container { transition: margin-right 0.28s ease; }
   html.jusearch-push-open .template-detail__container { margin-right: min(var(--jusearch-push-w), 100%); }
-  .jusearch-push { position: fixed; inset: 0 0 0 auto; z-index: 300; display: flex; flex-direction: column; width: min(var(--jusearch-push-w), 100%); background: var(--surface-subtle); color: var(--text-default); font-family: var(--font-family-body); box-shadow: inset var(--r4-line-width) 0 0 var(--border-subtle); pointer-events: auto; }
+  .jusearch-push { position: fixed; inset: 0 0 0 auto; z-index: 300; display: flex; flex-direction: column; width: min(var(--jusearch-push-w), 100%); background: var(--surface-subtle); color: var(--text-default); font-family: var(--font-family-body); border-left: var(--r4-line-width) solid var(--border-subtle); box-sizing: border-box; pointer-events: auto; }
 }
 .jusearch-push__header { display: flex; flex: none; align-items: center; gap: var(--spacing-2); height: calc(var(--spacing-16) + var(--spacing-4)); padding: var(--spacing-5) var(--spacing-4) var(--spacing-5) var(--spacing-4); box-shadow: inset 0 calc(var(--r4-line-width) * -1) 0 var(--border-subtle); } /* misma cabecera de 80 que el R4Sheet side */
 .jusearch-push__body { display: flex; flex: 1 1 0; flex-direction: column; gap: var(--spacing-8); min-height: 0; padding: var(--spacing-4) var(--spacing-4) var(--spacing-6); }
